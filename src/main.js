@@ -3,8 +3,9 @@
  * Arranque da aplicação e máquina de modos `menu → explore ⇄ quiz`.
  * É o único módulo que muda de modo: os outros pedem com `mode-request` e todos ouvem `mode-change`.
  * Inclui o fallback de debug com rato (clicar num planeta → planet-selected).
- * Emite: app-start, mode-change, planet-selected (source 'mouse')
- * Consome: mode-request, voice-command (quiz/explore), camera-error
+ * Também liga o HUD: indicador da mão e botão de som.
+ * Emite: app-start, mode-change, planet-selected (source 'mouse'), audio-toggle
+ * Consome: mode-request, voice-command (quiz/explore), camera-error, hand-status
  */
 import { EV, emit, on } from './events.js';
 
@@ -27,6 +28,7 @@ const state = {
   mode: 'menu',
   /** @type {'hands'|'mobile'|'mouse'|null} input em uso; muda para 'mouse' se a câmara falhar */
   input: null,
+  muted: false,
 };
 
 const ui = {
@@ -35,6 +37,8 @@ const ui = {
   hud: document.getElementById('hud'),
   hudMode: document.getElementById('hud-mode'),
   hudMenu: document.getElementById('hud-menu'),
+  hudHand: document.getElementById('hud-hand'),
+  hudSound: document.getElementById('hud-sound'),
   toast: document.getElementById('toast'),
 };
 
@@ -73,6 +77,8 @@ function readInputChoice() {
 function start() {
   state.input = readInputChoice();
   setMouseFallback(state.input === 'mouse');
+  // O indicador da mão só faz sentido com a webcam; sem ela seria um "sem mão" permanente e confuso.
+  ui.hudHand.hidden = state.input !== 'hands';
   emit(EV.APP_START, { input: state.input });
   setMode('explore');
 }
@@ -129,12 +135,39 @@ function showToast(text) {
 function handleCameraError({ reason } = {}) {
   state.input = 'mouse';
   setMouseFallback(true);
+  ui.hudHand.hidden = true;
   showToast((CAMERA_ERROR_MESSAGES[reason] ?? CAMERA_ERROR_MESSAGES.other) + FALLBACK_HINT);
+}
+
+// --- HUD -----------------------------------------------------------------------------------
+
+/**
+ * Atualiza o indicador da mão (evento da F2). Texto e não só cor, para quem não distingue cores.
+ * @param {{detected?: boolean, count?: number, cameraReady?: boolean}} detail
+ */
+function handleHandStatus({ detected = false, count = 0, cameraReady = true } = {}) {
+  if (!cameraReady) {
+    ui.hudHand.textContent = '⏳ a ligar câmara';
+  } else if (detected) {
+    ui.hudHand.textContent = count > 1 ? '🟢 2 mãos' : '🟢 mão detetada';
+  } else {
+    ui.hudHand.textContent = '⚪ sem mão';
+  }
+}
+
+/** Botão de som: alterna o estado e avisa o audio.js (F3), que é quem silencia de facto. */
+function toggleSound() {
+  state.muted = !state.muted;
+  ui.hudSound.textContent = state.muted ? '🔇' : '🔊';
+  ui.hudSound.setAttribute('aria-pressed', String(state.muted));
+  ui.hudSound.title = state.muted ? 'Ligar som' : 'Desligar som';
+  emit(EV.AUDIO_TOGGLE, { muted: state.muted });
 }
 
 // --- Ligações ---
 ui.startButton.addEventListener('click', start);
 ui.hudMenu.addEventListener('click', () => setMode('menu'));
+ui.hudSound.addEventListener('click', toggleSound);
 scene.addEventListener('click', handleSceneClick);
 
 on(EV.MODE_REQUEST, ({ mode }) => setMode(mode));
@@ -142,3 +175,4 @@ on(EV.VOICE_COMMAND, ({ command }) => {
   if (command === 'quiz' || command === 'explore') setMode(command);
 });
 on(EV.CAMERA_ERROR, handleCameraError);
+on(EV.HAND_STATUS, handleHandStatus);

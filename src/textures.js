@@ -408,6 +408,31 @@ export function makeGlowTexture(size = 256) {
   return canvas;
 }
 
+/**
+ * Rótulo de texto (nome do planeta) para um sprite: letras brancas com contorno escuro, legíveis
+ * tanto sobre o céu escuro como por cima do Sol. Desenhado em canvas para não depender de fontes
+ * descarregadas (o componente `text` do A-Frame vai buscar a fonte a um CDN).
+ * @param {string} text
+ * @returns {HTMLCanvasElement} canvas com proporção 4:1
+ */
+export function makeLabelTexture(text) {
+  const key = `label@${text}`;
+  if (cache.has(key)) return cache.get(key);
+  const canvas = createCanvas(512, 128);
+  const ctx = canvas.getContext('2d');
+  ctx.font = '600 64px system-ui, "Segoe UI", Roboto, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 12;
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.75)';
+  ctx.strokeText(text, 256, 64);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(text, 256, 64);
+  remember(key, canvas);
+  return canvas;
+}
+
 // --- Céu ----------------------------------------------------------------------------------------
 
 /** Cores das estrelas: a maioria branca, algumas azuladas, amareladas ou alaranjadas. */

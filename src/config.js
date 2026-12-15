@@ -34,6 +34,8 @@ export const CONFIG = {
     ambientIntensity: 0.12,    // só para o lado escuro dos planetas não ser preto absoluto
     highlightEmissive: '#3a3a3a', // realce do hover (highlight)
     reattachMs: 600,           // animação de regresso à órbita depois de largar um planeta
+    labelHeight: 0.065,        // altura dos rótulos, em fração da altura do ecrã (tamanho constante a qualquer distância)
+    labelGap: 0.25,            // folga entre o topo do planeta e o rótulo (m)
   },
 
   // === F1 (Pessoa A) — câmara / rig ===

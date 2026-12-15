@@ -51,9 +51,9 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 - [x] Consome `orbits-toggle`, `hand-fist` (alterna pausa), `planet-focus` (anima o `#rig` para perto do planeta); emite `orbits-state`
 
 ### 1.5 Ecrã inicial e HUD
-- [ ] Ecrã inicial legível de longe (é uma exposição de museu): título grande, subtítulo, 2 botões grandes
-- [ ] HUD discreto: modo atual, indicador de mão (consome `hand-status` — ⚪ sem mão / 🟢 mão detetada), botão som (emite `audio-toggle`), botão "Menu"
-- [ ] Rótulo com o nome do planeta por cima de cada planeta (texto A-Frame, sempre virado para a câmara)
+- [x] Ecrã inicial legível de longe (é uma exposição de museu): título grande, subtítulo, 2 botões grandes
+- [x] HUD discreto: modo atual, indicador de mão (consome `hand-status` — ⚪ sem mão / 🟢 mão detetada), botão som (emite `audio-toggle`), botão "Menu"
+- [x] Rótulo com o nome do planeta por cima de cada planeta (texto A-Frame, sempre virado para a câmara)
 
 ### 1.6 Fecho
 - [ ] Testar fps (inspetor A-Frame `Ctrl+Alt+I` ou `stats`) ≥ 50 fps

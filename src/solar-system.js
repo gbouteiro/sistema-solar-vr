@@ -1,7 +1,7 @@
 /**
  * solar-system.js — Fase 1 (Pessoa A)
  * Componente A-Frame `solar-system` (no `#solar-system`): cria o Sol, os 8 planetas, órbitas,
- * anéis de Saturno, a Lua e o céu; anima órbitas e rotação; controla a vista da câmara (#rig).
+ * anéis de Saturno, a Lua, o céu e os rótulos com os nomes; anima órbitas e rotação; controla a vista da câmara (#rig).
  * API pública (docs/CONTRATOS.md §5), via `document.querySelector('#solar-system').components['solar-system']`:
  *   getPlanetEl, detachPlanet, reattachPlanet, setPaused, isPaused, highlight
  * Emite: orbits-state
@@ -16,7 +16,7 @@
 import { CONFIG } from './config.js';
 import { EV, emit, on } from './events.js';
 import { PLANETS } from './planets-data.js';
-import { makePlanetTexture, makeSkyTexture, makeRingTexture, makeGlowTexture } from './textures.js';
+import { makePlanetTexture, makeSkyTexture, makeRingTexture, makeGlowTexture, makeLabelTexture } from './textures.js';
 
 const THREE = AFRAME.THREE;
 const S = CONFIG.scene;
@@ -79,6 +79,7 @@ AFRAME.registerComponent('solar-system', {
     PLANETS.forEach((planet, index) => this.buildBody(planet, index));
     this.buildSaturnRings();
     this.buildMoon();
+    this.buildLabels();
     // Uma única medição no arranque (não é um ciclo): ajuda a ver se as texturas ficam < 500 ms.
     console.info(`solar-system: cena criada em ${Math.round(performance.now() - t0)} ms`);
 
@@ -201,6 +202,33 @@ AFRAME.registerComponent('solar-system', {
     });
   },
 
+  /**
+   * Rótulo com o nome por cima de cada corpo. São sprites (sempre virados para a câmara) sem
+   * atenuação com a distância: o nome de Neptuno lê-se tão bem como o de Mercúrio.
+   * Ficam fora da hierarquia dos planetas e seguem-nos no tick, para não herdarem a inclinação
+   * do eixo (Úrano deitado tinha o nome ao lado) e acompanharem um planeta agarrado.
+   */
+  buildLabels() {
+    this.labelsRoot = new THREE.Group();
+    this.el.setObject3D('labels', this.labelsRoot);
+    for (const body of this.bodies.values()) {
+      const texture = new THREE.CanvasTexture(makeLabelTexture(body.data.nome));
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: texture,
+        sizeAttenuation: false,
+        depthTest: false,   // o nome nunca fica tapado por outro planeta
+        transparent: true,
+      }));
+      sprite.renderOrder = 10;
+      sprite.center.set(0.5, 0);           // ancorado pela base: cresce para cima do planeta
+      sprite.scale.set(S.labelHeight * 4, S.labelHeight, 1);
+      sprite.raycast = () => {};           // o texto não deve intercetar cliques nos planetas
+      this.labelsRoot.add(sprite);
+      body.label = sprite;
+    }
+  },
+
   // --- Animação -------------------------------------------------------------------------------
 
   /**
@@ -227,6 +255,17 @@ AFRAME.registerComponent('solar-system', {
       if (body.returning) this.stepReturn(body, time);
     }
     if (this.focusAnim) this.stepFocus(time);
+    this.updateLabels();
+  },
+
+  /** Põe cada rótulo por cima do seu planeta (posição no mundo, mesmo se estiver agarrado). */
+  updateLabels() {
+    const pos = this.tmpVec || (this.tmpVec = new THREE.Vector3());
+    for (const body of this.bodies.values()) {
+      body.el.object3D.getWorldPosition(pos);
+      const scale = body.el.object3D.getWorldScale(this.tmpScale || (this.tmpScale = new THREE.Vector3())).y;
+      body.label.position.set(pos.x, pos.y + body.radius * scale + S.labelGap, pos.z);
+    }
   },
 
   // --- API pública (CONTRATOS.md §5) ----------------------------------------------------------

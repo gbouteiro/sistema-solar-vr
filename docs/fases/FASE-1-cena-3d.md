@@ -19,17 +19,17 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 ## Tarefas (≈ 1 commit cada)
 
 ### 1.1 Esqueleto partilhado — **prioridade máxima**
-- [ ] `index.html` com A-Frame 1.8.0, `<a-scene>` vazia, `#rig` + `#camera`, `#solar-system` vazio,
+- [x] `index.html` com A-Frame 1.8.0, `<a-scene>` vazia, `#rig` + `#camera`, `#solar-system` vazio,
       `<div id="ui">` com ecrã inicial (título, botão **Começar**, escolha: "Com as mãos (webcam)" / "Telemóvel / rato")
       e HUD (`#hud`: estado da mão, modo atual, botão de som)
-- [ ] **Zonas marcadas** para os outros módulos no `index.html`:
+- [x] **Zonas marcadas** para os outros módulos no `index.html`:
       `<!-- F2: hand-tracking -->`, `<!-- F3: audio/info -->`, `<!-- F4: quiz -->`, `<!-- F5: mobile/voz/onboarding -->`
       (cada zona com o `<script type="module">` correspondente comentado, para quem chega só descomentar)
-- [ ] `src/events.js` com **todos** os nomes de `CONTRATOS.md` §2 + `emit()`/`on()` (espera pelo `loaded` da cena)
-- [ ] `src/config.js` com as secções `scene`, `camera` preenchidas e `hands`, `audio`, `quiz`, `mobile` vazias com comentário `// === Fn (Pessoa X) ===`
-- [ ] `src/main.js`: máquina de modos `menu → explore ⇄ quiz`; trata `mode-request`, emite `mode-change`; no "Começar" emite `app-start` com o input escolhido; trata `camera-error` mostrando mensagem e passando a `input: 'mouse'`
-- [ ] **Fallback de debug com rato** (em `main.js`, isolado e comentado): `cursor="rayOrigin: mouse"` + `raycaster="objects: .interactable"`; clicar num planeta emite `planet-selected` `{source:'mouse'}` — permite a todos testar sem webcam
-- [ ] PR → merge em `main` e **avisar a Pessoa B**
+- [x] `src/events.js` com **todos** os nomes de `CONTRATOS.md` §2 + `emit()`/`on()` (espera pelo `loaded` da cena)
+- [x] `src/config.js` com as secções `scene`, `camera` preenchidas e `hands`, `audio`, `quiz`, `mobile` vazias com comentário `// === Fn (Pessoa X) ===`
+- [x] `src/main.js`: máquina de modos `menu → explore ⇄ quiz`; trata `mode-request`, emite `mode-change`; no "Começar" emite `app-start` com o input escolhido; trata `camera-error` mostrando mensagem e passando a `input: 'mouse'`
+- [x] **Fallback de debug com rato** (em `main.js`, isolado e comentado): `cursor="rayOrigin: mouse"` + `raycaster="objects: .interactable"`; clicar num planeta emite `planet-selected` `{source:'mouse'}` — permite a todos testar sem webcam
+- [x] PR → merge em `main` e **avisar a Pessoa B**
 
 ### 1.2 Dados dos planetas
 - [ ] `src/planets-data.js` conforme `CONTRATOS.md` §4: Sol + 8 planetas, dados reais (NASA Planetary Fact Sheet), 3–5 factos curtos em PT-PT cada, cores e `som.nota` (ex.: planetas maiores = notas mais graves)

@@ -1,0 +1,174 @@
+/*
+ * styles.css — Fase 1 (Pessoa A)
+ * Estilos da interface 2D por cima da cena A-Frame: ecrã inicial e HUD.
+ * Tamanhos grandes de propósito: é uma exposição de museu, lida a 1–2 m do ecrã.
+ */
+
+:root {
+  --bg-overlay: rgba(5, 8, 20, 0.82);
+  --fg: #f2f4ff;
+  --fg-dim: #aab3d6;
+  --accent: #ffb347;      /* cor do Sol: liga a UI ao tema */
+  --accent-dark: #e08a1e;
+  --error: #ff6b6b;
+  --radius: 18px;
+  font-size: clamp(16px, 1.4vw, 22px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: var(--fg);
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/* A UI fica por cima do canvas, mas não deve bloquear cliques na cena
+   — só os elementos interativos recebem eventos. */
+#ui {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+#ui button, #ui label, #ui input { pointer-events: auto; }
+[hidden] { display: none !important; }
+
+/* ---------- Ecrã inicial ---------- */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  padding: 2rem;
+  text-align: center;
+  background: radial-gradient(ellipse at center, rgba(20, 30, 70, 0.75), var(--bg-overlay));
+  pointer-events: auto;
+}
+
+#start-title {
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 5rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+}
+#start-title span { color: var(--accent); }
+
+.subtitle {
+  margin: 0;
+  max-width: 38rem;
+  font-size: 1.3rem;
+  color: var(--fg-dim);
+}
+
+.input-choice {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.input-choice legend {
+  width: 100%;
+  margin-bottom: 0.6rem;
+  font-size: 1.1rem;
+  color: var(--fg-dim);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 15rem;
+  padding: 1rem 1.4rem;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.choice input { position: absolute; opacity: 0; }
+.choice:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(255, 179, 71, 0.15);
+}
+.choice:has(input:focus-visible) { outline: 3px solid var(--fg); outline-offset: 3px; }
+.choice-icon { font-size: 2.2rem; }
+.choice-text { display: flex; flex-direction: column; font-size: 1.25rem; font-weight: 600; }
+.choice-text small { font-size: 0.85rem; font-weight: 400; color: var(--fg-dim); }
+
+.btn-primary {
+  padding: 1rem 3.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1a1000;
+  font-size: 1.6rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(255, 179, 71, 0.45);
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
+
+.error {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--error);
+  font-size: 1.1rem;
+}
+
+/* ---------- HUD ---------- */
+#hud {
+  position: absolute;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(5, 8, 20, 0.6);
+  backdrop-filter: blur(6px);
+  font-size: 0.95rem;
+}
+.hud-item { padding: 0.3rem 0.7rem; color: var(--fg-dim); white-space: nowrap; }
+.hud-btn {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.hud-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.hud-btn:focus-visible { outline: 2px solid var(--accent); }
+
+/* ---------- Mensagens temporárias ---------- */
+#toast {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(40rem, 90vw);
+  margin: 0;
+  padding: 1rem 1.4rem;
+  border-left: 4px solid var(--error);
+  border-radius: 12px;
+  background: rgba(5, 8, 20, 0.9);
+  font-size: 1.1rem;
+  line-height: 1.4;
+}

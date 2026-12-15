@@ -54,7 +54,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 | `planet-hover` | `{ id }` / `{ id: null }` | o cursor passa a estar / deixa de estar sobre um planeta |
 | `planet-grab` | `{ id }` | pinça (ou toque longo) sobre um planeta |
 | `planet-release` | `{ id, x, y }` | largou o planeta (x,y normalizados do ponto onde largou) |
-| `planet-selected` | `{ id, source: 'hand'\|'touch'\|'gaze'\|'voice' }` | o utilizador "escolheu" um planeta para ver informação. Na mão: emitido no `planet-grab`. |
+| `planet-selected` | `{ id, source: 'hand'\|'touch'\|'gaze'\|'voice'\|'mouse' }` | o utilizador "escolheu" um planeta para ver informação. Na mão: emitido no `planet-grab`. `'mouse'` = fallback de debug de `main.js` (F1), ativo só com `input: 'mouse'`. |
 | `camera-zoom` | `{ delta }` | pedido de zoom genérico (mãos ou pinch do telemóvel) — consumido pela câmara/rig (F2) |
 
 ### 2.3 Cena e modos (F1 — `main.js`, `solar-system.js`)

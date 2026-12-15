@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<!--
+  dev/texturas.html — Fase 1 (Pessoa A) · página de desenvolvimento
+  Galeria das texturas procedurais (src/textures.js): mostra cada planeta, o céu, o tempo de geração
+  e uma "impressão digital" dos píxeis — recarregar a página tem de dar sempre os mesmos números
+  (prova de que as seeds são determinísticas).
+-->
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dev · Texturas procedurais</title>
+  <style>
+    body { margin: 0; padding: 1.5rem; background: #0b0d18; color: #e8ebff; font-family: system-ui, sans-serif; }
+    h1 { margin-top: 0; font-size: 1.4rem; }
+    #summary { color: #ffb347; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+    figure { margin: 0; padding: 0.6rem; background: #151a30; border-radius: 10px; }
+    figure canvas { width: 100%; height: auto; display: block; border-radius: 4px; }
+    figcaption { margin-top: 0.4rem; font-size: 0.85rem; color: #aab3d6; }
+    figcaption b { color: #e8ebff; }
+    #sky canvas { width: 100%; height: auto; display: block; }
+  </style>
+</head>
+<body>
+  <h1>Texturas procedurais</h1>
+  <p id="summary">A gerar…</p>
+  <div class="grid" id="planets"></div>
+  <h2>Céu</h2>
+  <figure id="sky"></figure>
+
+  <script type="module">
+    import { PLANETS } from '../src/planets-data.js';
+    import { makePlanetTexture, makeSkyTexture } from '../src/textures.js';
+
+    /** Impressão digital curta dos píxeis, para comparar entre recarregamentos. */
+    function fingerprint(canvas) {
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let h = 2166136261;
+      for (let i = 0; i < data.length; i += 61) h = Math.imul(h ^ data[i], 16777619);
+      return (h >>> 0).toString(16).padStart(8, '0');
+    }
+
+    const grid = document.getElementById('planets');
+    let planetsMs = 0;
+    for (const planet of PLANETS) {
+      const t0 = performance.now();
+      const canvas = makePlanetTexture(planet);
+      const ms = performance.now() - t0;
+      planetsMs += ms;
+      const fig = document.createElement('figure');
+      fig.append(canvas);
+      fig.insertAdjacentHTML('beforeend',
+        `<figcaption><b>${planet.nome}</b> · ${canvas.width}×${canvas.height} · ${ms.toFixed(0)} ms · ${fingerprint(canvas)}</figcaption>`);
+      grid.append(fig);
+    }
+
+    const t0 = performance.now();
+    const sky = makeSkyTexture();
+    const skyMs = performance.now() - t0;
+    const skyFig = document.getElementById('sky');
+    skyFig.append(sky);
+    skyFig.insertAdjacentHTML('beforeend',
+      `<figcaption><b>Céu</b> · ${sky.width}×${sky.height} · ${skyMs.toFixed(0)} ms · ${fingerprint(sky)}</figcaption>`);
+
+    document.getElementById('summary').textContent =
+      `Planetas: ${planetsMs.toFixed(0)} ms · Céu: ${skyMs.toFixed(0)} ms · Total: ${(planetsMs + skyMs).toFixed(0)} ms`;
+  </script>
+</body>
+</html>

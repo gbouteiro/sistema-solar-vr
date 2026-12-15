@@ -20,7 +20,7 @@ export const CONFIG = {
     minPlanetRadius: 0.2,      // nenhum planeta abaixo disto: tem de ser fácil de "agarrar" com a mão
     orbitSpeed: 20,            // dias terrestres por segundo real (Terra: 1 volta em ~18 s)
     spinSpeed: 0.5,            // fator sobre a rotação própria real (só visual)
-    textureSize: 512,          // largura das texturas procedurais dos planetas (altura = metade)
+    textureSize: 384,          // largura das texturas dos planetas (altura = metade); 512 passava os 500 ms no arranque
     skyTextureSize: 4096,      // largura do céu equirretangular (altura = metade)
   },
 

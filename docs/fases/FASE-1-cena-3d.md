@@ -36,11 +36,11 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 - [x] Indicar fonte e data dos dados num comentário no topo
 
 ### 1.3 Texturas procedurais e céu
-- [ ] `src/textures.js`: função `makePlanetTexture(planet, size=512)` → `<canvas>` equirretangular por tipo:
+- [x] `src/textures.js`: função `makePlanetTexture(planet, size=512)` → `<canvas>` equirretangular por tipo:
       rochoso (manchas/crateras com ruído), gasoso (bandas horizontais com turbulência — Júpiter com a Grande Mancha Vermelha), gelado (gradiente suave), Terra (oceano + continentes por ruído + calotes polares), Sol (granulação + brilho)
-- [ ] Ruído: implementar *value noise*/*simplex* simples no próprio ficheiro (sem bibliotecas), com *seed* por planeta para ser determinístico
-- [ ] `makeSkyTexture(4096x2048)`: estrelas com tamanhos/brilhos variados + faixa da Via Láctea difusa → `<a-sky>`
-- [ ] Gerar as texturas uma vez no arranque (cache) — medir o tempo; se > 500 ms, reduzir tamanho
+- [x] Ruído: implementar *value noise*/*simplex* simples no próprio ficheiro (sem bibliotecas), com *seed* por planeta para ser determinístico
+- [x] `makeSkyTexture(4096x2048)`: estrelas com tamanhos/brilhos variados + faixa da Via Láctea difusa → `<a-sky>`
+- [x] Gerar as texturas uma vez no arranque (cache) — medir o tempo; se > 500 ms, reduzir tamanho (medido: 512 px ≈ 560 ms → 384 px ≈ 370 ms, ver `dev/texturas.html`)
 
 ### 1.4 Componente `solar-system`
 - [ ] Cria Sol + planetas como `<a-entity class="planet interactable" data-planet-id>` com `geometry: sphere` e material com a textura (`src` a partir do canvas)

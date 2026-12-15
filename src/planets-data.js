@@ -7,7 +7,7 @@
  * Fontes:
  *  - NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet), métrica — raio médio,
  *    distância média (convertida de 10⁶ km para UA, 1 UA = 149,6 × 10⁶ km), período orbital,
- *    período de rotação e temperatura média. Sol: NASA Sun Fact Sheet (temperatura da fotosfera).
+ *    período de rotação, inclinação do eixo (obliquidade) e temperatura média. Sol: NASA Sun Fact Sheet (temperatura da fotosfera).
  *  - Número de luas: NASA Science (science.nasa.gov/solar-system/moons), valores confirmados em 2025
  *    (Saturno 274 após o anúncio de mar. 2025; Úrano 29 após a descoberta pelo JWST em ago. 2025).
  * Consultado em: dezembro de 2026.
@@ -27,6 +27,7 @@
  * @property {string[]} factos      3–5 frases curtas em PT-PT para narração
  * @property {{ base: string, detalhe: string }} cores   cores para a textura procedural
  * @property {{ nota: string, timbre: string }} som     nota e tipo de oscilador (tone.js) para o audio.js (F3)
+ * @property {number} [inclinacaoEixo] inclinação do eixo de rotação (graus); > 90 = roda ao contrário
  * @property {boolean} [aneis]      só Saturno: os anéis dos outros gigantes são demasiado ténues para desenhar
  */
 
@@ -43,6 +44,7 @@ export const PLANETS = [
     distanciaUA: 0,
     periodoDias: 0,
     diaHoras: 609.1,
+    inclinacaoEixo: 7.25,
     temperaturaC: 5500,
     luas: 0,
     tipo: 'estrela',
@@ -62,6 +64,7 @@ export const PLANETS = [
     distanciaUA: 0.387,
     periodoDias: 88.0,
     diaHoras: 1407.6,
+    inclinacaoEixo: 0.03,
     temperaturaC: 167,
     luas: 0,
     tipo: 'rochoso',
@@ -81,6 +84,7 @@ export const PLANETS = [
     distanciaUA: 0.723,
     periodoDias: 224.7,
     diaHoras: -5832.5,
+    inclinacaoEixo: 177.4,
     temperaturaC: 464,
     luas: 0,
     tipo: 'rochoso',
@@ -100,6 +104,7 @@ export const PLANETS = [
     distanciaUA: 1.0,
     periodoDias: 365.2,
     diaHoras: 23.9,
+    inclinacaoEixo: 23.4,
     temperaturaC: 15,
     luas: 1,
     tipo: 'rochoso',
@@ -119,6 +124,7 @@ export const PLANETS = [
     distanciaUA: 1.524,
     periodoDias: 687.0,
     diaHoras: 24.6,
+    inclinacaoEixo: 25.2,
     temperaturaC: -65,
     luas: 2,
     tipo: 'rochoso',
@@ -138,6 +144,7 @@ export const PLANETS = [
     distanciaUA: 5.204,
     periodoDias: 4331,
     diaHoras: 9.9,
+    inclinacaoEixo: 3.1,
     temperaturaC: -110,
     luas: 95,
     tipo: 'gasoso',
@@ -157,6 +164,7 @@ export const PLANETS = [
     distanciaUA: 9.582,
     periodoDias: 10747,
     diaHoras: 10.7,
+    inclinacaoEixo: 26.7,
     temperaturaC: -140,
     luas: 274,
     tipo: 'gasoso',
@@ -177,6 +185,7 @@ export const PLANETS = [
     distanciaUA: 19.20,
     periodoDias: 30589,
     diaHoras: -17.2,
+    inclinacaoEixo: 97.8,
     temperaturaC: -195,
     luas: 29,
     tipo: 'gelado',
@@ -196,6 +205,7 @@ export const PLANETS = [
     distanciaUA: 30.05,
     periodoDias: 59800,
     diaHoras: 16.1,
+    inclinacaoEixo: 28.3,
     temperaturaC: -200,
     luas: 16,
     tipo: 'gelado',

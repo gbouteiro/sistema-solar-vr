@@ -238,7 +238,7 @@ function makePainter(planet, noise) {
 }
 
 /** Nº de crateras a desenhar por planeta (os outros não têm superfície visível ou têm poucas). */
-const CRATERS = { mercury: 160, mars: 30 };
+const CRATERS = { mercury: 160, mars: 30, moon: 90 };
 
 /**
  * Calcula os píxeis RGBA da textura de um planeta, sem tocar no DOM (por isso também corre em Node,
@@ -321,6 +321,17 @@ function createCanvas(w, h) {
 const cache = new Map();
 
 /**
+ * Guarda a textura em cache e dá-lhe um id único. O A-Frame identifica as texturas de `material.src`
+ * pelo id do elemento: canvases sem id partilhavam todos a primeira textura carregada (o céu).
+ * @param {string} key
+ * @param {HTMLCanvasElement} canvas
+ */
+function remember(key, canvas) {
+  canvas.id = `tex-${key.replace(/[^a-z0-9-]/gi, '-')}`;
+  cache.set(key, canvas);
+}
+
+/**
  * Textura equirretangular de um planeta ou do Sol. Determinística (seed = id) e guardada em cache.
  * @param {import('./planets-data.js').Planet} planet
  * @param {number} [size=CONFIG.scene.textureSize] largura em píxeis (altura = metade)
@@ -335,7 +346,65 @@ export function makePlanetTexture(planet, size = CONFIG.scene.textureSize) {
   ctx.putImageData(new ImageData(paintPlanetPixels(planet, size), size, size / 2), 0, 0);
   drawCraters(ctx, planet.id, size);
 
-  cache.set(key, canvas);
+  remember(key, canvas);
+  return canvas;
+}
+
+// --- Anéis e brilho ----------------------------------------------------------------------------
+
+/**
+ * Textura dos anéis de Saturno. A geometria `ring` do A-Frame usa coordenadas UV planas (a textura
+ * é "pousada" por cima do anel como uma folha quadrada), por isso desenha-se um quadrado com anéis
+ * concêntricos: o centro do canvas é o centro do planeta e a borda é o raio exterior.
+ * Cada faixa tem a sua transparência; a Divisão de Cassini é uma faixa quase vazia.
+ * @param {number} innerFraction raio interior / raio exterior (0..1)
+ * @param {number} [size=512] lado do canvas
+ * @returns {HTMLCanvasElement}
+ */
+export function makeRingTexture(innerFraction, size = 512) {
+  const key = `ring@${innerFraction}@${size}`;
+  if (cache.has(key)) return cache.get(key);
+
+  const canvas = createCanvas(size, size);
+  const ctx = canvas.getContext('2d');
+  const random = makeRandom(hashString('saturn-rings'));
+  const c = size / 2;
+  const inner = innerFraction * c;
+  const cassini = inner + (c - inner) * 0.62;   // posição relativa da Divisão de Cassini
+  ctx.lineWidth = 1.5;
+  for (let r = inner; r < c - 1; r += 1) {
+    const k = (r - inner) / (c - inner);
+    // Mais densos no meio (anel B), ténues nas bordas, com variação fina tipo "disco de vinil".
+    let alpha = (0.35 + 0.5 * Math.sin(Math.PI * Math.min(1, k * 1.3)) ** 0.7) * (0.75 + 0.25 * random());
+    if (Math.abs(r - cassini) < c * 0.02) alpha *= 0.12;
+    const shade = 190 + 50 * random();
+    ctx.strokeStyle = `rgba(${shade}, ${shade * 0.92}, ${shade * 0.78}, ${alpha})`;
+    ctx.beginPath();
+    ctx.arc(c, c, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  remember(key, canvas);
+  return canvas;
+}
+
+/**
+ * Brilho radial (branco no centro → transparente), usado como sprite à volta do Sol.
+ * @param {number} [size=256]
+ * @returns {HTMLCanvasElement}
+ */
+export function makeGlowTexture(size = 256) {
+  const key = `glow@${size}`;
+  if (cache.has(key)) return cache.get(key);
+  const canvas = createCanvas(size, size);
+  const ctx = canvas.getContext('2d');
+  const c = size / 2;
+  const g = ctx.createRadialGradient(c, c, 0, c, c, c);
+  g.addColorStop(0, 'rgba(255, 220, 140, 0.9)');
+  g.addColorStop(0.25, 'rgba(255, 170, 60, 0.35)');
+  g.addColorStop(1, 'rgba(255, 120, 0, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  remember(key, canvas);
   return canvas;
 }
 
@@ -412,20 +481,20 @@ export function makeSkyTexture(width = CONFIG.scene.skyTextureSize) {
     if (random() > 0.35 + 0.65 * Math.exp(-((d / 0.3) ** 2))) continue;
 
     const bright = random() ** 6;                     // poucas estrelas muito brilhantes
-    const radius = (0.6 + 2.6 * bright) * scale;
+    const radius = (0.6 + 1.6 * bright) * scale;
     const alpha = 0.35 + 0.65 * Math.max(bright, random() * 0.6);
     const tint = STAR_TINTS[Math.floor(random() * STAR_TINTS.length)];
     const stretch = Math.min(1 / Math.max(Math.cos(lat), 0.05), 12); // compensa a projeção nos polos
     const cx = u * width, cy = v * height;
 
-    if (bright > 0.25) {
+    if (bright > 0.45) {
       // Brilho à volta das estrelas mais fortes.
-      const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 4);
+      const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 3);
       halo.addColorStop(0, `rgba(${tint},${alpha * 0.5})`);
       halo.addColorStop(1, `rgba(${tint},0)`);
       ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.ellipse(cx, cy, radius * 4 * stretch, radius * 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, radius * 3 * stretch, radius * 3, 0, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.fillStyle = `rgba(${tint},${alpha})`;
@@ -435,6 +504,6 @@ export function makeSkyTexture(width = CONFIG.scene.skyTextureSize) {
   }
   ctx.globalCompositeOperation = 'source-over';
 
-  cache.set(key, canvas);
+  remember(key, canvas);
   return canvas;
 }

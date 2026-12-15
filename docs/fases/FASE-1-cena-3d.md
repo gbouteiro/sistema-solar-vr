@@ -43,12 +43,12 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 - [x] Gerar as texturas uma vez no arranque (cache) — medir o tempo; se > 500 ms, reduzir tamanho (medido: 512 px ≈ 560 ms → 384 px ≈ 370 ms, ver `dev/texturas.html`)
 
 ### 1.4 Componente `solar-system`
-- [ ] Cria Sol + planetas como `<a-entity class="planet interactable" data-planet-id>` com `geometry: sphere` e material com a textura (`src` a partir do canvas)
-- [ ] Escala comprimida (`config.scene.distanceScale/radiusScale`) — tudo visível a partir da posição inicial da câmara; Sol com `emissive` + luz pontual; luz ambiente fraca
-- [ ] Órbitas: anel fino (`ring`/`torus`) por planeta; animação no `tick` com velocidade relativa ao período real (comprimida); rotação própria
-- [ ] Anéis de Saturno (textura procedural com faixas e transparência) e Lua da Terra
-- [ ] API pública de `CONTRATOS.md` §5: `getPlanetEl`, `detachPlanet`, `reattachPlanet` (animação de regresso ~600 ms), `setPaused`/`isPaused`, `highlight`
-- [ ] Consome `orbits-toggle`, `hand-fist` (alterna pausa), `planet-focus` (anima o `#rig` para perto do planeta); emite `orbits-state`
+- [x] Cria Sol + planetas como `<a-entity class="planet interactable" data-planet-id>` com `geometry: sphere` e material com a textura (`src` a partir do canvas)
+- [x] Escala comprimida (`config.scene.distanceScale/radiusScale`) — tudo visível a partir da posição inicial da câmara; Sol com `emissive` + luz pontual; luz ambiente fraca
+- [x] Órbitas: anel fino (`ring`/`torus`) por planeta; animação no `tick` com velocidade relativa ao período real (comprimida); rotação própria
+- [x] Anéis de Saturno (textura procedural com faixas e transparência) e Lua da Terra
+- [x] API pública de `CONTRATOS.md` §5: `getPlanetEl`, `detachPlanet`, `reattachPlanet` (animação de regresso ~600 ms), `setPaused`/`isPaused`, `highlight`
+- [x] Consome `orbits-toggle`, `hand-fist` (alterna pausa), `planet-focus` (anima o `#rig` para perto do planeta); emite `orbits-state`
 
 ### 1.5 Ecrã inicial e HUD
 - [ ] Ecrã inicial legível de longe (é uma exposição de museu): título grande, subtítulo, 2 botões grandes

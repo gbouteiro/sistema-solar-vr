@@ -1,0 +1,401 @@
+/**
+ * solar-system.js — Fase 1 (Pessoa A)
+ * Componente A-Frame `solar-system` (no `#solar-system`): cria o Sol, os 8 planetas, órbitas,
+ * anéis de Saturno, a Lua e o céu; anima órbitas e rotação; controla a vista da câmara (#rig).
+ * API pública (docs/CONTRATOS.md §5), via `document.querySelector('#solar-system').components['solar-system']`:
+ *   getPlanetEl, detachPlanet, reattachPlanet, setPaused, isPaused, highlight
+ * Emite: orbits-state
+ * Consome: orbits-toggle, hand-fist (alterna pausa), planet-focus, mode-change (menu → vista inicial)
+ *
+ * Hierarquia de cada planeta:
+ *   #solar-system → pivô da órbita (roda em y) → "slot" (à distância do Sol) → planeta
+ * O planeta (`.planet.interactable`) tem a inclinação do eixo na sua rotação; a rotação própria é
+ * aplicada à malha (mesh) lá dentro, por isso gira à volta do eixo inclinado e os filhos (anéis,
+ * Lua) não giram com ela.
+ */
+import { CONFIG } from './config.js';
+import { EV, emit, on } from './events.js';
+import { PLANETS } from './planets-data.js';
+import { makePlanetTexture, makeSkyTexture, makeRingTexture, makeGlowTexture } from './textures.js';
+
+const THREE = AFRAME.THREE;
+const S = CONFIG.scene;
+const EARTH_RADIUS_KM = 6371;
+const TWO_PI = Math.PI * 2;
+
+/** Dados visuais da Lua (não é um "planeta" do contrato: não é agarrável nem entra no quiz). */
+const MOON = { id: 'moon', tipo: 'rochoso', raioKm: 1737.4, cores: { base: '#b8b5b0', detalhe: '#6f6c68' } };
+
+/**
+ * Raio visual de um corpo, com a compressão de `config.js` (ver comentário lá).
+ * @param {{id: string, raioKm: number}} body
+ * @param {boolean} [grabbable=true] corpos agarráveis nunca ficam abaixo de `minPlanetRadius`
+ * @returns {number} metros A-Frame
+ */
+function visualRadius(body, grabbable = true) {
+  if (body.id === 'sun') return S.sunRadius;
+  const r = S.radiusScale * (body.raioKm / EARTH_RADIUS_KM) ** S.radiusPower;
+  return grabbable ? Math.max(r, S.minPlanetRadius) : r;
+}
+
+/**
+ * Distância visual ao centro do Sol.
+ * @param {number} au distância real em UA
+ * @returns {number} metros A-Frame
+ */
+function visualDistance(au) {
+  return S.distanceOffset + S.sunRadius + S.distanceScale * au ** S.distancePower;
+}
+
+/** Curva de animação suave nos dois extremos (arranque e chegada sem solavancos). */
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/**
+ * Cria uma entidade A-Frame filha de `parent`.
+ * @param {Element} parent
+ * @param {Object<string, any>} [attrs] atributos/componentes
+ * @returns {Element}
+ */
+function addEntity(parent, attrs = {}) {
+  const el = document.createElement('a-entity');
+  for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+  parent.appendChild(el);
+  return el;
+}
+
+AFRAME.registerComponent('solar-system', {
+  /** Constrói a cena e liga os eventos. */
+  init() {
+    this.paused = false;
+    /** @type {Map<string, {el: Element, slot: Element, pivot: Element, data: Object, radius: number,
+     *   angle: number, spinRate: number, baseQuat: THREE.Quaternion, detached: boolean, returning: Object|null}>} */
+    this.bodies = new Map();
+    this.focusAnim = null;
+    this.rig = document.getElementById('rig');
+
+    const t0 = performance.now();
+    this.buildSky();
+    this.buildLights();
+    PLANETS.forEach((planet, index) => this.buildBody(planet, index));
+    this.buildSaturnRings();
+    this.buildMoon();
+    // Uma única medição no arranque (não é um ciclo): ajuda a ver se as texturas ficam < 500 ms.
+    console.info(`solar-system: cena criada em ${Math.round(performance.now() - t0)} ms`);
+
+    // A vista inicial só depois de a cena carregar: as entidades inicializam por ordem incerta e o
+    // componente `position` do #rig repunha 0 0 0 por cima do que aqui fosse definido.
+    const scene = this.el.sceneEl;
+    if (scene.hasLoaded) this.resetView();
+    else scene.addEventListener('loaded', () => this.resetView(), { once: true });
+
+    this.unsubscribe = [
+      on(EV.ORBITS_TOGGLE, ({ paused } = {}) => this.setPaused(paused ?? !this.paused)),
+      on(EV.HAND_FIST, () => this.setPaused(!this.paused)),
+      on(EV.PLANET_FOCUS, ({ id } = {}) => this.focusPlanet(id)),
+      on(EV.MODE_CHANGE, ({ mode } = {}) => { if (mode === 'menu') this.resetView(); }),
+    ];
+  },
+
+  /** Cancela as subscrições se o componente for removido. */
+  remove() {
+    this.unsubscribe.forEach((off) => off());
+  },
+
+  // --- Construção -----------------------------------------------------------------------------
+
+  /** Céu estrelado num `<a-sky>` grande, centrado na origem. */
+  buildSky() {
+    const sky = document.createElement('a-sky');
+    sky.setAttribute('radius', S.skyRadius);
+    sky.setAttribute('material', { shader: 'flat', src: makeSkyTexture(), fog: false });
+    this.el.sceneEl.appendChild(sky);
+  },
+
+  /**
+   * Luz pontual no Sol + ambiente fraca. Acrescentar luzes desliga as luzes por omissão do A-Frame,
+   * que iluminariam os planetas de um lado fixo em vez de a partir do Sol.
+   */
+  buildLights() {
+    addEntity(this.el, { light: { type: 'point', intensity: S.sunLightIntensity, decay: 0, distance: 0 } });
+    addEntity(this.el, { light: { type: 'ambient', intensity: S.ambientIntensity } });
+  },
+
+  /**
+   * Cria um corpo (Sol ou planeta) com a sua órbita.
+   * @param {import('./planets-data.js').Planet} planet
+   * @param {number} index posição na lista; define o ângulo inicial
+   */
+  buildBody(planet, index) {
+    const isSun = planet.id === 'sun';
+    const radius = visualRadius(planet);
+    const distance = isSun ? 0 : visualDistance(planet.distanciaUA);
+
+    const pivot = addEntity(this.el);
+    const slot = addEntity(pivot, { position: `${distance} 0 0` });
+    const el = addEntity(slot, {
+      class: 'planet interactable',
+      'data-planet-id': planet.id,
+      geometry: { primitive: 'sphere', radius, segmentsWidth: isSun ? 64 : 48, segmentsHeight: isSun ? 32 : 24 },
+      // O Sol não recebe luz (é a fonte): shader flat. Os planetas usam standard, iluminados pelo Sol.
+      material: isSun
+        ? { shader: 'flat', src: makePlanetTexture(planet) }
+        : { shader: 'standard', src: makePlanetTexture(planet), roughness: 1, metalness: 0 },
+    });
+
+    // Inclinação do eixo (rotação em z). Acima de 90° o planeta "roda ao contrário" (Vénus, Úrano),
+    // por isso usa-se |diaHoras|: o sinal negativo dos dados já está contido na inclinação.
+    el.object3D.rotation.z = THREE.MathUtils.degToRad(planet.inclinacaoEixo ?? 0);
+
+    if (!isSun) {
+      addEntity(pivot, {
+        geometry: { primitive: 'ring', radiusInner: distance - S.orbitLineWidth / 2, radiusOuter: distance + S.orbitLineWidth / 2, segmentsTheta: 160 },
+        material: { shader: 'flat', color: '#8fa6ff', transparent: true, opacity: S.orbitLineOpacity, side: 'double', depthWrite: false },
+        rotation: '-90 0 0',
+      });
+    } else {
+      // Brilho à volta do Sol: um sprite fica sempre virado para a câmara, por isso parece uma coroa.
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(makeGlowTexture()),
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        transparent: true,
+      }));
+      sprite.material.map.colorSpace = THREE.SRGBColorSpace;
+      sprite.scale.setScalar(radius * S.sunGlowScale * 2);
+      sprite.raycast = () => {}; // o brilho não deve "roubar" cliques ao Sol nem aos planetas à frente
+      slot.setObject3D('glow', sprite);
+    }
+
+    this.bodies.set(planet.id, {
+      el, slot, pivot, data: planet, radius,
+      // Ângulo inicial pelo ângulo de ouro: espalha os planetas à volta do Sol sem ficarem alinhados.
+      angle: index * 2.39996,
+      spinRate: S.spinSpeed * (24 / Math.abs(planet.diaHoras)),   // rad/s (Terra = spinSpeed)
+      baseQuat: el.object3D.quaternion.clone(),
+      detached: false,
+      returning: null,
+    });
+    pivot.object3D.rotation.y = index * 2.39996;
+  },
+
+  /** Anéis de Saturno: filhos do planeta, para acompanharem a inclinação e o "agarrar". */
+  buildSaturnRings() {
+    const saturn = [...this.bodies.values()].find((b) => b.data.aneis);
+    if (!saturn) return;
+    addEntity(saturn.el, {
+      geometry: { primitive: 'ring', radiusInner: saturn.radius * S.ringInner, radiusOuter: saturn.radius * S.ringOuter, segmentsTheta: 128 },
+      material: { shader: 'standard', src: makeRingTexture(S.ringInner / S.ringOuter), transparent: true, side: 'double', roughness: 1, depthWrite: false },
+      rotation: '-90 0 0',
+    });
+  },
+
+  /** Lua da Terra: pivô próprio, filho da Terra (vai com ela quando é agarrada). */
+  buildMoon() {
+    const earth = this.bodies.get('earth');
+    if (!earth) return;
+    this.moonPivot = addEntity(earth.el);
+    addEntity(this.moonPivot, {
+      position: `${earth.radius * S.moonDistance} 0 0`,
+      geometry: { primitive: 'sphere', radius: visualRadius(MOON, false), segmentsWidth: 24, segmentsHeight: 12 },
+      material: { shader: 'standard', src: makePlanetTexture(MOON), roughness: 1, metalness: 0 },
+    });
+  },
+
+  // --- Animação -------------------------------------------------------------------------------
+
+  /**
+   * Por frame: órbitas, rotação própria, Lua, regresso de planetas largados e foco da câmara.
+   * @param {number} time ms desde o arranque
+   * @param {number} delta ms desde o último frame
+   */
+  tick(time, delta) {
+    const dt = Math.min(delta, 100) / 1000; // limita saltos quando o separador volta a ficar visível
+
+    if (!this.paused) {
+      for (const body of this.bodies.values()) {
+        if (body.data.periodoDias) {
+          body.angle += (dt * S.orbitSpeed / body.data.periodoDias) * TWO_PI;
+          body.pivot.object3D.rotation.y = body.angle;
+        }
+        const mesh = body.el.getObject3D('mesh');
+        if (mesh) mesh.rotation.y += body.spinRate * dt;
+      }
+      if (this.moonPivot) this.moonPivot.object3D.rotation.y += (dt / S.moonOrbitSeconds) * TWO_PI;
+    }
+
+    for (const body of this.bodies.values()) {
+      if (body.returning) this.stepReturn(body, time);
+    }
+    if (this.focusAnim) this.stepFocus(time);
+  },
+
+  // --- API pública (CONTRATOS.md §5) ----------------------------------------------------------
+
+  /**
+   * @param {string} id id do planeta (CONTRATOS.md §4)
+   * @returns {Element|null} entidade do planeta
+   */
+  getPlanetEl(id) {
+    return this.bodies.get(id)?.el ?? null;
+  },
+
+  /**
+   * Tira o planeta da órbita e prende-o a `anchorEl`, mantendo a posição no mundo (sem "salto").
+   * Só o object3D muda de pai; a entidade fica no mesmo sítio do DOM, para os componentes do
+   * A-Frame não serem reiniciados.
+   * @param {string} id
+   * @param {Element} anchorEl ex.: `#hand-anchor` (F2)
+   */
+  detachPlanet(id, anchorEl) {
+    const body = this.bodies.get(id);
+    if (!body || !anchorEl?.object3D) return;
+    body.returning = null;
+    body.detached = true;
+    anchorEl.object3D.attach(body.el.object3D);
+  },
+
+  /**
+   * Devolve o planeta à sua órbita. Com animação, voa da posição atual até ao slot (que continuou
+   * a orbitar entretanto) em `CONFIG.scene.reattachMs`.
+   * @param {string} id
+   * @param {{animate?: boolean}} [options]
+   */
+  reattachPlanet(id, { animate = true } = {}) {
+    const body = this.bodies.get(id);
+    if (!body || !body.detached) return;
+    const obj = body.el.object3D;
+    body.slot.object3D.attach(obj); // mantém a posição no mundo; agora relativa ao slot
+    body.detached = false;
+    if (!animate) {
+      obj.position.set(0, 0, 0);
+      obj.quaternion.copy(body.baseQuat);
+      obj.scale.set(1, 1, 1);
+      return;
+    }
+    body.returning = {
+      start: null,
+      fromPos: obj.position.clone(),
+      fromQuat: obj.quaternion.clone(),
+      fromScale: obj.scale.clone(),
+    };
+  },
+
+  /**
+   * Pausa ou retoma órbitas e rotações. Confirma sempre com `orbits-state`.
+   * @param {boolean} paused
+   */
+  setPaused(paused) {
+    this.paused = Boolean(paused);
+    emit(EV.ORBITS_STATE, { paused: this.paused });
+  },
+
+  /** @returns {boolean} */
+  isPaused() {
+    return this.paused;
+  },
+
+  /**
+   * Realce visual (hover): o planeta fica ligeiramente mais claro. No Sol (shader flat, sem
+   * emissive) aumenta-se a cor acima de 1, que o deixa mais brilhante.
+   * @param {string} id
+   * @param {boolean} on
+   */
+  highlight(id, on) {
+    const body = this.bodies.get(id);
+    if (!body) return;
+    if (id === 'sun') {
+      const mesh = body.el.getObject3D('mesh');
+      if (mesh) mesh.material.color.setScalar(on ? 1.35 : 1);
+    } else {
+      body.el.setAttribute('material', 'emissive', on ? S.highlightEmissive : '#000000');
+    }
+  },
+
+  // --- Internos -------------------------------------------------------------------------------
+
+  /**
+   * Um passo da animação de regresso à órbita.
+   * @param {Object} body
+   * @param {number} time
+   */
+  stepReturn(body, time) {
+    const r = body.returning;
+    if (r.start === null) r.start = time;
+    const k = easeInOutCubic(Math.min(1, (time - r.start) / S.reattachMs));
+    const obj = body.el.object3D;
+    obj.position.lerpVectors(r.fromPos, new THREE.Vector3(), k);
+    obj.quaternion.slerpQuaternions(r.fromQuat, body.baseQuat, k);
+    obj.scale.lerpVectors(r.fromScale, new THREE.Vector3(1, 1, 1), k);
+    if (k >= 1) body.returning = null;
+  },
+
+  /**
+   * Calcula posição e orientação do rig para olhar de `eye` para `target`.
+   * @param {THREE.Vector3} eye
+   * @param {THREE.Vector3} target
+   * @returns {THREE.Quaternion}
+   */
+  lookQuat(eye, target) {
+    // Matrix4.lookAt põe o eixo -z a apontar para o alvo, que é para onde a câmara olha.
+    const m = new THREE.Matrix4().lookAt(eye, target, new THREE.Vector3(0, 1, 0));
+    return new THREE.Quaternion().setFromRotationMatrix(m);
+  },
+
+  /** Vista inicial: rig em `CONFIG.camera.startPosition`, a olhar para o Sol. Sem animação. */
+  resetView() {
+    if (!this.rig) return;
+    this.focusAnim = null;
+    const { x, y, z } = CONFIG.camera.startPosition;
+    const eye = new THREE.Vector3(x, y, z);
+    this.rig.object3D.position.copy(eye);
+    this.rig.object3D.quaternion.copy(this.lookQuat(eye, new THREE.Vector3()));
+  },
+
+  /**
+   * Leva a câmara (rig) para perto de um planeta. As órbitas são pausadas: senão os planetas
+   * interiores fugiam do enquadramento em poucos segundos (a Terra dá a volta em ~18 s).
+   * @param {string} id
+   */
+  focusPlanet(id) {
+    const body = this.bodies.get(id);
+    if (!body || !this.rig) return;
+    if (!this.paused) this.setPaused(true);
+
+    const target = body.el.object3D.getWorldPosition(new THREE.Vector3());
+    // Ponto de vista: do lado do Sol, desviado para o lado e para cima ("três quartos"), para ver a
+    // face iluminada com um pouco de sombra a dar volume. Do lado de fora só se via a face noturna.
+    // No Sol, vem da direção da vista inicial.
+    const up = new THREE.Vector3(0, 1, 0);
+    let dir;
+    if (id === 'sun') {
+      const { x, y, z } = CONFIG.camera.startPosition;
+      dir = new THREE.Vector3(x, y, z).normalize();
+    } else {
+      const inward = target.clone().setY(0).normalize().negate();
+      const side = new THREE.Vector3().crossVectors(up, inward);
+      dir = inward.multiplyScalar(0.7).addScaledVector(side, 0.6).addScaledVector(up, 0.35).normalize();
+    }
+    const eye = target.clone().addScaledVector(dir, body.radius * CONFIG.camera.focusDistance);
+
+    this.focusAnim = {
+      start: null,
+      fromPos: this.rig.object3D.position.clone(),
+      fromQuat: this.rig.object3D.quaternion.clone(),
+      toPos: eye,
+      toQuat: this.lookQuat(eye, target),
+    };
+  },
+
+  /**
+   * Um passo da animação de foco da câmara.
+   * @param {number} time
+   */
+  stepFocus(time) {
+    const f = this.focusAnim;
+    if (f.start === null) f.start = time;
+    const k = easeInOutCubic(Math.min(1, (time - f.start) / CONFIG.camera.focusDurationMs));
+    this.rig.object3D.position.lerpVectors(f.fromPos, f.toPos, k);
+    this.rig.object3D.quaternion.slerpQuaternions(f.fromQuat, f.toQuat, k);
+    if (k >= 1) this.focusAnim = null;
+  },
+});

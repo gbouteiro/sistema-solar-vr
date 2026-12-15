@@ -123,6 +123,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
  * @property {string[]} factos      3–5 frases curtas em PT-PT para narração
  * @property {{ base: string, detalhe: string }} cores   cores para a textura procedural
  * @property {{ nota: string, timbre: string }} som     usado pelo audio.js (F3)
+ * @property {number} [inclinacaoEixo]  inclinação do eixo (graus); > 90 = rotação retrógrada
  * @property {boolean} [aneis]
  */
 export const PLANETS = [ /* Sol + 8 planetas, por ordem de distância */ ];

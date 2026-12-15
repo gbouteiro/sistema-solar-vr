@@ -22,6 +22,18 @@ export const CONFIG = {
     spinSpeed: 0.5,            // fator sobre a rotação própria real (só visual)
     textureSize: 384,          // largura das texturas dos planetas (altura = metade); 512 passava os 500 ms no arranque
     skyTextureSize: 4096,      // largura do céu equirretangular (altura = metade)
+    skyRadius: 400,            // raio da esfera do céu: muito maior do que a cena, para não haver paralaxe
+    moonDistance: 2,           // raio da órbita da Lua, em raios da Terra (real seria ~60, cruzaria Vénus)
+    moonOrbitSeconds: 8,       // uma volta da Lua; real (27 dias) daria 1,4 s com orbitSpeed = 20, frenético
+    ringInner: 1.25,           // anéis de Saturno, em raios de Saturno
+    ringOuter: 2.3,
+    sunGlowScale: 3.2,         // tamanho do brilho à volta do Sol, em raios do Sol
+    orbitLineWidth: 0.03,      // espessura dos anéis de órbita (m)
+    orbitLineOpacity: 0.22,
+    sunLightIntensity: 2.2,    // luz pontual no Sol, sem decaimento (com decaimento real Neptuno ficava às escuras)
+    ambientIntensity: 0.12,    // só para o lado escuro dos planetas não ser preto absoluto
+    highlightEmissive: '#3a3a3a', // realce do hover (highlight)
+    reattachMs: 600,           // animação de regresso à órbita depois de largar um planeta
   },
 
   // === F1 (Pessoa A) — câmara / rig ===

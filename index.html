@@ -22,12 +22,16 @@
 
     <!-- Rig da câmara: o zoom (F2) e o foco em planetas (F1) movem o rig, não a câmara,
          para não lutar com os controlos de olhar (look-controls / giroscópio da F5). -->
-    <a-entity id="rig" position="0 0 0">
-      <a-camera id="camera" wasd-controls-enabled="false"></a-camera>
+    <!-- Posição e orientação iniciais vêm de CONFIG.camera.startPosition (aplicadas pelo solar-system).
+         Câmara em 0 0 0 dentro do rig: sem a altura de utilizador (1,6 m) que o A-Frame põe por omissão,
+         a posição do rig é exatamente o ponto de vista (o foco em planetas conta com isso). -->
+    <a-entity id="rig">
+      <a-camera id="camera" position="0 0 0" wasd-controls-enabled="false"></a-camera>
     </a-entity>
 
-    <!-- Contentor do sistema solar: o componente `solar-system` (F1, tarefa 1.4) cria aqui os planetas. -->
-    <a-entity id="solar-system"></a-entity>
+    <!-- Contentor do sistema solar: o componente `solar-system` (src/solar-system.js) cria aqui o Sol,
+         os planetas, as órbitas e o céu. -->
+    <a-entity id="solar-system" solar-system></a-entity>
 
     <!-- F2: hand-tracking — entidades da cena (Pessoa B). Ex.: <a-entity id="hand-anchor"></a-entity> -->
     <!-- /F2 -->
@@ -70,7 +74,7 @@
     <header id="hud" hidden>
       <span id="hud-mode" class="hud-item" title="Modo atual">Explorar</span>
       <span id="hud-hand" class="hud-item" title="Estado da mão">⚪ sem mão</span>
-      <button id="hud-sound" class="hud-btn" type="button" aria-pressed="false" title="Ligar/desligar som">🔊</button>
+      <button id="hud-sound" class="hud-btn" type="button" aria-pressed="false" aria-label="Silenciar som" title="Desligar som">🔊</button>
       <button id="hud-menu" class="hud-btn" type="button" title="Voltar ao menu">Menu</button>
     </header>
 
@@ -89,7 +93,8 @@
   <!-- Cada fase descomenta os seus <script> quando o ficheiro existir em `src/`.
        São ES modules: comunicam só por eventos (src/events.js), por isso a ordem não importa. -->
 
-  <!-- F1: arranque e modos -->
+  <!-- F1: cena 3D, arranque e modos -->
+  <script type="module" src="src/solar-system.js"></script>
   <script type="module" src="src/main.js"></script>
 
   <!-- F2: hand-tracking -->

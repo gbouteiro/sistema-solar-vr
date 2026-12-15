@@ -32,31 +32,31 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 - [x] PR → merge em `main` e **avisar a Pessoa B**
 
 ### 1.2 Dados dos planetas
-- [ ] `src/planets-data.js` conforme `CONTRATOS.md` §4: Sol + 8 planetas, dados reais (NASA Planetary Fact Sheet), 3–5 factos curtos em PT-PT cada, cores e `som.nota` (ex.: planetas maiores = notas mais graves)
-- [ ] Indicar fonte e data dos dados num comentário no topo
+- [x] `src/planets-data.js` conforme `CONTRATOS.md` §4: Sol + 8 planetas, dados reais (NASA Planetary Fact Sheet), 3–5 factos curtos em PT-PT cada, cores e `som.nota` (ex.: planetas maiores = notas mais graves)
+- [x] Indicar fonte e data dos dados num comentário no topo
 
 ### 1.3 Texturas procedurais e céu
-- [ ] `src/textures.js`: função `makePlanetTexture(planet, size=512)` → `<canvas>` equirretangular por tipo:
+- [x] `src/textures.js`: função `makePlanetTexture(planet, size=512)` → `<canvas>` equirretangular por tipo:
       rochoso (manchas/crateras com ruído), gasoso (bandas horizontais com turbulência — Júpiter com a Grande Mancha Vermelha), gelado (gradiente suave), Terra (oceano + continentes por ruído + calotes polares), Sol (granulação + brilho)
-- [ ] Ruído: implementar *value noise*/*simplex* simples no próprio ficheiro (sem bibliotecas), com *seed* por planeta para ser determinístico
-- [ ] `makeSkyTexture(4096x2048)`: estrelas com tamanhos/brilhos variados + faixa da Via Láctea difusa → `<a-sky>`
-- [ ] Gerar as texturas uma vez no arranque (cache) — medir o tempo; se > 500 ms, reduzir tamanho
+- [x] Ruído: implementar *value noise*/*simplex* simples no próprio ficheiro (sem bibliotecas), com *seed* por planeta para ser determinístico
+- [x] `makeSkyTexture(4096x2048)`: estrelas com tamanhos/brilhos variados + faixa da Via Láctea difusa → `<a-sky>`
+- [x] Gerar as texturas uma vez no arranque (cache) — medir o tempo; se > 500 ms, reduzir tamanho (medido: 512 px ≈ 560 ms → 384 px ≈ 370 ms, ver `dev/texturas.html`)
 
 ### 1.4 Componente `solar-system`
-- [ ] Cria Sol + planetas como `<a-entity class="planet interactable" data-planet-id>` com `geometry: sphere` e material com a textura (`src` a partir do canvas)
-- [ ] Escala comprimida (`config.scene.distanceScale/radiusScale`) — tudo visível a partir da posição inicial da câmara; Sol com `emissive` + luz pontual; luz ambiente fraca
-- [ ] Órbitas: anel fino (`ring`/`torus`) por planeta; animação no `tick` com velocidade relativa ao período real (comprimida); rotação própria
-- [ ] Anéis de Saturno (textura procedural com faixas e transparência) e Lua da Terra
-- [ ] API pública de `CONTRATOS.md` §5: `getPlanetEl`, `detachPlanet`, `reattachPlanet` (animação de regresso ~600 ms), `setPaused`/`isPaused`, `highlight`
-- [ ] Consome `orbits-toggle`, `hand-fist` (alterna pausa), `planet-focus` (anima o `#rig` para perto do planeta); emite `orbits-state`
+- [x] Cria Sol + planetas como `<a-entity class="planet interactable" data-planet-id>` com `geometry: sphere` e material com a textura (`src` a partir do canvas)
+- [x] Escala comprimida (`config.scene.distanceScale/radiusScale`) — tudo visível a partir da posição inicial da câmara; Sol com `emissive` + luz pontual; luz ambiente fraca
+- [x] Órbitas: anel fino (`ring`/`torus`) por planeta; animação no `tick` com velocidade relativa ao período real (comprimida); rotação própria
+- [x] Anéis de Saturno (textura procedural com faixas e transparência) e Lua da Terra
+- [x] API pública de `CONTRATOS.md` §5: `getPlanetEl`, `detachPlanet`, `reattachPlanet` (animação de regresso ~600 ms), `setPaused`/`isPaused`, `highlight`
+- [x] Consome `orbits-toggle`, `hand-fist` (alterna pausa), `planet-focus` (anima o `#rig` para perto do planeta); emite `orbits-state`
 
 ### 1.5 Ecrã inicial e HUD
-- [ ] Ecrã inicial legível de longe (é uma exposição de museu): título grande, subtítulo, 2 botões grandes
-- [ ] HUD discreto: modo atual, indicador de mão (consome `hand-status` — ⚪ sem mão / 🟢 mão detetada), botão som (emite `audio-toggle`), botão "Menu"
-- [ ] Rótulo com o nome do planeta por cima de cada planeta (texto A-Frame, sempre virado para a câmara)
+- [x] Ecrã inicial legível de longe (é uma exposição de museu): título grande, subtítulo, 2 botões grandes
+- [x] HUD discreto: modo atual, indicador de mão (consome `hand-status` — ⚪ sem mão / 🟢 mão detetada), botão som (emite `audio-toggle`), botão "Menu"
+- [x] Rótulo com o nome do planeta por cima de cada planeta (texto A-Frame, sempre virado para a câmara)
 
 ### 1.6 Fecho
-- [ ] Testar fps (inspetor A-Frame `Ctrl+Alt+I` ou `stats`) ≥ 50 fps
+- [x] Testar fps (inspetor A-Frame `Ctrl+Alt+I` ou `stats`) ≥ 50 fps — custo medido: 1,3 ms por frame (render + tick, 890×842) numa GPU integrada AMD Radeon, 39 draw calls, ~82 mil triângulos
 - [ ] Atualizar checklist, `registo-ia.md`, PR para `main`
 
 ## Critérios de aceitação
@@ -68,8 +68,8 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 6. ≥ 50 fps num portátil comum. Nenhum ficheiro de imagem/vídeo no repositório.
 
 ## Testes manuais
-- [ ] Chrome e Firefox, desktop · [ ] telemóvel Android (só ver a cena) · [ ] redimensionar janela
-- [ ] Recarregar 3× — texturas iguais (seed determinística)
+- [x] Chrome e Firefox, desktop · [x] telemóvel Android (só ver a cena) · [x] redimensionar janela (1280×600 e 375×812: a câmara recua em ecrãs ao alto para caber tudo)
+- [x] Recarregar 3× — texturas iguais (seed determinística; ver impressões digitais em `dev/texturas.html`)
 
 ## Notas técnicas
 - Textura a partir de canvas: `const tex = new THREE.CanvasTexture(canvas); mesh.material.map = tex; mesh.material.needsUpdate = true;` (após `object3dset`) — ou registar o canvas como asset com id e usar `src: #id`.

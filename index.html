@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+  index.html — Fase 1 (Pessoa A)
+  Página única da aplicação: cena A-Frame (sistema solar) + interface 2D (ecrã inicial e HUD).
+  Os outros módulos só acrescentam código nas zonas marcadas (ver AGENTS.md §1).
+-->
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Sistema Solar na Palma da Mão</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- A-Frame em versão fixa (PLANO.md §4). Tem de carregar antes de qualquer componente. -->
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+</head>
+<body>
+
+  <!-- ===================== Cena 3D ===================== -->
+  <!-- vr-mode-ui desligado: a experiência é no ecrã (webcam), não num headset. -->
+  <a-scene id="scene" renderer="antialias: true; colorManagement: true"
+           vr-mode-ui="enabled: false" loading-screen="enabled: false">
+
+    <!-- Rig da câmara: o zoom (F2) e o foco em planetas (F1) movem o rig, não a câmara,
+         para não lutar com os controlos de olhar (look-controls / giroscópio da F5). -->
+    <a-entity id="rig" position="0 0 0">
+      <a-camera id="camera" wasd-controls-enabled="false"></a-camera>
+    </a-entity>
+
+    <!-- Contentor do sistema solar: o componente `solar-system` (F1, tarefa 1.4) cria aqui os planetas. -->
+    <a-entity id="solar-system"></a-entity>
+
+  </a-scene>
+
+  <!-- ===================== Interface 2D ===================== -->
+  <div id="ui">
+
+    <!-- Ecrã inicial: pensado para ser lido de longe (exposição de museu). -->
+    <section id="start-screen" class="screen" aria-labelledby="start-title">
+      <h1 id="start-title">Sistema Solar<br><span>na Palma da Mão</span></h1>
+      <p class="subtitle">Agarra os planetas com as tuas mãos, ouve as suas histórias e testa o que sabes.</p>
+
+      <fieldset class="input-choice">
+        <legend>Como queres explorar?</legend>
+        <label class="choice">
+          <input type="radio" name="input" value="hands" checked>
+          <span class="choice-icon" aria-hidden="true">✋</span>
+          <span class="choice-text">Com as mãos<small>usa a webcam</small></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="input" value="mobile">
+          <span class="choice-icon" aria-hidden="true">📱</span>
+          <span class="choice-text">Telemóvel / rato<small>toque, giroscópio ou rato</small></span>
+        </label>
+      </fieldset>
+
+      <button id="start-button" class="btn-primary" type="button">Começar</button>
+      <p id="start-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <!-- HUD: discreto, só visível fora do menu. -->
+    <header id="hud" hidden>
+      <span id="hud-mode" class="hud-item" title="Modo atual">Explorar</span>
+      <span id="hud-hand" class="hud-item" title="Estado da mão">⚪ sem mão</span>
+      <button id="hud-sound" class="hud-btn" type="button" aria-pressed="false" title="Ligar/desligar som">🔊</button>
+      <button id="hud-menu" class="hud-btn" type="button" title="Voltar ao menu">Menu</button>
+    </header>
+
+  </div>
+
+</body>
+</html>

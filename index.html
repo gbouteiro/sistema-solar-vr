@@ -29,6 +29,15 @@
     <!-- Contentor do sistema solar: o componente `solar-system` (F1, tarefa 1.4) cria aqui os planetas. -->
     <a-entity id="solar-system"></a-entity>
 
+    <!-- F2: hand-tracking — entidades da cena (Pessoa B). Ex.: <a-entity id="hand-anchor"></a-entity> -->
+    <!-- /F2 -->
+
+    <!-- F3: audio/info — entidades da cena (Pessoa A). Ex.: painel 3D de informação do planeta -->
+    <!-- /F3 -->
+
+    <!-- F4: quiz — entidades da cena (Pessoa B). Ex.: <a-entity id="quiz-target"></a-entity> -->
+    <!-- /F4 -->
+
   </a-scene>
 
   <!-- ===================== Interface 2D ===================== -->
@@ -65,7 +74,38 @@
       <button id="hud-menu" class="hud-btn" type="button" title="Voltar ao menu">Menu</button>
     </header>
 
+    <!-- F4: quiz — UI 2D do quiz (pergunta, pontuação) -->
+    <!-- /F4 -->
+
+    <!-- F5: mobile/voz/onboarding — UI 2D (tutorial de gestos, indicador de voz) -->
+    <!-- /F5 -->
+
   </div>
+
+  <!-- ===================== Módulos ===================== -->
+  <!-- Cada fase descomenta os seus <script> quando o ficheiro existir em `src/`.
+       São ES modules: comunicam só por eventos (src/events.js), por isso a ordem não importa. -->
+
+  <!-- F2: hand-tracking -->
+  <!-- <script type="module" src="src/hand-tracking.js"></script> -->
+  <!-- <script type="module" src="src/hand-cursor.js"></script> -->
+  <!-- /F2 -->
+
+  <!-- F3: audio/info -->
+  <!-- <script type="module" src="src/audio.js"></script> -->
+  <!-- <script type="module" src="src/narrator.js"></script> -->
+  <!-- <script type="module" src="src/info-panel.js"></script> -->
+  <!-- /F3 -->
+
+  <!-- F4: quiz -->
+  <!-- <script type="module" src="src/quiz.js"></script> -->
+  <!-- /F4 -->
+
+  <!-- F5: mobile/voz/onboarding -->
+  <!-- <script type="module" src="src/mobile-fallback.js"></script> -->
+  <!-- <script type="module" src="src/voice-commands.js"></script> -->
+  <!-- <script type="module" src="src/onboarding.js"></script> -->
+  <!-- /F5 -->
 
 </body>
 </html>

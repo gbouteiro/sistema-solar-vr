@@ -32,8 +32,8 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 - [x] PR → merge em `main` e **avisar a Pessoa B**
 
 ### 1.2 Dados dos planetas
-- [ ] `src/planets-data.js` conforme `CONTRATOS.md` §4: Sol + 8 planetas, dados reais (NASA Planetary Fact Sheet), 3–5 factos curtos em PT-PT cada, cores e `som.nota` (ex.: planetas maiores = notas mais graves)
-- [ ] Indicar fonte e data dos dados num comentário no topo
+- [x] `src/planets-data.js` conforme `CONTRATOS.md` §4: Sol + 8 planetas, dados reais (NASA Planetary Fact Sheet), 3–5 factos curtos em PT-PT cada, cores e `som.nota` (ex.: planetas maiores = notas mais graves)
+- [x] Indicar fonte e data dos dados num comentário no topo
 
 ### 1.3 Texturas procedurais e céu
 - [ ] `src/textures.js`: função `makePlanetTexture(planet, size=512)` → `<canvas>` equirretangular por tipo:

@@ -2,7 +2,8 @@
  * main.js — Fase 1 (Pessoa A)
  * Arranque da aplicação e máquina de modos `menu → explore ⇄ quiz`.
  * É o único módulo que muda de modo: os outros pedem com `mode-request` e todos ouvem `mode-change`.
- * Emite: app-start, mode-change
+ * Inclui o fallback de debug com rato (clicar num planeta → planet-selected).
+ * Emite: app-start, mode-change, planet-selected (source 'mouse')
  * Consome: mode-request, voice-command (quiz/explore), camera-error
  */
 import { EV, emit, on } from './events.js';
@@ -71,8 +72,41 @@ function readInputChoice() {
 /** "Começar": regista o input, anuncia `app-start` e entra no modo explorar. */
 function start() {
   state.input = readInputChoice();
+  setMouseFallback(state.input === 'mouse');
   emit(EV.APP_START, { input: state.input });
   setMode('explore');
+}
+
+// --- Fallback de debug com rato -------------------------------------------------------------
+// Permite testar a app sem webcam: clicar num planeta emite `planet-selected {source:'mouse'}`,
+// o mesmo evento que a mão (F2) e o toque (F5) emitem. Só fica ativo com input 'mouse' para não
+// duplicar seleções com o cursor da mão ou com o toque do telemóvel.
+
+const scene = document.querySelector('a-scene');
+
+/**
+ * Liga/desliga o cursor de rato do A-Frame (raycast a partir do ponteiro, só contra `.interactable`).
+ * @param {boolean} enabled
+ */
+function setMouseFallback(enabled) {
+  if (enabled) {
+    scene.setAttribute('raycaster', 'objects: .interactable');
+    scene.setAttribute('cursor', 'rayOrigin: mouse');
+  } else {
+    scene.removeAttribute('cursor');
+    scene.removeAttribute('raycaster');
+  }
+}
+
+/**
+ * O componente `cursor` emite `click` na entidade atingida e o evento sobe até à cena, por isso
+ * basta um listener aqui (os planetas podem ser criados depois, pela F1.4).
+ * @param {Event} event
+ */
+function handleSceneClick(event) {
+  const planetId = event.target?.dataset?.planetId;
+  if (state.input !== 'mouse' || state.mode === 'menu' || !planetId) return;
+  emit(EV.PLANET_SELECTED, { id: planetId, source: 'mouse' });
 }
 
 /**
@@ -94,12 +128,14 @@ function showToast(text) {
  */
 function handleCameraError({ reason } = {}) {
   state.input = 'mouse';
+  setMouseFallback(true);
   showToast((CAMERA_ERROR_MESSAGES[reason] ?? CAMERA_ERROR_MESSAGES.other) + FALLBACK_HINT);
 }
 
 // --- Ligações ---
 ui.startButton.addEventListener('click', start);
 ui.hudMenu.addEventListener('click', () => setMode('menu'));
+scene.addEventListener('click', handleSceneClick);
 
 on(EV.MODE_REQUEST, ({ mode }) => setMode(mode));
 on(EV.VOICE_COMMAND, ({ command }) => {

@@ -144,7 +144,7 @@ html, body {
   backdrop-filter: blur(6px);
   font-size: 0.95rem;
 }
-.hud-item { padding: 0.3rem 0.7rem; color: var(--fg-dim); }
+.hud-item { padding: 0.3rem 0.7rem; color: var(--fg-dim); white-space: nowrap; }
 .hud-btn {
   padding: 0.35rem 0.9rem;
   border: 1px solid rgba(255, 255, 255, 0.25);
@@ -156,3 +156,19 @@ html, body {
 }
 .hud-btn:hover { background: rgba(255, 255, 255, 0.1); }
 .hud-btn:focus-visible { outline: 2px solid var(--accent); }
+
+/* ---------- Mensagens temporárias ---------- */
+#toast {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(40rem, 90vw);
+  margin: 0;
+  padding: 1rem 1.4rem;
+  border-left: 4px solid var(--error);
+  border-radius: 12px;
+  background: rgba(5, 8, 20, 0.9);
+  font-size: 1.1rem;
+  line-height: 1.4;
+}

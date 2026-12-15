@@ -74,6 +74,9 @@
       <button id="hud-menu" class="hud-btn" type="button" title="Voltar ao menu">Menu</button>
     </header>
 
+    <!-- Mensagens temporárias (ex.: erro de câmara). aria-live para leitores de ecrã. -->
+    <p id="toast" role="status" aria-live="polite" hidden></p>
+
     <!-- F4: quiz — UI 2D do quiz (pergunta, pontuação) -->
     <!-- /F4 -->
 
@@ -85,6 +88,9 @@
   <!-- ===================== Módulos ===================== -->
   <!-- Cada fase descomenta os seus <script> quando o ficheiro existir em `src/`.
        São ES modules: comunicam só por eventos (src/events.js), por isso a ordem não importa. -->
+
+  <!-- F1: arranque e modos -->
+  <script type="module" src="src/main.js"></script>
 
   <!-- F2: hand-tracking -->
   <!-- <script type="module" src="src/hand-tracking.js"></script> -->

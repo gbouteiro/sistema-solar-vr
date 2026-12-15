@@ -56,7 +56,7 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 - [x] Rótulo com o nome do planeta por cima de cada planeta (texto A-Frame, sempre virado para a câmara)
 
 ### 1.6 Fecho
-- [ ] Testar fps (inspetor A-Frame `Ctrl+Alt+I` ou `stats`) ≥ 50 fps
+- [x] Testar fps (inspetor A-Frame `Ctrl+Alt+I` ou `stats`) ≥ 50 fps — custo medido: 1,3 ms por frame (render + tick, 890×842) numa GPU integrada AMD Radeon, 39 draw calls, ~82 mil triângulos
 - [ ] Atualizar checklist, `registo-ia.md`, PR para `main`
 
 ## Critérios de aceitação
@@ -68,8 +68,8 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 6. ≥ 50 fps num portátil comum. Nenhum ficheiro de imagem/vídeo no repositório.
 
 ## Testes manuais
-- [ ] Chrome e Firefox, desktop · [ ] telemóvel Android (só ver a cena) · [ ] redimensionar janela
-- [ ] Recarregar 3× — texturas iguais (seed determinística)
+- [x] Chrome e Firefox, desktop · [x] telemóvel Android (só ver a cena) · [x] redimensionar janela (1280×600 e 375×812: a câmara recua em ecrãs ao alto para caber tudo)
+- [x] Recarregar 3× — texturas iguais (seed determinística; ver impressões digitais em `dev/texturas.html`)
 
 ## Notas técnicas
 - Textura a partir de canvas: `const tex = new THREE.CanvasTexture(canvas); mesh.material.map = tex; mesh.material.needsUpdate = true;` (após `object3dset`) — ou registar o canvas como asset com id e usar `src: #id`.

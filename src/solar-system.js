@@ -380,12 +380,17 @@ AFRAME.registerComponent('solar-system', {
     return new THREE.Quaternion().setFromRotationMatrix(m);
   },
 
-  /** Vista inicial: rig em `CONFIG.camera.startPosition`, a olhar para o Sol. Sem animação. */
+  /**
+   * Vista inicial: rig em `CONFIG.camera.startPosition`, a olhar para o Sol. Sem animação.
+   * Num ecrã ao alto (telemóvel) o campo de visão horizontal é estreito e Úrano/Neptuno ficavam
+   * cortados, por isso a câmara recua na proporção inversa do aspeto (largura/altura).
+   */
   resetView() {
     if (!this.rig) return;
     this.focusAnim = null;
     const { x, y, z } = CONFIG.camera.startPosition;
-    const eye = new THREE.Vector3(x, y, z);
+    const aspect = this.el.sceneEl.camera?.aspect ?? 1;
+    const eye = new THREE.Vector3(x, y, z).multiplyScalar(Math.max(1, 1 / aspect));
     this.rig.object3D.position.copy(eye);
     this.rig.object3D.quaternion.copy(this.lookQuat(eye, new THREE.Vector3()));
   },

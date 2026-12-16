@@ -88,6 +88,9 @@ export const CONFIG = {
     ambientFilterMax: 650,
     ambientLfoHz: 0.04,        // ≈ 25 s por ciclo: lento o suficiente para não se notar como ritmo
     reverbDecayS: 9,           // "sala" enorme, sensação de espaço
+    planetVolume: -4,          // som característico de cada planeta (planet-selected)
+    planetReverbS: 3,          // reverberação dos planetas: mais curta do que a do ambiente, soa "mais perto"
+    holdVolume: -20,           // som contínuo enquanto um planeta está agarrado: discreto
   },
 
   // === F4 (Pessoa B) — quiz ===

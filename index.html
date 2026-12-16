@@ -33,7 +33,9 @@
          os planetas, as órbitas e o céu. -->
     <a-entity id="solar-system" solar-system></a-entity>
 
-    <!-- F2: hand-tracking — entidades da cena (Pessoa B). Ex.: <a-entity id="hand-anchor"></a-entity> -->
+    <!-- F2: hand-tracking — entidades da cena (Pessoa B).
+         Cursor 3D da mão; o componente cria também o #hand-anchor dentro do #camera. -->
+    <a-entity id="hand-cursor" hand-cursor></a-entity>
     <!-- /F2 -->
 
     <!-- F3: audio/info — entidades da cena (Pessoa A). Ex.: painel 3D de informação do planeta -->
@@ -98,8 +100,8 @@
   <script type="module" src="src/main.js"></script>
 
   <!-- F2: hand-tracking -->
-  <!-- <script type="module" src="src/hand-tracking.js"></script> -->
-  <!-- <script type="module" src="src/hand-cursor.js"></script> -->
+  <script type="module" src="src/hand-tracking.js"></script>
+  <script type="module" src="src/hand-cursor.js"></script>
   <!-- /F2 -->
 
   <!-- F3: audio/info -->

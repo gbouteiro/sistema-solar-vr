@@ -173,6 +173,23 @@ html, body {
   line-height: 1.4;
 }
 
+/* F3 — aviso informativo (ex.: voz da narração não é pt-PT). Por baixo do HUD e com a cor de
+   destaque, não a de erro: a app funciona, só soa diferente. */
+.notice {
+  position: absolute;
+  top: 4.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(36rem, 90vw);
+  margin: 0;
+  padding: 0.7rem 1.1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  background: rgba(5, 8, 20, 0.85);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
 /* F2 (Pessoa B) — preview da webcam com os landmarks, no canto inferior direito.
    Espelhado (scaleX(-1)) para o visitante se ver como num espelho, coerente com o cursor. */
 #hand-preview {

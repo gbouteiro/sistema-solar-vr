@@ -93,6 +93,15 @@ export const CONFIG = {
     holdVolume: -20,           // som contínuo enquanto um planeta está agarrado: discreto
     sfxVolume: -10,            // efeitos de feedback (hover, grab, correct, …)
     sfxMinGapMs: { hover: 150, zoom: 300, default: 60 }, // intervalo mínimo entre repetições do mesmo efeito
+    duckVolume: -36,           // ambiente enquanto o narrador fala: baixa para a voz se perceber
+    duckFadeS: 0.3,            // descer depressa (a voz já começou)…
+    unduckFadeS: 1.2,          // …e voltar devagar, para não "saltar" no fim de cada frase
+  },
+  // F3 (Pessoa A) — narrador (narrator.js)
+  narrator: {
+    rate: 1,                   // velocidade da voz (1 = normal); visitantes de várias idades
+    pitch: 1,
+    noticeMs: 8000,            // aviso de voz não pt-PT visível este tempo
   },
 
   // === F4 (Pessoa B) — quiz ===

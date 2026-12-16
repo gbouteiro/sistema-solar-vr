@@ -7,7 +7,7 @@
  * (política de autoplay dos browsers).
  * Emite: —
  * Consome: app-start, audio-toggle, sfx, planet-hover, planet-selected, planet-grab, planet-release,
- *          quiz-answer
+ *          quiz-answer, narration-state
  */
 import { EV, on } from './events.js';
 import { CONFIG } from './config.js';
@@ -26,7 +26,7 @@ const state = {
 const nodes = {
   /** @type {Tone.Volume} entrada comum de todos os sons */
   master: null,
-  /** @type {Tone.Volume} volume do ambiente (fade in e, na 3.4, ducking) */
+  /** @type {Tone.Volume} volume do ambiente (fade in e ducking) */
   ambient: null,
   /** instrumentos dos planetas, um por `tipo` (ver `buildPlanetVoices`) */
   planetVoices: {},
@@ -295,6 +295,15 @@ async function start() {
 }
 
 /**
+ * Ducking: enquanto o narrador fala, o ambiente baixa para a voz se perceber bem.
+ * @param {{speaking?: boolean}} detail
+ */
+function handleNarrationState({ speaking } = {}) {
+  if (!state.ready) return;
+  nodes.ambient.volume.rampTo(speaking ? A.duckVolume : A.ambientVolume, speaking ? A.duckFadeS : A.unduckFadeS);
+}
+
+/**
  * Botão de som do HUD (main.js muda o ícone; aqui silencia de facto).
  * @param {{muted?: boolean}} detail  sem `muted` = alternar
  */
@@ -305,6 +314,7 @@ function handleAudioToggle({ muted } = {}) {
 
 on(EV.APP_START, init);
 on(EV.AUDIO_TOGGLE, handleAudioToggle);
+on(EV.NARRATION_STATE, handleNarrationState);
 on(EV.SFX, playSfx);
 on(EV.PLANET_SELECTED, playPlanet);
 // Hover, agarrar e largar têm efeito próprio sem que hand-cursor.js (F2) ou mobile-fallback.js (F5)

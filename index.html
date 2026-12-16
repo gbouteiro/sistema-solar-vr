@@ -85,6 +85,10 @@
     <!-- Mensagens temporárias (ex.: erro de câmara). aria-live para leitores de ecrã. -->
     <p id="toast" role="status" aria-live="polite" hidden></p>
 
+    <!-- F3: aviso quando o browser não tem voz pt-PT (narrator.js) -->
+    <p id="narrator-notice" class="notice" role="status" aria-live="polite" hidden></p>
+    <!-- /F3 -->
+
     <!-- F4: quiz — UI 2D do quiz (pergunta, pontuação) -->
     <!-- /F4 -->
 
@@ -108,7 +112,7 @@
 
   <!-- F3: audio/info -->
   <script type="module" src="src/audio.js"></script>
-  <!-- <script type="module" src="src/narrator.js"></script> -->
+  <script type="module" src="src/narrator.js"></script>
   <!-- <script type="module" src="src/info-panel.js"></script> -->
   <!-- /F3 -->
 

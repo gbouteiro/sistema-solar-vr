@@ -40,7 +40,9 @@
     <a-entity id="hand-cursor" hand-cursor></a-entity>
     <!-- /F2 -->
 
-    <!-- F3: audio/info — entidades da cena (Pessoa A). Ex.: painel 3D de informação do planeta -->
+    <!-- F3: audio/info — entidades da cena (Pessoa A).
+         Painel 3D de informação do planeta; o componente prende o painel ao #camera. -->
+    <a-entity id="info-panel" info-panel></a-entity>
     <!-- /F3 -->
 
     <!-- F4: quiz — entidades da cena (Pessoa B). Ex.: <a-entity id="quiz-target"></a-entity> -->
@@ -113,7 +115,7 @@
   <!-- F3: audio/info -->
   <script type="module" src="src/audio.js"></script>
   <script type="module" src="src/narrator.js"></script>
-  <!-- <script type="module" src="src/info-panel.js"></script> -->
+  <script type="module" src="src/info-panel.js"></script>
   <!-- /F3 -->
 
   <!-- F4: quiz -->

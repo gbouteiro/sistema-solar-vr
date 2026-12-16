@@ -103,6 +103,15 @@ export const CONFIG = {
     pitch: 1,
     noticeMs: 8000,            // aviso de voz não pt-PT visível este tempo
   },
+  // F3 (Pessoa A) — painel de informação (info-panel.js)
+  infoPanel: {
+    distance: 1.6,             // distância do painel à câmara (m); só conta para a perspetiva, o tamanho é relativo ao ecrã
+    widthFraction: 0.3,        // largura do painel em fração da largura visível
+    maxHeightFraction: 0.72,   // em ecrãs estreitos, não passar desta fração da altura
+    topFraction: 0.16,         // espaço livre em cima (fração de meia-altura) para não tapar o HUD
+    visibleMs: 15000,          // tempo até desaparecer sozinho: dá para ler tudo com calma
+    animMs: 300,               // aparecer/desaparecer
+  },
 
   // === F4 (Pessoa B) — quiz ===
   // (por preencher na Fase 4: questionsPerRound, targetRadius, …)

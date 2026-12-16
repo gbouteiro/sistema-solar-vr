@@ -48,8 +48,33 @@ export const CONFIG = {
   },
 
   // === F2 (Pessoa B) — mãos ===
-  // (por preencher na Fase 2: pinchOn, pinchOff, fistHoldMs, smoothing, …)
-  hands: {},
+  // Valores iniciais calibrados com dev/maos.html (métricas normalizadas pelo tamanho da mão,
+  // distância pulso(0) → base do dedo médio(9), para não dependerem da distância à câmara).
+  // A ajustar nos testes com 3 pessoas (tarefa 2.5).
+  hands: {
+    modelUrl: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+    wasmUrl: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm',
+    videoWidth: 640,
+    videoHeight: 480,
+    detectionFps: 30,          // limite de deteções/s: mais do que isto só gasta CPU sem ganho visível
+    pinchOn: 0.35,             // razão polegar–indicador abaixo da qual começa a pinça (dedos juntos ≈ 0,15–0,3)
+    pinchOff: 0.5,             // e acima da qual acaba; o intervalo entre os dois é a histerese anti-tremor
+    fistRatio: 0.9,            // pontas dos 4 dedos a menos disto (× tamanho da mão) do ponto 9 = punho (mão aberta ≈ 1,6–2)
+    fistHoldMs: 1000,          // punho mantido este tempo → hand-fist (uma vez por gesto)
+    smoothing: 0.45,           // peso da nova amostra na média exponencial do cursor (1 = sem suavização)
+    zoomMinDelta: 0.015,       // variações relativas da distância entre mãos menores do que isto são ignoradas (tremor)
+    lostMs: 2000,              // sem mãos durante isto → esconder cursor e largar o planeta
+    // Cursor e manipulação (hand-cursor.js)
+    cursorDistance: 6,         // distância do cursor à câmara quando não aponta para nada (m)
+    cursorRadius: 0.12,        // raio do anel do cursor a 1 m; escala com a distância para parecer constante
+    hitRadiusPx: 40,           // tolerância em píxeis à volta de cada planeta (Mercúrio é minúsculo à distância)
+    anchorDistance: 1.5,       // a que distância da câmara fica o planeta agarrado (m)
+    grabbedRadius: 0.3,        // raio visual do planeta agarrado (m): Júpiter e Mercúrio ficam do mesmo tamanho
+    grabMs: 400,               // animação de aproximação do planeta à mão
+    grabSpin: 0.6,             // rotação lenta do planeta agarrado (rad/s)
+    zoomGain: 1.5,             // multiplicador do delta das mãos no movimento do rig
+    zoomEase: 0.15,            // fração do zoom pendente aplicada por frame (suavização)
+  },
 
   // === F3 (Pessoa A) — áudio ===
   // (por preencher na Fase 3: masterVolume, …)

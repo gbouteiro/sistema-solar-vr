@@ -1,11 +1,13 @@
 /**
  * audio.js — Fase 3 (Pessoa A)
  * Motor de áudio com tone.js (global `Tone`, carregado por <script> no index.html): cadeia master,
- * ambiente espacial gerado em tempo real, som característico de cada planeta e botão de silenciar.
+ * ambiente espacial gerado em tempo real, som característico de cada planeta, efeitos de feedback
+ * (`sfx`) e botão de silenciar.
  * Nada toca antes do "Começar": o contexto de áudio só é criado no `app-start`, que vem de um clique
  * (política de autoplay dos browsers).
  * Emite: —
- * Consome: app-start, audio-toggle, planet-selected, planet-grab, planet-release
+ * Consome: app-start, audio-toggle, sfx, planet-hover, planet-selected, planet-grab, planet-release,
+ *          quiz-answer
  */
 import { EV, on } from './events.js';
 import { CONFIG } from './config.js';
@@ -30,7 +32,12 @@ const nodes = {
   planetVoices: {},
   /** @type {Tone.Synth} som contínuo enquanto um planeta está agarrado */
   hold: null,
+  /** instrumentos dos efeitos (ver `buildSfx`) */
+  sfx: {},
 };
+
+/** Último instante (ms) em que cada efeito tocou, para limitar repetições. */
+const lastSfxAt = {};
 
 /**
  * Monta a cadeia master: tudo → Volume → Limiter → altifalantes. O limitador é a rede de segurança
@@ -129,6 +136,99 @@ async function buildPlanetVoices() {
 }
 
 /**
+ * Instrumentos dos efeitos sonoros. Separados por função para que um efeito não corte outro
+ * (ex.: o tick do hover não interrompe o arpejo de acerto).
+ */
+function buildSfx() {
+  const bus = new Tone.Volume(A.sfxVolume).connect(nodes.master);
+  const zoomFilter = new Tone.Filter({ type: 'bandpass', frequency: 400, Q: 2 }).connect(bus);
+  nodes.sfx = {
+    tick: new Tone.Synth({
+      oscillator: { type: 'sine' },
+      envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.02 },
+    }).connect(bus),
+    blip: new Tone.Synth({
+      oscillator: { type: 'triangle' },
+      envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 0.1 },
+    }).connect(bus),
+    noise: new Tone.NoiseSynth({
+      noise: { type: 'pink' },
+      envelope: { attack: 0.08, decay: 0.2, sustain: 0, release: 0.1 },
+      volume: 12, // o passa-banda estreito deixa passar pouca energia do ruído
+    }).connect(zoomFilter),
+    zoomFilter,
+    melody: new Tone.PolySynth(Tone.Synth, {
+      oscillator: { type: 'triangle' },
+      envelope: { attack: 0.01, decay: 0.3, sustain: 0.2, release: 0.6 },
+    }).connect(bus),
+  };
+}
+
+/**
+ * Glissando curto entre duas notas (sobe = "apanhar", desce = "largar").
+ * @param {string} from @param {string} to @param {number} dur segundos
+ */
+function glide(from, to, dur) {
+  const { blip } = nodes.sfx;
+  const t = Tone.now();
+  blip.triggerAttack(from, t);
+  blip.frequency.exponentialRampTo(Tone.Frequency(to).toFrequency(), dur, t);
+  blip.triggerRelease(t + dur);
+}
+
+/**
+ * Toca uma sequência de notas na voz `melody`.
+ * @param {Array<[string|string[], number, number]>} notes  [nota(s), início (s), duração (s)]
+ * @param {number} [velocity=0.7]
+ */
+function sequence(notes, velocity = 0.7) {
+  const t = Tone.now();
+  for (const [note, at, dur] of notes) nodes.sfx.melody.triggerAttackRelease(note, dur, t + at, velocity);
+}
+
+/** Receitas de cada efeito do contrato (`sfx.name`). */
+const SFX = {
+  // tick muito curto, agudo e baixo: confirma o hover sem chamar a atenção
+  hover: () => nodes.sfx.tick.triggerAttackRelease('C7', 0.03, undefined, 0.25),
+  click: () => nodes.sfx.tick.triggerAttackRelease('E6', 0.05, undefined, 0.6),
+  grab: () => glide('G4', 'D5', 0.12),
+  release: () => glide('D5', 'G4', 0.15),
+  // "whoosh": ruído rosa com um passa-banda a varrer de grave para agudo
+  zoom: () => {
+    const { noise, zoomFilter } = nodes.sfx;
+    const t = Tone.now();
+    zoomFilter.frequency.cancelScheduledValues(t);
+    zoomFilter.frequency.setValueAtTime(300, t);
+    zoomFilter.frequency.exponentialRampTo(2500, 0.35, t);
+    noise.triggerAttackRelease(0.3, t);
+  },
+  // arpejo maior ascendente: Dó–Mi–Sol–Dó
+  correct: () => sequence([['C5', 0, 0.12], ['E5', 0.08, 0.12], ['G5', 0.16, 0.12], ['C6', 0.24, 0.3]]),
+  // dois tons descendentes, suaves (terceira maior, não um "buzzer"): errar não deve envergonhar
+  wrong: () => sequence([['E4', 0, 0.18], ['C4', 0.2, 0.3]], 0.45),
+  // pequena fanfarra: três notas rápidas e um acorde final
+  'quiz-end': () => sequence([
+    ['G4', 0, 0.1], ['G4', 0.12, 0.1], ['G4', 0.24, 0.1],
+    [['C5', 'E5', 'G5', 'C6'], 0.4, 0.9],
+  ]),
+};
+
+/**
+ * Toca um efeito, respeitando o intervalo mínimo entre repetições (`CONFIG.audio.sfxMinGapMs`):
+ * passar o cursor por vários planetas seguidos não pode virar uma metralhadora de ticks.
+ * @param {{name?: string}} detail
+ */
+function playSfx({ name } = {}) {
+  const play = SFX[name];
+  if (!state.ready || !play) return;
+  const now = performance.now();
+  const gap = A.sfxMinGapMs[name] ?? A.sfxMinGapMs.default;
+  if (now - (lastSfxAt[name] ?? -Infinity) < gap) return;
+  lastSfxAt[name] = now;
+  play();
+}
+
+/**
  * Toca o som característico de um planeta (no `planet-selected`).
  * @param {{id?: string}} detail
  */
@@ -186,6 +286,7 @@ async function start() {
   try {
     await Tone.start();
     buildMaster();
+    buildSfx();
     await Promise.all([buildAmbient(), buildPlanetVoices()]);
     state.ready = true;
   } catch (err) {
@@ -204,6 +305,11 @@ function handleAudioToggle({ muted } = {}) {
 
 on(EV.APP_START, init);
 on(EV.AUDIO_TOGGLE, handleAudioToggle);
+on(EV.SFX, playSfx);
 on(EV.PLANET_SELECTED, playPlanet);
-on(EV.PLANET_GRAB, startHold);
-on(EV.PLANET_RELEASE, stopHold);
+// Hover, agarrar e largar têm efeito próprio sem que hand-cursor.js (F2) ou mobile-fallback.js (F5)
+// precisem de emitir `sfx`: assim qualquer forma de input soa igual.
+on(EV.PLANET_HOVER, ({ id } = {}) => { if (id) playSfx({ name: 'hover' }); });
+on(EV.PLANET_GRAB, (detail) => { playSfx({ name: 'grab' }); startHold(detail); });
+on(EV.PLANET_RELEASE, () => { playSfx({ name: 'release' }); stopHold(); });
+on(EV.QUIZ_ANSWER, ({ correct } = {}) => playSfx({ name: correct ? 'correct' : 'wrong' }));

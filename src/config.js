@@ -77,8 +77,41 @@ export const CONFIG = {
   },
 
   // === F3 (Pessoa A) — áudio ===
-  // (por preencher na Fase 3: masterVolume, …)
-  audio: {},
+  // Volumes em dB (0 = sem alteração). O limitador no fim da cadeia evita saturar quando vários
+  // sons coincidem, por isso os volumes individuais podem ser generosos.
+  audio: {
+    masterVolume: -6,
+    limiterDb: -1,
+    ambientVolume: -24,        // drone de fundo: tem de se ouvir sem competir com a narração
+    ambientFadeS: 3,           // entra e sai devagar, nunca "corta"
+    ambientFilterMin: 180,     // o LFO move o passa-baixo entre estes valores (Hz): o drone "respira"
+    ambientFilterMax: 650,
+    ambientLfoHz: 0.04,        // ≈ 25 s por ciclo: lento o suficiente para não se notar como ritmo
+    reverbDecayS: 9,           // "sala" enorme, sensação de espaço
+    planetVolume: -4,          // som característico de cada planeta (planet-selected)
+    planetReverbS: 3,          // reverberação dos planetas: mais curta do que a do ambiente, soa "mais perto"
+    holdVolume: -20,           // som contínuo enquanto um planeta está agarrado: discreto
+    sfxVolume: -10,            // efeitos de feedback (hover, grab, correct, …)
+    sfxMinGapMs: { hover: 150, zoom: 300, default: 60 }, // intervalo mínimo entre repetições do mesmo efeito
+    duckVolume: -36,           // ambiente enquanto o narrador fala: baixa para a voz se perceber
+    duckFadeS: 0.3,            // descer depressa (a voz já começou)…
+    unduckFadeS: 1.2,          // …e voltar devagar, para não "saltar" no fim de cada frase
+  },
+  // F3 (Pessoa A) — narrador (narrator.js)
+  narrator: {
+    rate: 1,                   // velocidade da voz (1 = normal); visitantes de várias idades
+    pitch: 1,
+    noticeMs: 8000,            // aviso de voz não pt-PT visível este tempo
+  },
+  // F3 (Pessoa A) — painel de informação (info-panel.js)
+  infoPanel: {
+    distance: 1.6,             // distância do painel à câmara (m); só conta para a perspetiva, o tamanho é relativo ao ecrã
+    widthFraction: 0.3,        // largura do painel em fração da largura visível
+    maxHeightFraction: 0.72,   // em ecrãs estreitos, não passar desta fração da altura
+    topFraction: 0.16,         // espaço livre em cima (fração de meia-altura) para não tapar o HUD
+    visibleMs: 15000,          // tempo até desaparecer sozinho: dá para ler tudo com calma
+    animMs: 300,               // aparecer/desaparecer
+  },
 
   // === F4 (Pessoa B) — quiz ===
   // (por preencher na Fase 4: questionsPerRound, targetRadius, …)

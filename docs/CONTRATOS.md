@@ -153,6 +153,8 @@ export const CONFIG = {
   camera: { minDistance, maxDistance, startPosition },      // F1
   hands:  { pinchOn, pinchOff, fistHoldMs, smoothing, … },  // F2
   audio:  { masterVolume, … },                              // F3
+  narrator:  { rate, pitch, noticeMs },                     // F3
+  infoPanel: { distance, widthFraction, visibleMs, … },     // F3
   quiz:   { questionsPerRound: 5, targetRadius, … },        // F4
   mobile: { gazeMs: 1500, … },                              // F5
 };

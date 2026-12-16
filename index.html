@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="styles.css">
   <!-- A-Frame em versão fixa (PLANO.md §4). Tem de carregar antes de qualquer componente. -->
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <!-- F3: tone.js em versão fixa (UMD → global `Tone`), antes dos módulos que o usam. -->
+  <script src="https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js"></script>
 </head>
 <body>
 
@@ -38,7 +40,9 @@
     <a-entity id="hand-cursor" hand-cursor></a-entity>
     <!-- /F2 -->
 
-    <!-- F3: audio/info — entidades da cena (Pessoa A). Ex.: painel 3D de informação do planeta -->
+    <!-- F3: audio/info — entidades da cena (Pessoa A).
+         Painel 3D de informação do planeta; o componente prende o painel ao #camera. -->
+    <a-entity id="info-panel" info-panel></a-entity>
     <!-- /F3 -->
 
     <!-- F4: quiz — entidades da cena (Pessoa B). Ex.: <a-entity id="quiz-target"></a-entity> -->
@@ -83,6 +87,10 @@
     <!-- Mensagens temporárias (ex.: erro de câmara). aria-live para leitores de ecrã. -->
     <p id="toast" role="status" aria-live="polite" hidden></p>
 
+    <!-- F3: aviso quando o browser não tem voz pt-PT (narrator.js) -->
+    <p id="narrator-notice" class="notice" role="status" aria-live="polite" hidden></p>
+    <!-- /F3 -->
+
     <!-- F4: quiz — UI 2D do quiz (pergunta, pontuação) -->
     <!-- /F4 -->
 
@@ -105,9 +113,9 @@
   <!-- /F2 -->
 
   <!-- F3: audio/info -->
-  <!-- <script type="module" src="src/audio.js"></script> -->
-  <!-- <script type="module" src="src/narrator.js"></script> -->
-  <!-- <script type="module" src="src/info-panel.js"></script> -->
+  <script type="module" src="src/audio.js"></script>
+  <script type="module" src="src/narrator.js"></script>
+  <script type="module" src="src/info-panel.js"></script>
   <!-- /F3 -->
 
   <!-- F4: quiz -->

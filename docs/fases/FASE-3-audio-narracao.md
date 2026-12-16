@@ -20,33 +20,33 @@ informação do planeta selecionado. Cumpre o requisito de **multimédia/áudio*
 ## Tarefas (≈ 1 commit cada)
 
 ### 3.1 Motor de áudio (`audio.js`)
-- [ ] Carregar tone.js 15.1.22 (UMD, global `Tone`) na zona F3; `await Tone.start()` no `app-start` (política de autoplay)
-- [ ] Cadeia: `Tone.Volume` master → `Tone.Limiter` → destino; `audio-toggle` faz mute/unmute; estado refletido no botão do HUD
-- [ ] **Ambiente espacial**: *drone* com 2–3 osciladores desafinados + filtro passa-baixo com LFO lento + `Tone.Reverb` grande; volume baixo; nunca "corta" (fade in/out)
+- [x] Carregar tone.js 15.1.22 (UMD, global `Tone`) na zona F3; `await Tone.start()` no `app-start` (política de autoplay)
+- [x] Cadeia: `Tone.Volume` master → `Tone.Limiter` → destino; `audio-toggle` faz mute/unmute; estado refletido no botão do HUD
+- [x] **Ambiente espacial**: *drone* com 2–3 osciladores desafinados + filtro passa-baixo com LFO lento + `Tone.Reverb` grande; volume baixo; nunca "corta" (fade in/out)
 
 ### 3.2 Som de cada planeta
-- [ ] A partir de `planet.som` (nota/timbre): Sol = pad grave; rochosos = sino curto (`Tone.FMSynth`/`MetalSynth`); gasosos = pad longo grave; gelados = som cristalino com eco
-- [ ] Tocar no `planet-grab`/`planet-selected`; enquanto agarrado, som contínuo suave que desaparece no `planet-release`
+- [x] A partir de `planet.som` (nota/timbre): Sol = pad grave; rochosos = sino curto (`Tone.FMSynth`/`MetalSynth`); gasosos = pad longo grave; gelados = som cristalino com eco
+- [x] Tocar no `planet-grab`/`planet-selected`; enquanto agarrado, som contínuo suave que desaparece no `planet-release`
 - [ ] (Opcional) som espacializado com `Tone.Panner3D` segundo a posição do planeta em relação à câmara
 
 ### 3.3 Sons de feedback (`sfx`)
-- [ ] `hover` (tick muito curto e baixo), `grab`, `release`, `click`, `zoom` (whoosh com ruído filtrado), `correct` (arpejo maior ascendente), `wrong` (dois tons descendentes, não agressivo), `quiz-end` (pequena fanfarra)
-- [ ] Limitar repetição (ex.: `hover` no máximo 1 por 150 ms) para não cansar
+- [x] `hover` (tick muito curto e baixo), `grab`, `release`, `click`, `zoom` (whoosh com ruído filtrado), `correct` (arpejo maior ascendente), `wrong` (dois tons descendentes, não agressivo), `quiz-end` (pequena fanfarra)
+- [x] Limitar repetição (ex.: `hover` no máximo 1 por 150 ms) para não cansar
 
 ### 3.4 Narrador (`narrator.js`)
-- [ ] `speechSynthesis` com voz `pt-PT` (procurar em `getVoices()`, esperar `voiceschanged`; fallback `pt-BR`, depois a pré-definida, avisando no HUD)
-- [ ] Consome `narrate {text, priority}` (high → `cancel()` e fala já) e `planet-selected` no modo `explore` (diz nome + 1 facto aleatório, sem repetir o anterior)
-- [ ] Emite `narration-state`; baixa o volume do ambiente (ducking) enquanto fala
-- [ ] Comando "repetir" (`voice-command {command:'repeat'}`) repete a última frase
+- [x] `speechSynthesis` com voz `pt-PT` (procurar em `getVoices()`, esperar `voiceschanged`; fallback `pt-BR`, depois a pré-definida, avisando no HUD)
+- [x] Consome `narrate {text, priority}` (high → `cancel()` e fala já) e `planet-selected` no modo `explore` (diz nome + 1 facto aleatório, sem repetir o anterior)
+- [x] Emite `narration-state`; baixa o volume do ambiente (ducking) enquanto fala
+- [x] Comando "repetir" (`voice-command {command:'repeat'}`) repete a última frase
 
 ### 3.5 Painel de informação (`info-panel.js`)
-- [ ] Componente `info-panel`: painel 3D semitransparente ao lado do planeta selecionado (ou fixo à câmara, à direita), legível a 2 m
-- [ ] Conteúdo: nome, tipo, distância ao Sol, duração do ano e do dia, temperatura, nº de luas, facto em destaque (formatação PT: `1 234,5 km`)
-- [ ] Aparece com animação curta no `planet-selected`, desaparece ao fim de X s, ao selecionar outro ou ao mudar de modo
-- [ ] Esconder no modo `quiz` (não dar as respostas!)
+- [x] Componente `info-panel`: painel 3D semitransparente ao lado do planeta selecionado (ou fixo à câmara, à direita), legível a 2 m
+- [x] Conteúdo: nome, tipo, distância ao Sol, duração do ano e do dia, temperatura, nº de luas, facto em destaque (formatação PT: `1 234,5 km`)
+- [x] Aparece com animação curta no `planet-selected`, desaparece ao fim de X s, ao selecionar outro ou ao mudar de modo
+- [x] Esconder no modo `quiz` (não dar as respostas!)
 
 ### 3.6 Fecho
-- [ ] `dev/audio.html` com botões para testar cada som e o narrador
+- [x] `dev/audio.html` com botões para testar cada som e o narrador
 - [ ] Verificar que nada toca antes do "Começar"; checklist; `registo-ia.md`; PR
 
 ## Critérios de aceitação
@@ -57,8 +57,8 @@ informação do planeta selecionado. Cumpre o requisito de **multimédia/áudio*
 5. Sem erros na consola; fps não baixa de forma visível com áudio ligado.
 
 ## Testes manuais
-- [ ] Chrome (voz pt-PT disponível?) · [ ] Edge · [ ] Firefox (pode não ter pt-PT — fallback) · [ ] Android
-- [ ] Selecionar 10 planetas seguidos rapidamente — sem sobreposição caótica de vozes
+- [x] Chrome (voz pt-PT disponível?) · [ ] Edge · [ ] Firefox (pode não ter pt-PT — fallback) · [ ] Android
+- [x] Selecionar 10 planetas seguidos rapidamente — sem sobreposição caótica de vozes
 
 ## Notas técnicas
 - `<script src="https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js"></script>` antes dos módulos.

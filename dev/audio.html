@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!--
+  dev/audio.html — Fase 3 (Pessoa A) · página de desenvolvimento
+  Bancada de teste do áudio (src/audio.js) e do narrador (src/narrator.js): um botão para cada efeito
+  do contrato, para o som de cada planeta e para a narração. Os módulos são os mesmos da app e
+  recebem os mesmos eventos, emitidos aqui à mão.
+  Precisa de uma <a-scene> (o barramento de eventos vive nela); fica escondida, sem 3D.
+-->
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dev · Áudio e narração</title>
+  <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js"></script>
+  <style>
+    body { margin: 0; padding: 1.5rem; background: #0b0d18; color: #e8ebff; font-family: system-ui, sans-serif; }
+    h1 { margin-top: 0; font-size: 1.4rem; }
+    h2 { font-size: 1.05rem; color: #ffb347; margin: 1.4rem 0 0.5rem; }
+    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    button { padding: 0.5rem 0.9rem; border: 1px solid #3a4270; border-radius: 8px; background: #151a30; color: inherit; font-size: 0.95rem; cursor: pointer; }
+    button:hover { background: #222a4d; }
+    button:disabled { opacity: 0.4; cursor: default; }
+    #start { background: #ffb347; color: #111; border: 0; font-weight: 700; }
+    input[type=text] { flex: 1; min-width: 16rem; padding: 0.5rem; border-radius: 8px; border: 1px solid #3a4270; background: #151a30; color: inherit; }
+    #status { color: #aab3d6; }
+    #status b { color: #e8ebff; }
+    a-scene { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+    /* o aviso de voz do narrator.js, aqui sem o estilo da app */
+    #narrator-notice { padding: 0.6rem 0.9rem; border-left: 4px solid #ffb347; background: #151a30; }
+  </style>
+</head>
+<body>
+  <h1>Áudio e narração</h1>
+  <p id="status">Áudio: <b id="st-audio">parado</b> · Narrador: <b id="st-voice">calado</b></p>
+  <p id="narrator-notice" role="status" hidden></p>
+
+  <div class="row">
+    <button id="start" type="button">Começar (app-start)</button>
+    <button id="mute" type="button" disabled>Silenciar</button>
+  </div>
+
+  <h2>Efeitos (sfx)</h2>
+  <div class="row" id="sfx"></div>
+
+  <h2>Planetas (planet-selected → som + narração)</h2>
+  <div class="row" id="planets"></div>
+
+  <h2>Agarrar (planet-grab / planet-release)</h2>
+  <div class="row">
+    <button id="grab" type="button" disabled>Agarrar a Terra</button>
+    <button id="release" type="button" disabled>Largar</button>
+  </div>
+
+  <h2>Narração (narrate)</h2>
+  <div class="row">
+    <input id="text" type="text" value="Bem-vindo à exposição do sistema solar. Levanta a mão para começar.">
+    <button id="say" type="button" disabled>Dizer (normal)</button>
+    <button id="say-high" type="button" disabled>Dizer (alta, interrompe)</button>
+    <button id="repeat" type="button" disabled>Repetir (voice-command)</button>
+  </div>
+
+  <h2>Quiz (quiz-answer)</h2>
+  <div class="row">
+    <button id="right" type="button" disabled>Resposta certa</button>
+    <button id="wrong" type="button" disabled>Resposta errada</button>
+  </div>
+
+  <a-scene embedded vr-mode-ui="enabled: false" loading-screen="enabled: false"></a-scene>
+
+  <script type="module" src="../src/audio.js"></script>
+  <script type="module" src="../src/narrator.js"></script>
+  <script type="module">
+    import { EV, emit, on } from '../src/events.js';
+    import { PLANETS } from '../src/planets-data.js';
+
+    const $ = (id) => document.getElementById(id);
+    const SFX = ['hover', 'click', 'grab', 'release', 'zoom', 'correct', 'wrong', 'quiz-end'];
+
+    /** Cria um botão (desativado até "Começar") que corre `onClick`. */
+    function addButton(parent, label, onClick) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.disabled = true;
+      b.addEventListener('click', onClick);
+      parent.appendChild(b);
+    }
+
+    SFX.forEach((name) => addButton($('sfx'), name, () => emit(EV.SFX, { name })));
+    PLANETS.forEach((p) => addButton($('planets'), p.nome, () => emit(EV.PLANET_SELECTED, { id: p.id, source: 'mouse' })));
+
+    let muted = false;
+    $('start').addEventListener('click', () => {
+      // Como na app: app-start sai do clique (autoplay) e depois entra-se no modo explorar,
+      // onde o narrador fala sobre os planetas escolhidos.
+      emit(EV.APP_START, { input: 'mouse' });
+      emit(EV.MODE_CHANGE, { mode: 'explore', previous: 'menu' });
+      $('start').disabled = true;
+      $('st-audio').textContent = 'a tocar';
+      document.querySelectorAll('button:disabled:not(#start)').forEach((b) => { b.disabled = false; });
+    });
+    $('mute').addEventListener('click', () => {
+      muted = !muted;
+      $('mute').textContent = muted ? 'Ligar som' : 'Silenciar';
+      $('st-audio').textContent = muted ? 'silenciado' : 'a tocar';
+      emit(EV.AUDIO_TOGGLE, { muted });
+    });
+    $('grab').addEventListener('click', () => emit(EV.PLANET_GRAB, { id: 'earth' }));
+    $('release').addEventListener('click', () => emit(EV.PLANET_RELEASE, { id: 'earth', x: 0.5, y: 0.5 }));
+    $('say').addEventListener('click', () => emit(EV.NARRATE, { text: $('text').value, priority: 'normal' }));
+    $('say-high').addEventListener('click', () => emit(EV.NARRATE, { text: $('text').value, priority: 'high' }));
+    $('repeat').addEventListener('click', () => emit(EV.VOICE_COMMAND, { command: 'repeat' }));
+    $('right').addEventListener('click', () => emit(EV.QUIZ_ANSWER, { questionId: 'dev', planetId: 'venus', correct: true }));
+    $('wrong').addEventListener('click', () => emit(EV.QUIZ_ANSWER, { questionId: 'dev', planetId: 'mars', correct: false }));
+
+    on(EV.NARRATION_STATE, ({ speaking }) => { $('st-voice').textContent = speaking ? 'a falar' : 'calado'; });
+  </script>
+</body>
+</html>

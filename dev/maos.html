@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<!--
+  dev/maos.html — Fase 2 (Pessoa B)
+  Protótipo isolado do MediaPipe HandLandmarker: vídeo da webcam com os 21 landmarks de cada mão
+  desenhados por cima, fps de deteção e métricas usadas para calibrar os limiares de `CONFIG.hands`
+  (razão da pinça e razão do punho). Não depende da cena A-Frame.
+  Abrir com o servidor local: http://localhost:8000/dev/maos.html
+-->
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <title>Dev — Mãos (MediaPipe)</title>
+  <style>
+    body { margin: 0; background: #0b0f1f; color: #eef; font-family: system-ui, sans-serif; }
+    main { display: flex; gap: 1.5rem; padding: 1rem; flex-wrap: wrap; }
+    #stage { position: relative; width: 640px; height: 480px; background: #000; }
+    /* Espelhado como num espelho: mexer a mão para a direita mexe-a para a direita no ecrã. */
+    #stage video, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); }
+    #stats { font: 15px/1.6 ui-monospace, monospace; min-width: 22rem; white-space: pre; }
+    button { font-size: 1rem; padding: 0.5rem 1rem; }
+    .error { color: #ff7b7b; }
+  </style>
+</head>
+<body>
+  <main>
+    <div>
+      <button id="go" type="button">Ligar câmara</button>
+      <div id="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay" width="640" height="480"></canvas>
+      </div>
+    </div>
+    <div id="stats">Carrega em "Ligar câmara".</div>
+  </main>
+
+  <script type="module">
+    import { HandLandmarker, FilesetResolver }
+      from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs';
+    import { CONFIG } from '../src/config.js';
+
+    const H = CONFIG.hands;
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('overlay');
+    const ctx = canvas.getContext('2d');
+    const stats = document.getElementById('stats');
+
+    // Ligações entre landmarks para desenhar o "esqueleto" da mão.
+    const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+                   [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+    /** Carrega o modelo, com GPU e recurso a CPU se a GPU falhar. */
+    async function createLandmarker() {
+      const vision = await FilesetResolver.forVisionTasks(H.wasmUrl);
+      const options = (delegate) => ({
+        baseOptions: { modelAssetPath: H.modelUrl, delegate },
+        runningMode: 'VIDEO',
+        numHands: 2,
+      });
+      try { return await HandLandmarker.createFromOptions(vision, options('GPU')); }
+      catch { return HandLandmarker.createFromOptions(vision, options('CPU')); }
+    }
+
+    /** Desenha uma mão e devolve as métricas usadas na calibração. */
+    function drawHand(lm, color) {
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+      for (const [a, b] of BONES) {
+        ctx.beginPath();
+        ctx.moveTo(lm[a].x * canvas.width, lm[a].y * canvas.height);
+        ctx.lineTo(lm[b].x * canvas.width, lm[b].y * canvas.height);
+        ctx.stroke();
+      }
+      for (const p of lm) {
+        ctx.beginPath(); ctx.arc(p.x * canvas.width, p.y * canvas.height, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      const size = dist(lm[0], lm[9]);
+      const pinch = dist(lm[4], lm[8]) / size;
+      const fist = Math.max(...[8, 12, 16, 20].map((i) => dist(lm[i], lm[9]))) / size;
+      return { pinch, fist };
+    }
+
+    let frames = 0, fpsT0 = performance.now(), fps = 0;
+
+    async function start() {
+      document.getElementById('go').disabled = true;
+      try {
+        stats.textContent = 'A pedir a câmara…';
+        video.srcObject = await navigator.mediaDevices.getUserMedia({
+          video: { width: 640, height: 480, facingMode: 'user' }, audio: false });
+        await video.play();
+        stats.textContent = 'A carregar o modelo…';
+        const landmarker = await createLandmarker();
+
+        const loop = () => {
+          const result = landmarker.detectForVideo(video, performance.now());
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const lines = [];
+          result.landmarks.forEach((lm, i) => {
+            const label = result.handedness[i]?.[0]?.categoryName ?? '?';
+            const m = drawHand(lm, label === 'Left' ? '#4fd1ff' : '#ffb347');
+            const pinchState = m.pinch < H.pinchOn ? 'PINÇA' : m.pinch > H.pinchOff ? 'aberta' : '(histerese)';
+            lines.push(`MediaPipe "${label}" (mão do utilizador: ${label === 'Left' ? 'direita' : 'esquerda'})`,
+                       `  pinça  ${m.pinch.toFixed(3)}  on<${H.pinchOn} off>${H.pinchOff}  ${pinchState}`,
+                       `  punho  ${m.fist.toFixed(3)}  <${H.fistRatio} ${m.fist < H.fistRatio ? 'PUNHO' : ''}`);
+          });
+          frames++;
+          const now = performance.now();
+          if (now - fpsT0 >= 1000) { fps = frames * 1000 / (now - fpsT0); frames = 0; fpsT0 = now; }
+          stats.textContent = `deteção: ${fps.toFixed(1)} fps\nmãos: ${result.landmarks.length}\n\n` + lines.join('\n');
+          if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback(loop);
+          else requestAnimationFrame(loop);
+        };
+        loop();
+      } catch (err) {
+        stats.innerHTML = `<span class="error">Erro: ${err.name || ''} ${err.message}</span>`;
+        document.getElementById('go').disabled = false;
+      }
+    }
+    document.getElementById('go').addEventListener('click', start);
+  </script>
+</body>
+</html>

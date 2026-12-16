@@ -21,3 +21,9 @@ Formato:
 - Feito pelo agente: propostas de tema; `PLANO.md`, `AGENTS.md`, `CLAUDE.md`, `docs/CONTRATOS.md`, `docs/fases/*`, este registo.
 - Feito/alterado pelo humano: escolha do tema ("Sistema solar na palma da mão"), divisão por fases alternadas, revisão dos planos.
 - Commits: (primeiro commit do repositório)
+
+## 2026-12-16 — Fase 2 — Pessoa B — Agente: Claude (Opus 5.5)
+- Pedido: clonar o repositório e fazer a Fase 2 (interação por mãos).
+- Feito pelo agente: `dev/maos.html` (protótipo + métricas de calibração), `src/hand-tracking.js` (câmara, deteção, pinça com histerese, zoom, punho, preview), `src/hand-cursor.js` (cursor 3D, hover, agarrar/largar, zoom do rig), secção `hands` de `config.js`, zona F2 de `index.html` e `styles.css`.
+- Feito/alterado pelo humano: (por preencher — testes com webcam e calibração dos limiares)
+- Commits: ver branch `fase-2-maos`

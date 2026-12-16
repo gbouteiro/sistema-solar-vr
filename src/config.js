@@ -77,8 +77,18 @@ export const CONFIG = {
   },
 
   // === F3 (Pessoa A) — áudio ===
-  // (por preencher na Fase 3: masterVolume, …)
-  audio: {},
+  // Volumes em dB (0 = sem alteração). O limitador no fim da cadeia evita saturar quando vários
+  // sons coincidem, por isso os volumes individuais podem ser generosos.
+  audio: {
+    masterVolume: -6,
+    limiterDb: -1,
+    ambientVolume: -24,        // drone de fundo: tem de se ouvir sem competir com a narração
+    ambientFadeS: 3,           // entra e sai devagar, nunca "corta"
+    ambientFilterMin: 180,     // o LFO move o passa-baixo entre estes valores (Hz): o drone "respira"
+    ambientFilterMax: 650,
+    ambientLfoHz: 0.04,        // ≈ 25 s por ciclo: lento o suficiente para não se notar como ritmo
+    reverbDecayS: 9,           // "sala" enorme, sensação de espaço
+  },
 
   // === F4 (Pessoa B) — quiz ===
   // (por preencher na Fase 4: questionsPerRound, targetRadius, …)

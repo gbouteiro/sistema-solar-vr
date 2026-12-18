@@ -15,7 +15,7 @@ mensagem final.
 
 ## Ficheiros (dono: Pessoa B)
 `src/quiz.js`, `src/quiz-questions.js`, `dev/quiz.html`, secção `quiz` de `src/config.js`,
-zona `<!-- F4 -->` do `index.html`, bloco `/* F4 */` em `styles.css`
+zona `<!-- F4 -->` do `index.html`, `styles/quiz.css`. O redesenho da UI acrescentou `src/stage.js` (câmara e rótulos) e `src/ui-shell.js` (ecrã inteiro)
 
 ## Tarefas (≈ 1 commit cada)
 
@@ -34,8 +34,8 @@ zona `<!-- F4 -->` do `index.html`, bloco `/* F4 */` em `styles.css`
 - [x] Errou 2× a mesma pergunta → mostrar dica e realçar a resposta (prevenção de frustração)
 
 ### 4.3 Fim e estados
-- [x] Ecrã final: pontuação, mensagem conforme resultado, botões "Jogar outra vez" e "Explorar" (`mode-request`) — botões acionáveis por pinça (são `.interactable`) e por rato
-- [x] Emitir `quiz-end`; sair do quiz a meio (punho/menu) limpa tudo (alvo, painéis, planetas devolvidos, órbitas retomadas)
+- [x] Ecrã final: pontuação, mensagem conforme resultado, botões "Jogar outra vez" e "Explorar" (`mode-request`) — botões acionáveis por pinça (botões HTML, ver Notas de implementação) e por rato
+- [x] Emitir `quiz-end`; sair do quiz a meio (duas mãos abertas/menu) limpa tudo (alvo, painéis, planetas devolvidos, órbitas retomadas)
 - [x] Botão/entrada para o modo quiz no HUD e no ecrã inicial (combinar com a Pessoa A — é na zona F4)
 
 ### 4.4 Fecho
@@ -75,4 +75,5 @@ zona `<!-- F4 -->` do `index.html`, bloco `/* F4 */` em `styles.css`
 - **Pontuação:** só conta ponto quem acerta antes de aparecer a dica (2 erros), porque a dica mostra a resposta.
 - **Pergunta seguinte:** espera pelo fim da explicação narrada (mínimo 2 s, máximo 9 s).
 - **Sons:** `quiz-answer` já toca acerto/erro no `audio.js`; o quiz só pede `sfx` para `click` e `quiz-end`.
-- **Punho:** durante o quiz sai para o modo explorar; com um planeta na mão é ignorado.
+- **Sair com as mãos:** duas mãos abertas e paradas 1,5 s (`hand-palms`), com o progresso a encher o botão.
+  O punho deixou de sair do quiz: colidia com a pausa das órbitas e com uma pinça muito fechada.

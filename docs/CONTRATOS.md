@@ -44,7 +44,6 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 | `hand-pinch-start` | `{ hand, x, y }` | distância polegar(4)–indicador(8) desce abaixo do limiar (com histerese) |
 | `hand-pinch-end` | `{ hand, x, y }` | distância volta a subir acima do limiar de saída |
 | `hand-zoom` | `{ delta: number }` | duas mãos em pinça; `delta` = variação relativa da distância entre mãos (+ afastar, − aproximar) |
-| `hand-fist` | `{ hand }` | punho fechado mantido ≥ `CONFIG.hands.fistHoldMs` (1000 ms) |
 | `hand-palms` | `{ progress: 0..1, done: boolean }` | duas mãos abertas e paradas: emitido a cada deteção enquanto dura; `done: true` uma vez, ao fim de `CONFIG.hands.palmsHoldMs` (1500 ms); `progress: 0` se for interrompido |
 | `camera-error` | `{ reason: 'denied'\|'not-found'\|'model-failed'\|'other', message }` | falha ao iniciar a câmara ou o modelo |
 
@@ -91,8 +90,8 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 - `audio.js` (F3): `planet-hover`, `planet-grab`, `planet-release`, `sfx`, `quiz-answer`, `app-start`.
 - `narrator.js` (F3): `narrate`, `planet-selected` (no modo `explore`), `quiz-question`.
 - `info-panel.js` (F3): `planet-selected`, `mode-change`.
-- `solar-system.js` (F1): `orbits-toggle`, `hand-fist` (→ alterna), `planet-focus`.
-- `quiz.js` (F4): `mode-change`, `planet-release`, `planet-grab`, `hand-move` e `hand-pinch-start` (botões do quiz), `hand-palms` (sai do quiz), `hand-fist` (mantém as órbitas paradas), `narration-state`.
+- `solar-system.js` (F1): `orbits-toggle`, `planet-focus`.
+- `quiz.js` (F4): `mode-change`, `planet-release`, `planet-grab`, `hand-move` e `hand-pinch-start` (botões do quiz), `hand-palms` (sai do quiz), `narration-state`.
 - `main.js` (F1): `mode-request`, `voice-command` (quiz/explore), `camera-error` (→ modo alternativo).
 
 ## 3. Contrato da cena 3D (F1 garante, F2/F3/F4/F5 usam)
@@ -153,7 +152,7 @@ Componente A-Frame `solar-system` no `#solar-system`. Acessível via
 export const CONFIG = {
   scene:  { distanceScale, radiusScale, orbitSpeed, … },   // F1
   camera: { minDistance, maxDistance, startPosition },      // F1
-  hands:  { pinchOn, pinchOff, fistHoldMs, smoothing, … },  // F2
+  hands:  { pinchOn, pinchOff, smoothing, … },  // F2
   audio:  { masterVolume, … },                              // F3
   narrator:  { rate, pitch, noticeMs },                     // F3
   infoPanel: { distance, widthFraction, visibleMs, … },     // F3

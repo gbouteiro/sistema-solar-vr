@@ -10,7 +10,7 @@
 
 ## Objetivo
 Transformar a webcam num dispositivo de entrada: detetar as mãos com o MediaPipe HandLandmarker,
-reconhecer os gestos (apontar, pinça, zoom com duas mãos, punho) e usá-los para mover um cursor 3D,
+reconhecer os gestos (apontar, pinça, zoom com duas mãos) e usá-los para mover um cursor 3D,
 agarrar e largar planetas e fazer zoom à cena. **É o requisito "hardware alternativo" principal.**
 
 ## Ficheiros (dono: Pessoa B)
@@ -37,7 +37,6 @@ zona `<!-- F2 -->` do `index.html`, bloco `/* F2 */` em `styles.css` (preview da
 - [x] **Pinça** com histerese: distância(4,8) normalizada pelo tamanho da mão (distância 0→9) — `pinchOn` < `pinchOff`; emitir `hand-pinch-start`/`-end`
 - [x] `hand-move` a cada deteção
 - [x] **Zoom**: duas mãos em pinça ao mesmo tempo → `hand-zoom` com `delta` relativo; ignorar variações < limiar
-- [x] **Punho**: pontas dos dedos (8,12,16,20) perto do pulso/palma (0,9) durante `fistHoldMs` → `hand-fist` (uma vez por gesto)
 - [x] **Duas mãos abertas** e paradas durante `palmsHoldMs` → `hand-palms` com progresso (acrescentado na Fase 4; reconhecimento em `src/hand-gestures.js`)
 - [x] Todos os limiares em `config.hands`, com comentário de como foram calibrados
 
@@ -61,9 +60,8 @@ zona `<!-- F2 -->` do `index.html`, bloco `/* F2 */` em `styles.css` (preview da
 2. O cursor segue o indicador sem tremer de forma incómoda; latência percetível < ~150 ms.
 3. Pinça sobre um planeta agarra-o à primeira em ≥ 8 de 10 tentativas, em iluminação normal de sala.
 4. Largar devolve o planeta à órbita (modo explore). Zoom com duas mãos funciona nos dois sentidos e respeita limites.
-5. Punho 1 s pausa/retoma as órbitas (via `hand-fist`, tratado pela F1).
-6. Permissão negada → mensagem clara em PT e a app continua utilizável com rato.
-7. A cena mantém ≥ 45 fps com o tracking ligado.
+5. Permissão negada → mensagem clara em PT e a app continua utilizável com rato.
+6. A cena mantém ≥ 45 fps com o tracking ligado.
 
 ## Testes manuais
 - [ ] Mão esquerda e direita · [ ] luz fraca · [ ] fundo com outra pessoa · [ ] negar permissão · [ ] sem webcam

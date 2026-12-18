@@ -2,7 +2,7 @@
 <!--
   dev/quiz.html — Fase 4 (Pessoa B) · página de desenvolvimento
   Testa src/quiz.js sem webcam: botões que simulam largar planetas dentro e fora do portal, pinças
-  sobre os botões, duas mãos abertas (sair), punho e mudanças de modo. Faz de main.js (responde a `mode-request`).
+  sobre os botões, duas mãos abertas (sair) e mudanças de modo. Faz de main.js (responde a `mode-request`).
 -->
 <html lang="pt-PT">
 <head>
@@ -42,7 +42,6 @@
     <button id="hands" type="button">Usar input "mãos"</button>
     <button id="palms" type="button">Duas mãos abertas (sair)</button>
     <button id="palms-cancel" type="button">Duas mãos abertas, interrompido</button>
-    <button id="fist" type="button">Punho (não sai do quiz)</button>
     <button id="pinch" type="button">Pinça em "Jogar outra vez"</button>
     <p id="log"></p>
   </details>
@@ -103,7 +102,6 @@
     click('outside', () => drop($('planet').value, 0.1, 0.8));
     click('right', () => drop(answerId, ...portal()));
     click('wrong', () => drop(answerId === 'mars' ? 'venus' : 'mars', ...portal()));
-    click('fist', () => emit(EV.HAND_FIST, { hand: 'right' }));
     click('hands', () => emit(EV.APP_START, { input: 'hands' }));
     click('palms', () => palms(1));
     click('palms-cancel', () => palms(0.6));

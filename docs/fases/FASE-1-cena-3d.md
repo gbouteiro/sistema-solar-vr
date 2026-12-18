@@ -48,7 +48,7 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 - [x] Órbitas: anel fino (`ring`/`torus`) por planeta; animação no `tick` com velocidade relativa ao período real (comprimida); rotação própria
 - [x] Anéis de Saturno (textura procedural com faixas e transparência) e Lua da Terra
 - [x] API pública de `CONTRATOS.md` §5: `getPlanetEl`, `detachPlanet`, `reattachPlanet` (animação de regresso ~600 ms), `setPaused`/`isPaused`, `highlight`
-- [x] Consome `orbits-toggle`, `hand-fist` (alterna pausa), `planet-focus` (anima o `#rig` para perto do planeta); emite `orbits-state`
+- [x] Consome `orbits-toggle`, `planet-focus` (anima o `#rig` para perto do planeta); emite `orbits-state`
 
 ### 1.5 Ecrã inicial e HUD
 - [x] Ecrã inicial legível de longe (é uma exposição de museu): título grande, subtítulo, 2 botões grandes

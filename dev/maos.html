@@ -3,7 +3,7 @@
   dev/maos.html — Fase 2 (Pessoa B)
   Protótipo isolado do MediaPipe HandLandmarker: vídeo da webcam com os 21 landmarks de cada mão
   desenhados por cima, fps de deteção e métricas usadas para calibrar os limiares de `CONFIG.hands`
-  (razão da pinça e razão do punho). Não depende da cena A-Frame.
+  (razão da pinça e da mão aberta). Não depende da cena A-Frame.
   Abrir com o servidor local: http://localhost:8000/dev/maos.html
 -->
 <html lang="pt-PT">
@@ -75,10 +75,9 @@
       }
       const size = dist(lm[0], lm[9]);
       const pinch = dist(lm[4], lm[8]) / size;
-      const fist = Math.max(...[8, 12, 16, 20].map((i) => dist(lm[i], lm[9]))) / size;
       // Dedo menos esticado: abaixo de palmOpenRatio a mão não conta como aberta (gesto hand-palms).
       const palm = Math.min(...[[8, 6], [12, 10], [16, 14], [20, 18]].map(([tip, pip]) => dist(lm[0], lm[tip]) / dist(lm[0], lm[pip])));
-      return { pinch, fist, palm };
+      return { pinch, palm };
     }
 
     let frames = 0, fpsT0 = performance.now(), fps = 0;
@@ -103,7 +102,6 @@
             const pinchState = m.pinch < H.pinchOn ? 'PINÇA' : m.pinch > H.pinchOff ? 'aberta' : '(histerese)';
             lines.push(`MediaPipe "${label}" (mão do utilizador: ${label === 'Left' ? 'direita' : 'esquerda'})`,
                        `  pinça  ${m.pinch.toFixed(3)}  on<${H.pinchOn} off>${H.pinchOff}  ${pinchState}`,
-                       `  punho  ${m.fist.toFixed(3)}  <${H.fistRatio} ${m.fist < H.fistRatio ? 'PUNHO' : ''}`,
                        `  palma  ${m.palm.toFixed(3)}  >${H.palmOpenRatio} ${m.palm > H.palmOpenRatio ? 'MÃO ABERTA' : ''}`);
           });
           frames++;

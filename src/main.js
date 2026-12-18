@@ -142,23 +142,32 @@ function handleCameraError({ reason } = {}) {
 // --- HUD -----------------------------------------------------------------------------------
 
 /**
+ * Texto e estado do indicador da mão. A forma e a cor do sinal vêm do CSS (`data-state`).
+ * @param {'loading'|'ok'|'none'} status
+ * @param {string} text
+ */
+function setHandLabel(status, text) {
+  ui.hudHand.dataset.state = status;
+  ui.hudHand.textContent = text;
+}
+
+/**
  * Atualiza o indicador da mão (evento da F2). Texto e não só cor, para quem não distingue cores.
  * @param {{detected?: boolean, count?: number, cameraReady?: boolean}} detail
  */
 function handleHandStatus({ detected = false, count = 0, cameraReady = true } = {}) {
   if (!cameraReady) {
-    ui.hudHand.textContent = '⏳ a ligar câmara';
+    setHandLabel('loading', 'A ligar a câmara');
   } else if (detected) {
-    ui.hudHand.textContent = count > 1 ? '🟢 2 mãos' : '🟢 mão detetada';
+    setHandLabel('ok', count > 1 ? 'Duas mãos' : 'Mão detetada');
   } else {
-    ui.hudHand.textContent = '⚪ sem mão';
+    setHandLabel('none', 'Sem mão');
   }
 }
 
 /** Botão de som: alterna o estado e avisa o audio.js (F3), que é quem silencia de facto. */
 function toggleSound() {
   state.muted = !state.muted;
-  ui.hudSound.textContent = state.muted ? '🔇' : '🔊';
   ui.hudSound.setAttribute('aria-pressed', String(state.muted));
   ui.hudSound.title = state.muted ? 'Ligar som' : 'Desligar som';
   emit(EV.AUDIO_TOGGLE, { muted: state.muted });

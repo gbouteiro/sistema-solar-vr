@@ -261,6 +261,10 @@ AFRAME.registerSystem('stage', {
     const look = cam.el.components['look-controls'];
     if (look?.pitchObject) look.pitchObject.rotation.x = 0;
     if (look?.yawObject) look.yawObject.rotation.y = 0;
+    // No telemóvel o giroscópio soma a sua rotação horizontal à parte (magicWindowDeltaEuler.y); sem
+    // a anular, a vista geral chegava virada para onde o telemóvel apontava e o portal do quiz ficava
+    // fora do ecrã. A inclinação (x, z) vem do sensor em absoluto e segue o telemóvel, como deve.
+    if (look?.magicWindowDeltaEuler) look.magicWindowDeltaEuler.y = 0;
     cam.el.object3D.quaternion.identity();
 
     const toMenu = this.mode === 'menu';

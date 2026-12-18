@@ -256,11 +256,12 @@ AFRAME.registerComponent('hand-cursor', {
    * @param {number} dt ms desde o último frame
    */
   tick(time, dt) {
-    if (!this.active || this.mode === 'menu') return;
+    if (this.mode === 'menu') return;
+    // O zoom aplica-se com qualquer input: o `camera-zoom` também vem do toque (F5), sem webcam.
+    if (this.zoomPending) this.stepZoom();
+    if (!this.active) return;
     const now = performance.now();
     const h = this.hands[this.primary];
-
-    if (this.zoomPending) this.stepZoom();
 
     // Sem mãos há mais de `lostMs`: esconder e largar (o visitante pode ter-se ido embora).
     if (!h || now - h.seen > H.lostMs) {

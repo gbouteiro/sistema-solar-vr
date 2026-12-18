@@ -42,7 +42,7 @@ as duas mãos e ouve factos narrados por voz.
 A Ana entra na sala do museu e coloca-se em frente ao ecrã. Levanta a mão; um anel luminoso segue o
 seu indicador. Aponta para Saturno e faz pinça: o planeta "salta" para a mão, aproxima-se, ouve-se o
 seu som característico e uma voz conta que Saturno flutuaria em água. Afasta as duas mãos para fazer
-zoom à cena; fecha o punho para pausar as órbitas.
+zoom à cena.
 
 **UC2 — Quiz "Arruma o Sistema Solar" (visita de escola)**
 Um professor ativa o modo Quiz. Aparece a pergunta "Arrasta o planeta mais quente para o Sol".

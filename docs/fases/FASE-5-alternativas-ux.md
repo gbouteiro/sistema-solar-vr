@@ -34,7 +34,7 @@ experiência com base nas heurísticas de VR/AR que serão avaliadas na Fase 6.
 - [ ] Browser sem suporte (Firefox) → esconder o botão 🎤 e não dar erro
 
 ### 5.3 Onboarding (`onboarding.js`)
-- [ ] Tutorial curto (≤ 45 s) após "Começar" no modo mãos, com passos que só avançam quando o gesto é feito: 1) "Levanta a mão" (espera `hand-status`), 2) "Aponta para a Terra", 3) "Faz pinça para a agarrar", 4) "Larga", 5) "Duas mãos em pinça e afasta-as para fazer zoom", 6) "Fecha o punho para pausar"
+- [ ] Tutorial curto (≤ 45 s) após "Começar" no modo mãos, com passos que só avançam quando o gesto é feito: 1) "Levanta a mão" (espera `hand-status`), 2) "Aponta para a Terra", 3) "Faz pinça para a agarrar", 4) "Larga", 5) "Duas mãos em pinça e afasta-as para fazer zoom"
 - [ ] Ilustrações dos gestos desenhadas em SVG/CSS (sem imagens externas)
 - [ ] Botão "Saltar tutorial"; não repetir na mesma sessão; versão adaptada para o modo telemóvel
 - [ ] Botão "?" no HUD para rever os gestos a qualquer momento (heurística "ajuda e documentação")

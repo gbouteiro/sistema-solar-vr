@@ -59,8 +59,6 @@ export const CONFIG = {
     detectionFps: 30,          // limite de deteções/s: mais do que isto só gasta CPU sem ganho visível
     pinchOn: 0.35,             // razão polegar–indicador abaixo da qual começa a pinça (dedos juntos ≈ 0,15–0,3)
     pinchOff: 0.5,             // e acima da qual acaba; o intervalo entre os dois é a histerese anti-tremor
-    fistRatio: 0.9,            // pontas dos 4 dedos a menos disto (× tamanho da mão) do ponto 9 = punho (mão aberta ≈ 1,6–2)
-    fistHoldMs: 1000,          // punho mantido este tempo → hand-fist (uma vez por gesto)
     palmOpenRatio: 1.15,       // dedo esticado: ponta a mais disto × a distância pulso–articulação (esticado ≈ 1,3; dobrado < 1)
     palmsHoldMs: 1500,         // duas mãos abertas e paradas este tempo → hand-palms concluído (sair do quiz)
     palmsMaxMove: 0.12,        // deslocação máxima de cada mão durante o gesto (fração da imagem)

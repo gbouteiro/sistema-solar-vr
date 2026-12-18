@@ -1,9 +1,9 @@
 /**
  * hand-tracking.js — Fase 2 (Pessoa B)
  * Lê a webcam com o MediaPipe HandLandmarker e traduz os landmarks em eventos de gesto:
- * apontar (posição do indicador), pinça, zoom com duas mãos, punho e duas mãos abertas. Mostra também um preview
+ * apontar (posição do indicador), pinça, zoom com duas mãos e duas mãos abertas. Mostra também um preview
  * pequeno da webcam com os landmarks desenhados (heurística "visibilidade do estado do sistema").
- * Emite: hand-status, hand-move, hand-pinch-start, hand-pinch-end, hand-zoom, hand-fist,
+ * Emite: hand-status, hand-move, hand-pinch-start, hand-pinch-end, hand-zoom,
  *        hand-palms, camera-error
  * Consome: app-start, mode-change
  *
@@ -20,7 +20,7 @@ import { createPalmsHold, isPalmOpen } from './hand-gestures.js';
 const H = CONFIG.hands;
 
 /** Índices dos landmarks usados (ver docs/fases/FASE-2-maos.md, Notas técnicas). */
-const LM = { WRIST: 0, THUMB_TIP: 4, INDEX_TIP: 8, MIDDLE_BASE: 9, TIPS: [8, 12, 16, 20] };
+const LM = { WRIST: 0, THUMB_TIP: 4, INDEX_TIP: 8, MIDDLE_BASE: 9 };
 
 /** Ligações entre landmarks, para desenhar o esqueleto no preview. */
 const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10],
@@ -31,7 +31,7 @@ const dist2d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
  * Estado por mão ('left'|'right'): posição suavizada e máquinas de estado dos gestos.
- * @type {Map<string, {x:number, y:number, pinching:boolean, open:boolean, fistSince:number, fistFired:boolean, seen:number}>}
+ * @type {Map<string, {x:number, y:number, pinching:boolean, open:boolean, seen:number}>}
  */
 const hands = new Map();
 
@@ -203,7 +203,7 @@ function processResult(result, now) {
 }
 
 /**
- * Gestos de uma mão: posição suavizada, pinça com histerese e punho mantido.
+ * Gestos de uma mão: posição suavizada, pinça com histerese e mão aberta.
  * @param {'left'|'right'} hand
  * @param {Array<{x:number,y:number,z:number}>} lm 21 landmarks normalizados
  * @param {number} now
@@ -215,7 +215,7 @@ function processHand(hand, lm, now) {
 
   let s = hands.get(hand);
   if (!s) {
-    s = { x: rawX, y: rawY, pinching: false, open: false, fistSince: 0, fistFired: false, seen: now };
+    s = { x: rawX, y: rawY, pinching: false, open: false, seen: now };
     hands.set(hand, s);
   }
   // Média exponencial: o indicador treme alguns píxeis mesmo parado; sem isto o cursor "vibra".
@@ -239,20 +239,6 @@ function processHand(hand, lm, now) {
   emit(EV.HAND_MOVE, { hand, x: s.x, y: s.y, pinching: s.pinching });
 
   s.open = !s.pinching && isPalmOpen(lm, H.palmOpenRatio);
-
-  // Punho: as quatro pontas dos dedos perto da palma. Numa pinça o polegar e o indicador juntam-se,
-  // mas os outros dedos ficam esticados, por isso não há confusão entre os dois gestos.
-  const fistRatio = Math.max(...LM.TIPS.map((t) => dist2d(lm[t], lm[LM.MIDDLE_BASE]))) / size;
-  if (fistRatio < H.fistRatio) {
-    if (!s.fistSince) s.fistSince = now;
-    if (!s.fistFired && now - s.fistSince >= H.fistHoldMs) {
-      s.fistFired = true; // uma vez por gesto: só volta a disparar depois de abrir a mão
-      emit(EV.HAND_FIST, { hand });
-    }
-  } else {
-    s.fistSince = 0;
-    s.fistFired = false;
-  }
 }
 
 /**
@@ -279,7 +265,7 @@ function processZoom() {
 
 /**
  * Duas mãos abertas e paradas → `hand-palms`, com o progresso para a UI o mostrar. São precisas as
- * duas mãos e os dedos esticados: não se confunde com pinça, zoom (duas pinças) nem punho.
+ * duas mãos e os dedos esticados: não se confunde com pinça nem com zoom (duas pinças).
  * @param {number} now
  */
 function processPalms(now) {

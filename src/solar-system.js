@@ -5,7 +5,7 @@
  * API pública (docs/CONTRATOS.md §5), via `document.querySelector('#solar-system').components['solar-system']`:
  *   getPlanetEl, detachPlanet, reattachPlanet, setPaused, isPaused, highlight
  * Emite: orbits-state
- * Consome: orbits-toggle, hand-fist (alterna pausa), planet-focus, mode-change (menu → vista inicial)
+ * Consome: orbits-toggle, planet-focus, mode-change (menu → vista inicial)
  *
  * Hierarquia de cada planeta:
  *   #solar-system → pivô da órbita (roda em y) → "slot" (à distância do Sol) → planeta
@@ -91,7 +91,6 @@ AFRAME.registerComponent('solar-system', {
 
     this.unsubscribe = [
       on(EV.ORBITS_TOGGLE, ({ paused } = {}) => this.setPaused(paused ?? !this.paused)),
-      on(EV.HAND_FIST, () => this.setPaused(!this.paused)),
       on(EV.PLANET_FOCUS, ({ id } = {}) => this.focusPlanet(id)),
       on(EV.MODE_CHANGE, ({ mode } = {}) => { if (mode === 'menu') this.resetView(); }),
     ];

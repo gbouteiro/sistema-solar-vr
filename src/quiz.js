@@ -6,7 +6,7 @@
  * o aspeto está em styles/quiz.css.
  * Emite: quiz-question, quiz-answer, quiz-end, mode-request, orbits-toggle, narrate, sfx
  * Consome: mode-change, planet-grab, planet-release, hand-move, hand-pinch-start, hand-status,
- *          hand-fist (as órbitas ficam paradas), hand-palms (duas mãos abertas: sair), narration-state,
+ *          hand-palms (duas mãos abertas: sair), narration-state,
  *          app-start, camera-error
  * Usa a API de `solar-system.js` (CONTRATOS.md §5): getPlanetEl, detachPlanet, reattachPlanet,
  * isPaused, resetView.
@@ -331,7 +331,6 @@ AFRAME.registerComponent('quiz', {
         if (!detected) this.setPalms(0);
       }),
       on(EV.HAND_PINCH_START, ({ x, y }) => this.onPinch(x, y)),
-      on(EV.HAND_FIST, () => this.onFist()),
       on(EV.HAND_PALMS, (d) => this.onPalms(d)),
     ];
   },
@@ -544,17 +543,6 @@ AFRAME.registerComponent('quiz', {
     this.flash = null;
     this.shockStart = -Infinity;
     this.setPalms(0);
-  },
-
-  /**
-   * O punho alterna a pausa das órbitas (solar-system), mas no quiz elas ficam sempre paradas: com os
-   * planetas a andar era difícil responder. Adiado para depois de todos os ouvintes do `hand-fist`,
-   * senão a ordem de registo decidia quem ganhava.
-   */
-  onFist() {
-    queueMicrotask(() => {
-      if (this.phase !== 'off') emit(EV.ORBITS_TOGGLE, { paused: true });
-    });
   },
 
   /**

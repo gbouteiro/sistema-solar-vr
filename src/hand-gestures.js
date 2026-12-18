@@ -13,8 +13,8 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
  * A mão está aberta? Os quatro dedos têm de estar esticados (ponta bem mais longe do pulso do que a
- * articulação do meio). Na pinça o indicador dobra e no punho dobram todos, por isso nenhum dos dois
- * passa, mesmo que a mão esteja de lado ou longe da câmara.
+ * articulação do meio). Na pinça o indicador dobra, por isso não passa, mesmo que a mão esteja de
+ * lado ou longe da câmara.
  * @param {Array<{x:number,y:number}>} lm 21 landmarks
  * @param {number} minRatio razão mínima ponta/articulação
  * @returns {boolean}

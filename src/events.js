@@ -14,7 +14,6 @@ export const EV = Object.freeze({
   HAND_PINCH_START: 'hand-pinch-start',
   HAND_PINCH_END: 'hand-pinch-end',
   HAND_ZOOM: 'hand-zoom',
-  HAND_FIST: 'hand-fist',
   HAND_PALMS: 'hand-palms',
   CAMERA_ERROR: 'camera-error',
 

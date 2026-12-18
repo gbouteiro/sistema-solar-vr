@@ -27,3 +27,9 @@ Formato:
 - Feito pelo agente: `dev/maos.html` (protótipo + métricas de calibração), `src/hand-tracking.js` (câmara, deteção, pinça com histerese, zoom, punho, preview), `src/hand-cursor.js` (cursor 3D, hover, agarrar/largar, zoom do rig), secção `hands` de `config.js`, zona F2 de `index.html` e `styles.css`.
 - Feito/alterado pelo humano: (por preencher — testes com webcam e calibração dos limiares)
 - Commits: ver branch `fase-2-maos`
+
+## 2026-12-18 — Fase 4 — Pessoa B — Agente: Claude (Opus 5.5)
+- Pedido: atualizar o repositório e fazer a Fase 4 (modo quiz).
+- Feito pelo agente: `src/quiz-questions.js` (18 perguntas com respostas calculadas a partir de `PLANETS`), `src/quiz.js` (portal, fluxo, dica, pontuação, ecrã final, botões acionáveis por pinça), `dev/quiz.html`, secção `quiz` de `config.js`, zona F4 de `index.html` e `styles.css`. Testado no Edge com rato e com eventos de mão simulados, sem webcam.
+- Feito/alterado pelo humano: (por preencher — rondas com webcam)
+- Commits: ver branch `fase-4-quiz`

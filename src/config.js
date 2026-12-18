@@ -114,8 +114,21 @@ export const CONFIG = {
   },
 
   // === F4 (Pessoa B) — quiz ===
-  // (por preencher na Fase 4: questionsPerRound, targetRadius, …)
-  quiz: {},
+  quiz: {
+    questionsPerRound: 5,
+    targetRadius: 6,           // raio do anel-alvo à volta do Sol (m); cabe dentro da órbita de Mercúrio (~7,7 m)
+    errorsForHint: 2,          // erros na mesma pergunta até mostrar a dica e realçar a resposta
+    feedbackMs: 2000,          // tempo mínimo entre acertar e a pergunta seguinte…
+    feedbackMaxMs: 9000,       // …que espera pelo fim da narração, mas nunca mais do que isto
+    flashMs: 900,              // anel verde/vermelho depois de responder
+    flyMs: 350,                // voo do planeta largado até ao centro do alvo
+    burstCount: 70,            // estrelas lançadas ao acertar
+    burstMs: 1400,
+    burstSpeed: 11,            // velocidade máxima das estrelas (m/s)
+    clickTolerancePx: 24,      // folga à volta dos planetas ao clicar: Mercúrio tem 2–3 píxeis
+    clickMaxMovePx: 8,         // mexer mais do que isto é arrastar a vista, não clicar
+    buttonMarginPx: 24,        // folga à volta dos botões quando se carrega neles com a pinça
+  },
 
   // === F5 (Pessoa A) — telemóvel / voz ===
   // (por preencher na Fase 5: gazeMs, …)

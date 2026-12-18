@@ -2,7 +2,7 @@
 <!--
   dev/quiz.html — Fase 4 (Pessoa B) · página de desenvolvimento
   Testa src/quiz.js sem webcam: botões que simulam largar planetas dentro e fora do portal, pinças
-  sobre os botões, punho e mudanças de modo. Faz de main.js (responde a `mode-request`).
+  sobre os botões, duas mãos abertas (sair), punho e mudanças de modo. Faz de main.js (responde a `mode-request`).
 -->
 <html lang="pt-PT">
 <head>
@@ -10,9 +10,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dev · Quiz</title>
   <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../styles/quiz.css">
   <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
   <style>
-    #dev { position: fixed; top: 0; right: 0; z-index: 20; width: 14rem; max-height: 100vh; overflow: auto; padding: 0.6rem; background: rgba(0, 0, 0, 0.75); font-size: 0.8rem; }
+    /* Recolhível: em ecrãs estreitos tapava o painel da pergunta. */
+    #dev { position: fixed; bottom: 0; right: 0; z-index: 20; max-width: 14rem; max-height: 100vh; overflow: auto; padding: 0.6rem; background: rgba(0, 0, 0, 0.75); font-size: 0.8rem; }
     #dev button, #dev select { width: 100%; margin: 0.15rem 0; padding: 0.35rem; }
     #log { margin: 0.4rem 0 0; white-space: pre-wrap; color: #aab3d6; }
   </style>
@@ -25,7 +27,8 @@
   </a-scene>
   <div id="ui"></div>
 
-  <div id="dev">
+  <details id="dev">
+    <summary>Simular</summary>
     <button id="to-quiz" type="button">Modo quiz</button>
     <button id="to-explore" type="button">Modo explorar</button>
     <button id="to-menu" type="button">Modo menu</button>
@@ -36,10 +39,13 @@
     <button id="right" type="button">Largar a resposta certa</button>
     <button id="wrong" type="button">Largar uma errada</button>
     <hr>
-    <button id="fist" type="button">Punho (hand-fist)</button>
+    <button id="hands" type="button">Usar input "mãos"</button>
+    <button id="palms" type="button">Duas mãos abertas (sair)</button>
+    <button id="palms-cancel" type="button">Duas mãos abertas, interrompido</button>
+    <button id="fist" type="button">Punho (não sai do quiz)</button>
     <button id="pinch" type="button">Pinça em "Jogar outra vez"</button>
     <p id="log"></p>
-  </div>
+  </details>
 
   <script type="module" src="../src/solar-system.js"></script>
   <script type="module" src="../src/quiz.js"></script>
@@ -60,18 +66,47 @@
       mode = next;
       emit(EV.MODE_CHANGE, { mode, previous });
     }
-    /** Simula largar um planeta num ponto do ecrã (o portal está no centro). */
+    /** Centro do portal (o Sol) no ecrã: a vista do quiz pode não o ter ao centro. */
+    const portal = () => {
+      const v = new THREE.Vector3().project(document.querySelector('a-scene').camera);
+      return [(v.x + 1) / 2, (1 - v.y) / 2];
+    };
+    /** Simula largar um planeta num ponto do ecrã. */
     const drop = (id, x, y) => emit(EV.PLANET_RELEASE, { id, x, y });
 
+    /**
+     * Simula o gesto de sair como o hand-tracking.js o emite: progresso a subir durante 1,5 s e, no fim,
+     * `done` uma vez; interrompido antes, volta a 0.
+     * @param {number} until fração do gesto a que pára (1 = completo)
+     */
+    let palmsTimer = 0;
+    function palms(until) {
+      clearInterval(palmsTimer);
+      const start = performance.now();
+      palmsTimer = setInterval(() => {
+        const progress = Math.min(1, (performance.now() - start) / 1500);
+        if (progress < until) {
+          emit(EV.HAND_PALMS, { progress, done: false });
+          return;
+        }
+        clearInterval(palmsTimer);
+        emit(EV.HAND_PALMS, until === 1 ? { progress: 1, done: true } : { progress: 0, done: false });
+      }, 33);
+    }
+
+    $('dev').open = window.innerWidth > 1000;
     PLANETS.forEach((p) => $('planet').add(new Option(p.nome, p.id)));
     click('to-quiz', () => setMode('quiz'));
     click('to-explore', () => setMode('explore'));
     click('to-menu', () => setMode('menu'));
-    click('inside', () => drop($('planet').value, 0.5, 0.5));
+    click('inside', () => drop($('planet').value, ...portal()));
     click('outside', () => drop($('planet').value, 0.1, 0.8));
-    click('right', () => drop(answerId, 0.5, 0.5));
-    click('wrong', () => drop(answerId === 'mars' ? 'venus' : 'mars', 0.5, 0.5));
+    click('right', () => drop(answerId, ...portal()));
+    click('wrong', () => drop(answerId === 'mars' ? 'venus' : 'mars', ...portal()));
     click('fist', () => emit(EV.HAND_FIST, { hand: 'right' }));
+    click('hands', () => emit(EV.APP_START, { input: 'hands' }));
+    click('palms', () => palms(1));
+    click('palms-cancel', () => palms(0.6));
     click('pinch', () => {
       const r = $('quiz-again').getBoundingClientRect();
       emit(EV.HAND_PINCH_START, {

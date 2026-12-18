@@ -38,6 +38,7 @@ zona `<!-- F2 -->` do `index.html`, bloco `/* F2 */` em `styles.css` (preview da
 - [x] `hand-move` a cada deteção
 - [x] **Zoom**: duas mãos em pinça ao mesmo tempo → `hand-zoom` com `delta` relativo; ignorar variações < limiar
 - [x] **Punho**: pontas dos dedos (8,12,16,20) perto do pulso/palma (0,9) durante `fistHoldMs` → `hand-fist` (uma vez por gesto)
+- [x] **Duas mãos abertas** e paradas durante `palmsHoldMs` → `hand-palms` com progresso (acrescentado na Fase 4; reconhecimento em `src/hand-gestures.js`)
 - [x] Todos os limiares em `config.hands`, com comentário de como foram calibrados
 
 ### 2.4 `hand-cursor.js` — cursor 3D e manipulação

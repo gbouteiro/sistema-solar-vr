@@ -33,3 +33,9 @@ Formato:
 - Feito pelo agente: `src/quiz-questions.js` (18 perguntas com respostas calculadas a partir de `PLANETS`), `src/quiz.js` (portal, fluxo, dica, pontuação, ecrã final, botões acionáveis por pinça), `dev/quiz.html`, secção `quiz` de `config.js`, zona F4 de `index.html` e `styles.css`. Testado no Edge com rato e com eventos de mão simulados, sem webcam.
 - Feito/alterado pelo humano: (por preencher — rondas com webcam)
 - Commits: ver branch `fase-4-quiz`
+
+## 2026-12-18 — Redesenho da UI e gesto de sair do quiz — Pessoa B — Agente: Claude (Opus 5.5), com subagentes
+- Pedido: redesenhar a UI (havia botões sobrepostos), com animações; trocar o gesto de sair do quiz, que colidia com outro.
+- Feito pelo agente: UI numa só grelha (`index.html`, `styles.css`, `styles/quiz.css`), encenação da câmara e rótulos (`src/stage.js`), ecrã inteiro (`src/ui-shell.js`), novo painel da pergunta, portal e ecrã final (`src/quiz.js`), painel de informação (`src/info-panel.js`), rótulos (`src/textures.js`), indicadores do HUD (`src/main.js`) e gesto `hand-palms` (`src/hand-gestures.js`, `src/hand-tracking.js`). Inclui ficheiros da Pessoa A, a pedido da Pessoa B.
+- Feito/alterado pelo humano: direção e pedido do novo gesto; (por preencher — testes com webcam)
+- Commits: ver branch `fase-4-ui-revamp`

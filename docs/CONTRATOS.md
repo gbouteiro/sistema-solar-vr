@@ -45,6 +45,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 | `hand-pinch-end` | `{ hand, x, y }` | distância volta a subir acima do limiar de saída |
 | `hand-zoom` | `{ delta: number }` | duas mãos em pinça; `delta` = variação relativa da distância entre mãos (+ afastar, − aproximar) |
 | `hand-fist` | `{ hand }` | punho fechado mantido ≥ `CONFIG.hands.fistHoldMs` (1000 ms) |
+| `hand-palms` | `{ progress: 0..1, done: boolean }` | duas mãos abertas e paradas: emitido a cada deteção enquanto dura; `done: true` uma vez, ao fim de `CONFIG.hands.palmsHoldMs` (1500 ms); `progress: 0` se for interrompido |
 | `camera-error` | `{ reason: 'denied'\|'not-found'\|'model-failed'\|'other', message }` | falha ao iniciar a câmara ou o modelo |
 
 ### 2.2 Seleção e manipulação de planetas (emitidos por `hand-cursor.js` (F2) **e** `mobile-fallback.js` (F5))
@@ -91,7 +92,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 - `narrator.js` (F3): `narrate`, `planet-selected` (no modo `explore`), `quiz-question`.
 - `info-panel.js` (F3): `planet-selected`, `mode-change`.
 - `solar-system.js` (F1): `orbits-toggle`, `hand-fist` (→ alterna), `planet-focus`.
-- `quiz.js` (F4): `mode-change`, `planet-release`, `planet-grab`, `hand-move` e `hand-pinch-start` (botões do quiz), `hand-fist` (sai do quiz), `narration-state`.
+- `quiz.js` (F4): `mode-change`, `planet-release`, `planet-grab`, `hand-move` e `hand-pinch-start` (botões do quiz), `hand-palms` (sai do quiz), `hand-fist` (mantém as órbitas paradas), `narration-state`.
 - `main.js` (F1): `mode-request`, `voice-command` (quiz/explore), `camera-error` (→ modo alternativo).
 
 ## 3. Contrato da cena 3D (F1 garante, F2/F3/F4/F5 usam)
@@ -144,7 +145,7 @@ Componente A-Frame `solar-system` no `#solar-system`. Acessível via
 | `reattachPlanet(id, { animate = true })` | devolve o planeta à órbita (animação curta de regresso) |
 | `setPaused(bool)` / `isPaused()` | pausa das órbitas |
 | `highlight(id, on)` | realce visual (anel/emissivo) usado no hover |
-| `resetView()` | repõe a vista inicial da câmara, sem animação (usado pelo quiz ao entrar) |
+| `resetView()` | repõe a vista geral da câmara (usado pelo quiz ao entrar); com `stage.js` carregado é um voo animado que começa no frame seguinte, sem ele é instantâneo |
 
 ## 6. `src/config.js` (F1 cria; cada fase acrescenta a sua secção)
 

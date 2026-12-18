@@ -1,18 +1,31 @@
 /*
- * styles.css — Fase 1 (Pessoa A)
- * Estilos da interface 2D por cima da cena A-Frame: ecrã inicial e HUD.
+ * styles.css — Fase 1 (Pessoa A), redesenhado na Fase 4 (Pessoa B)
+ * Estilos da interface 2D por cima da cena A-Frame: ecrã inicial, HUD, avisos e preview da webcam.
+ * O quiz está em styles/quiz.css.
+ * Conceito: instrumento de observatório. A cena 3D é a protagonista; as cores vêm dos planetas.
  * Tamanhos grandes de propósito: é uma exposição de museu, lida a 1–2 m do ecrã.
+ *
+ * Toda a UI vive numa única grelha (#ui). Nada usa posição absoluta sobre outra peça, por isso os
+ * botões não se podem sobrepor, seja qual for o tamanho do ecrã.
  */
 
 :root {
-  --bg-overlay: rgba(5, 8, 20, 0.82);
-  --fg: #f2f4ff;
-  --fg-dim: #aab3d6;
-  --accent: #ffb347;      /* cor do Sol: liga a UI ao tema */
-  --accent-dark: #e08a1e;
-  --error: #ff6b6b;
-  --radius: 18px;
-  font-size: clamp(16px, 1.4vw, 22px);
+  --space: #05060f;
+  --ink: #f4efe4;
+  --ink-dim: #a9adc4;
+  --sol: #ffb000;         /* Sol: ação principal */
+  --ember: #ff5a00;
+  --ice: #9fdbe0;         /* Úrano: interação e foco */
+  --good: #8fe0a0;
+  --bad: #ff8a70;
+  --panel: rgba(8, 10, 26, 0.82);
+  --line: rgba(159, 219, 224, 0.28);
+  /* DIN é o desenho dos painéis de instrumentos. Só fontes do sistema: nada é descarregado. */
+  --font: "Bahnschrift", "DIN Alternate", "Avenir Next", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --gap: clamp(0.8rem, 2.2vmin, 1.6rem);
+  font-size: clamp(16px, 0.7vw + 0.7vh, 24px);
 }
 
 * { box-sizing: border-box; }
@@ -21,253 +34,227 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #000;
-  color: var(--fg);
-  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  background: var(--space);
+  color: var(--ink);
+  font-family: var(--font);
 }
+button, input { font: inherit; }
+[hidden] { display: none !important; }
 
-/* A UI fica por cima do canvas, mas não deve bloquear cliques na cena
-   — só os elementos interativos recebem eventos. */
+/* ---------- Grelha ---------- */
+/* Fica por cima do canvas, mas não bloqueia cliques na cena: só os controlos recebem eventos. */
 #ui {
   position: fixed;
   inset: 0;
   z-index: 10;
+  display: grid;
+  grid-template:
+    "hud hud hud" auto
+    "top top top" auto
+    "mid mid mid" minmax(0, 1fr)
+    "bl  bm  br " auto / auto minmax(0, 1fr) auto;
+  gap: var(--gap);
+  padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right))
+    max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
   pointer-events: none;
 }
 #ui button, #ui label, #ui input { pointer-events: auto; }
-[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--ice); outline-offset: 4px; }
+
+/* O botão de ecrã inteiro do A-Frame escondia a UI; o HUD tem um próprio (src/ui-shell.js).
+   Não incluir `.a-fullscreen`: o A-Frame põe essa classe no <html>. */
+.a-enter-vr, .a-enter-ar { display: none !important; }
 
 /* ---------- Ecrã inicial ---------- */
 .screen {
-  position: absolute;
+  /* Ocupa a grelha toda, até às margens. */
+  position: fixed;
   inset: 0;
-  display: flex;
-  flex-direction: column;
+  z-index: 2;
+  display: grid;
   align-items: center;
-  justify-content: center;
-  gap: 1.4rem;
-  padding: 2rem;
-  text-align: center;
-  background: radial-gradient(ellipse at center, rgba(20, 30, 70, 0.75), var(--bg-overlay));
+  overflow-y: auto;
+  padding: clamp(1.2rem, 6vmin, 5rem) clamp(1.5rem, 6vw, 7rem);
+  /* Escurece só o lado do texto: do outro vê-se o sistema solar real. */
+  background: linear-gradient(90deg, rgba(5, 6, 15, 0.92) 0%, rgba(5, 6, 15, 0.7) 38%, rgba(5, 6, 15, 0) 66%);
   pointer-events: auto;
+  /* Ao começar, o texto sai enquanto a câmara recua (allow-discrete adia o display: none). */
+  transition: opacity 0.6s var(--ease-out), display 0.6s allow-discrete;
 }
+.screen[hidden] { opacity: 0; pointer-events: none; }
+.screen[hidden] * { pointer-events: none !important; }
+
+.start-body { display: grid; justify-items: start; gap: clamp(0.9rem, 2.8vmin, 1.8rem); max-width: 40rem; transition: transform 0.6s var(--ease-out); }
+.screen[hidden] .start-body { transform: translateX(-3rem); }
 
 #start-title {
   margin: 0;
-  font-size: clamp(2.4rem, 6vw, 5rem);
-  line-height: 1.05;
-  letter-spacing: 0.02em;
+  font-size: clamp(2.8rem, 7.6vw + 2vh, 8rem);
+  font-weight: 700;
+  font-stretch: 78%;
+  max-width: 7em; /* parte sempre em "Sistema Solar / na palma / da mão" */
+  line-height: 0.88;
+  letter-spacing: -0.02em;
 }
-#start-title span { color: var(--accent); }
+/* "Sistema Solar" / "na palma da mão": duas linhas, cada palavra nasce no seu sítio. */
+#start-title span { display: inline-block; animation: rise 0.9s var(--ease-out) both; }
+#start-title span:nth-child(2) { animation-delay: 0.08s; }
+#start-title span:nth-child(3) { animation-delay: 0.16s; }
+#start-title span:nth-child(4) { animation-delay: 0.24s; }
+@keyframes rise { from { opacity: 0; transform: translateY(0.45em) rotate(2deg); } }
+@keyframes appear { from { opacity: 0; transform: translateY(0.8rem); } }
 
-.subtitle {
-  margin: 0;
-  max-width: 38rem;
-  font-size: 1.3rem;
-  color: var(--fg-dim);
-}
+.subtitle { margin: 0; max-width: 26rem; font-size: 1.3rem; line-height: 1.35; color: var(--ink-dim); text-wrap: balance; }
+.subtitle, .input-choice, .start-actions { animation: appear 0.8s 0.4s var(--ease-out) both; }
 
-.input-choice {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-.input-choice legend {
-  width: 100%;
-  margin-bottom: 0.6rem;
-  font-size: 1.1rem;
-  color: var(--fg-dim);
-}
-
+/* Escolha de input: um só controlo com duas posições, e não dois cartões soltos. */
+.input-choice { display: flex; gap: 0.3rem; margin: 0; padding: 0.3rem; border: 0; border-radius: 1.4rem; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+.input-choice legend { float: left; width: 100%; margin: 0; padding: 0; clip-path: inset(50%); height: 1px; position: absolute; }
 .choice {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  min-width: 15rem;
-  padding: 1rem 1.4rem;
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.05);
+  padding: 0.75rem 1.3rem 0.75rem 1rem;
+  border-radius: 1.1rem;
+  color: var(--ink-dim);
   cursor: pointer;
-  text-align: left;
-  transition: border-color 0.15s, background 0.15s;
+  transition: background 0.25s, color 0.25s;
 }
 .choice input { position: absolute; opacity: 0; }
-.choice:has(input:checked) {
-  border-color: var(--accent);
-  background: rgba(255, 179, 71, 0.15);
-}
-.choice:has(input:focus-visible) { outline: 3px solid var(--fg); outline-offset: 3px; }
-.choice-icon { font-size: 2.2rem; }
-.choice-text { display: flex; flex-direction: column; font-size: 1.25rem; font-weight: 600; }
-.choice-text small { font-size: 0.85rem; font-weight: 400; color: var(--fg-dim); }
+.choice:hover { color: var(--ink); }
+.choice:has(input:checked) { background: rgba(159, 219, 224, 0.16); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ice); }
+.choice:has(input:focus-visible) { outline: 3px solid var(--ice); outline-offset: 3px; }
+.choice-icon { flex: none; width: 2.5rem; height: 2.5rem; }
+.choice:has(input:checked) .choice-icon { animation: nod 0.5s var(--ease-spring); }
+@keyframes nod { from { transform: scale(0.7) rotate(-12deg); } }
+.choice-text { display: grid; font-size: 1.2rem; font-weight: 600; line-height: 1.15; }
+.choice-text small { font-size: 0.92rem; font-weight: 400; color: var(--ink-dim); }
 
-.btn-primary {
-  padding: 1rem 3.5rem;
+#ui svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#ui svg .fill { fill: var(--sol); stroke: none; }
+
+/* ---------- Botões ---------- */
+.start-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.btn-primary, .btn-secondary {
+  min-height: 3.6rem;
+  padding: 0.8rem 2.2rem;
   border: 0;
   border-radius: 999px;
-  background: var(--accent);
-  color: #1a1000;
-  font-size: 1.6rem;
+  font-size: 1.35rem;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 0 30px rgba(255, 179, 71, 0.45);
-  transition: background 0.15s, transform 0.1s;
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.25s, background-color 0.25s;
 }
-.btn-primary:hover { background: var(--accent-dark); }
-.btn-primary:active { transform: scale(0.97); }
-.btn-primary:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
+.btn-primary { background: var(--sol); color: #1c0f00; box-shadow: 0 0 0 0 rgba(255, 176, 0, 0.5); }
+.btn-primary:hover { transform: scale(1.05); box-shadow: 0 0 2.4rem 0.2rem rgba(255, 90, 0, 0.55); }
+.btn-secondary { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line); }
+.btn-secondary:hover { transform: scale(1.05); box-shadow: inset 0 0 0 2px var(--ice); }
+.btn-primary:active, .btn-secondary:active, .hud-btn:active { transform: scale(0.95); transition-duration: 0.08s; }
 
-.error {
-  max-width: 36rem;
-  margin: 0;
-  color: var(--error);
-  font-size: 1.1rem;
-}
+.error { max-width: 36rem; margin: 0; color: var(--bad); font-size: 1.1rem; }
 
 /* ---------- HUD ---------- */
-#hud {
-  position: absolute;
-  top: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.4rem 0.6rem;
-  border-radius: 999px;
-  background: rgba(5, 8, 20, 0.6);
-  backdrop-filter: blur(6px);
-  font-size: 0.95rem;
-}
-.hud-item { padding: 0.3rem 0.7rem; color: var(--fg-dim); white-space: nowrap; }
+#hud { grid-area: hud; display: flex; align-items: center; gap: 0.6rem; min-height: 2.9rem; animation: drop 0.7s 0.5s var(--ease-out) both; }
+@keyframes drop { from { opacity: 0; transform: translateY(-1.2rem); } }
+.hud-space { flex: 1; }
+/* Fundo próprio: com zoom, o Sol passa por trás e o texto deixava de se ler. */
+.hud-item { display: flex; align-items: center; min-height: 2.9rem; padding: 0 1.1rem; border-radius: 999px; background: var(--panel); white-space: nowrap; }
+#hud-mode { font-size: 1.35rem; font-weight: 700; }
+#hud-hand { gap: 0.5rem; color: var(--ink-dim); font-size: 1.05rem; }
+/* Sinal da mão: muda de forma além da cor (anel vazio / disco cheio), para quem não distingue cores. */
+#hud-hand::before { content: ""; width: 0.8rem; height: 0.8rem; border: 2px solid currentColor; border-radius: 50%; transition: background 0.2s; }
+#hud-hand[data-state="ok"] { color: var(--good); }
+#hud-hand[data-state="ok"]::before { background: currentColor; }
+#hud-hand[data-state="loading"]::before { border-right-color: transparent; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
 .hud-btn {
-  padding: 0.35rem 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  min-height: 2.9rem;
+  padding: 0 1.2rem;
+  border: 0;
   border-radius: 999px;
-  background: transparent;
-  color: var(--fg);
-  font-size: 0.95rem;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 600;
   cursor: pointer;
+  transition: transform 0.35s var(--ease-spring), box-shadow 0.2s;
 }
-.hud-btn:hover { background: rgba(255, 255, 255, 0.1); }
-.hud-btn:focus-visible { outline: 2px solid var(--accent); }
+.hud-btn:hover { box-shadow: inset 0 0 0 2px var(--ice); }
+.hud-icon { display: grid; place-items: center; width: 2.9rem; padding: 0; }
+.hud-icon svg { width: 1.6rem; height: 1.6rem; }
+#hud-sound svg .fill { fill: currentColor; }
+#hud-sound .wave, #hud-sound .mute { transition: opacity 0.2s, transform 0.3s var(--ease-spring); transform-origin: 12px 12px; }
+#hud-sound .mute, #hud-sound[aria-pressed="true"] .wave { opacity: 0; transform: scale(0.5); }
+#hud-sound[aria-pressed="true"] .mute { opacity: 1; transform: none; }
 
-/* ---------- Mensagens temporárias ---------- */
-#toast {
-  position: absolute;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: min(40rem, 90vw);
+/* ---------- Avisos ---------- */
+#toast, .notice {
+  grid-area: bm;
+  place-self: end center;
+  max-width: 38rem;
   margin: 0;
-  padding: 1rem 1.4rem;
-  border-left: 4px solid var(--error);
-  border-radius: 12px;
-  background: rgba(5, 8, 20, 0.9);
-  font-size: 1.1rem;
+  padding: 0.9rem 1.3rem;
+  border-radius: 1rem;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 1.05rem;
   line-height: 1.4;
+  animation: appear 0.5s var(--ease-out) both;
 }
-
-/* F3 — aviso informativo (ex.: voz da narração não é pt-PT). Por baixo do HUD e com a cor de
-   destaque, não a de erro: a app funciona, só soa diferente. */
-.notice {
-  position: absolute;
-  top: 4.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  max-width: min(36rem, 90vw);
-  margin: 0;
-  padding: 0.7rem 1.1rem;
-  border-left: 4px solid var(--accent);
-  border-radius: 12px;
-  background: rgba(5, 8, 20, 0.85);
-  font-size: 1rem;
-  line-height: 1.4;
-}
+#toast { z-index: 1; background: #2a1210; box-shadow: inset 0 0 0 2px var(--bad); }
 
 /* F2 (Pessoa B) — preview da webcam com os landmarks, no canto inferior direito.
    Espelhado (scaleX(-1)) para o visitante se ver como num espelho, coerente com o cursor. */
 #hand-preview {
-  position: absolute;
-  right: 1rem;
-  bottom: 1rem;
-  width: clamp(160px, 18vw, 260px);
+  grid-area: br;
+  align-self: end;
+  position: relative;
+  width: clamp(120px, 17vw, 260px);
   aspect-ratio: 4 / 3;
-  border: 2px solid rgba(255, 255, 255, 0.25);
-  border-radius: 12px;
+  border-radius: 1rem;
   overflow: hidden;
   background: #000;
-  opacity: 0.85;
+  box-shadow: 0 0 0 2px var(--line);
+  animation: appear 0.6s var(--ease-out) both;
 }
 #hand-preview video,
-#hand-preview canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scaleX(-1);
-}
+#hand-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 /* /F2 */
 
-/* F4 (Pessoa B) — quiz: painel da pergunta, ecrã final e botões de entrada/saída. */
-#quiz-panel {
-  position: absolute;
-  top: 4.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(44rem, 92vw);
-  padding: 0.8rem 1.4rem;
-  border-radius: var(--radius);
-  background: rgba(5, 8, 20, 0.8);
-  text-align: center;
+/* ---------- Ecrãs pequenos ---------- */
+/* Retrato: o Sol fica em cima (src/stage.js) e o texto em baixo; os avisos ocupam uma linha própria. */
+@media (max-aspect-ratio: 4/5) {
+  #ui {
+    grid-template:
+      "hud hud" auto
+      "top top" auto
+      "mid mid" minmax(0, 1fr)
+      "bm  bm " auto
+      "bl  br " auto / minmax(0, 1fr) auto;
+  }
+  .screen { align-items: end; background: linear-gradient(0deg, rgba(5, 6, 15, 0.95) 0%, rgba(5, 6, 15, 0.8) 48%, rgba(5, 6, 15, 0) 72%); }
+  #start-title { font-size: clamp(2.6rem, 14.5vw, 8rem); }
+  .start-body, .input-choice, .start-actions { width: 100%; }
+  .choice { flex: 1; flex-direction: column; text-align: center; padding: 0.8rem 0.5rem; gap: 0.4rem; }
+  .start-actions > button { flex: 1 1 12rem; }
 }
-#quiz-panel p { margin: 0; }
-.quiz-progress { color: var(--accent); font-size: 1rem; font-weight: 600; }
-.quiz-question { margin: 0.2rem 0 !important; font-size: 1.6rem; font-weight: 700; line-height: 1.25; }
-/* Altura reservada para duas linhas: o painel não salta quando a mensagem muda. */
-.quiz-message { min-height: 2.8em; color: var(--fg-dim); font-size: 1.1rem; line-height: 1.4; }
-.quiz-message[data-kind="correct"] { color: #5dde8a; }
-.quiz-message[data-kind="wrong"] { color: #ff9a9a; }
-/* O aviso de voz (F3) ocupa o mesmo sítio da pergunta: durante o quiz passa para baixo. */
-#ui:has(#quiz-panel:not([hidden])) #narrator-notice { top: auto; bottom: 5.5rem; }
+/* Paisagem baixa (telemóvel deitado): a pergunta do quiz passa para uma coluna à esquerda. */
+@media (max-height: 480px) and (min-aspect-ratio: 4/5) {
+  :root { font-size: 14px; }
+  #ui {
+    grid-template:
+      "hud hud hud" auto
+      "top mid mid" minmax(0, 1fr)
+      "bl  bm  br " auto / 17rem minmax(0, 1fr) auto;
+  }
+  #start-title { font-size: clamp(2.4rem, 14vh, 4.2rem); }
+  .start-body { gap: 0.8rem; }
+  .btn-primary, .btn-secondary { min-height: 3rem; padding: 0.5rem 1.8rem; }
+}
 
-#quiz-end {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(36rem, 92vw);
-  padding: 2rem;
-  border-radius: var(--radius);
-  background: rgba(5, 8, 20, 0.85);
-  text-align: center;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
-#quiz-end h2 { margin: 0; font-size: 1.6rem; }
-.quiz-score { margin: 0.6rem 0; color: var(--accent); font-size: 4rem; font-weight: 700; line-height: 1; }
-.quiz-end-message { margin: 0 0 1.6rem; font-size: 1.25rem; line-height: 1.4; }
-.quiz-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.5rem; }
-
-/* Botões grandes: também são alvos para a pinça, que é menos precisa do que o rato. */
-.quiz-btn {
-  padding: 0.9rem 1.8rem;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-radius: 999px;
-  background: rgba(5, 8, 20, 0.75);
-  color: var(--fg);
-  font-size: 1.2rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.quiz-btn-main { border-color: var(--accent); background: var(--accent); color: #1a1000; }
-.quiz-btn:hover, .quiz-btn.hand-hover { border-color: var(--fg); box-shadow: 0 0 0 4px rgba(255, 179, 71, 0.55); }
-.quiz-btn:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
-#quiz-toggle { position: absolute; left: 1.5rem; bottom: 1.5rem; }
-#quiz-menu-start { position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%); }
-/* /F4 */

@@ -15,6 +15,7 @@ export const EV = Object.freeze({
   HAND_PINCH_END: 'hand-pinch-end',
   HAND_ZOOM: 'hand-zoom',
   HAND_FIST: 'hand-fist',
+  HAND_PALMS: 'hand-palms',
   CAMERA_ERROR: 'camera-error',
 
   // 2.2 Seleção e manipulação de planetas (F2 hand-cursor.js, F5 mobile-fallback.js)

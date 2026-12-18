@@ -43,7 +43,7 @@ export const CONFIG = {
     startPosition: { x: 0, y: 22, z: 42 }, // vê o sistema todo (Neptuno a ~33 m) ligeiramente de cima
     minDistance: 4,            // limites do zoom (F2): distância do rig ao Sol
     maxDistance: 60,
-    focusDistance: 3,          // a que distância (× raio do planeta) o planet-focus pára
+    focusDistance: 5,          // a que distância (× raio do planeta) o planet-focus pára
     focusDurationMs: 1000,     // ≥ 800 ms para não enjoar (F5, conforto)
   },
 
@@ -61,6 +61,10 @@ export const CONFIG = {
     pinchOff: 0.5,             // e acima da qual acaba; o intervalo entre os dois é a histerese anti-tremor
     fistRatio: 0.9,            // pontas dos 4 dedos a menos disto (× tamanho da mão) do ponto 9 = punho (mão aberta ≈ 1,6–2)
     fistHoldMs: 1000,          // punho mantido este tempo → hand-fist (uma vez por gesto)
+    palmOpenRatio: 1.15,       // dedo esticado: ponta a mais disto × a distância pulso–articulação (esticado ≈ 1,3; dobrado < 1)
+    palmsHoldMs: 1500,         // duas mãos abertas e paradas este tempo → hand-palms concluído (sair do quiz)
+    palmsMaxMove: 0.12,        // deslocação máxima de cada mão durante o gesto (fração da imagem)
+    palmsGraceMs: 200,         // falhas de deteção mais curtas do que isto não interrompem o gesto
     smoothing: 0.45,           // peso da nova amostra na média exponencial do cursor (1 = sem suavização)
     zoomMinDelta: 0.015,       // variações relativas da distância entre mãos menores do que isto são ignoradas (tremor)
     lostMs: 2000,              // sem mãos durante isto → esconder cursor e largar o planeta
@@ -70,6 +74,7 @@ export const CONFIG = {
     hitRadiusPx: 40,           // tolerância em píxeis à volta de cada planeta (Mercúrio é minúsculo à distância)
     anchorDistance: 1.5,       // a que distância da câmara fica o planeta agarrado (m)
     grabbedRadius: 0.3,        // raio visual do planeta agarrado (m): Júpiter e Mercúrio ficam do mesmo tamanho
+    referenceFov: 80,          // campo de visão (graus) para o qual cursorRadius e grabbedRadius foram afinados
     grabMs: 400,               // animação de aproximação do planeta à mão
     grabSpin: 0.6,             // rotação lenta do planeta agarrado (rad/s)
     zoomGain: 1.5,             // multiplicador do delta das mãos no movimento do rig
@@ -103,14 +108,31 @@ export const CONFIG = {
     pitch: 1,
     noticeMs: 8000,            // aviso de voz não pt-PT visível este tempo
   },
-  // F3 (Pessoa A) — painel de informação (info-panel.js)
+  // F3 (Pessoa A) — painel de informação (info-panel.js). Medidas em píxeis CSS: o painel é 3D, mas só
+  // se garante que o texto se lê se o tamanho for pensado no ecrã e não em metros.
   infoPanel: {
-    distance: 1.6,             // distância do painel à câmara (m); só conta para a perspetiva, o tamanho é relativo ao ecrã
-    widthFraction: 0.3,        // largura do painel em fração da largura visível
-    maxHeightFraction: 0.72,   // em ecrãs estreitos, não passar desta fração da altura
-    topFraction: 0.16,         // espaço livre em cima (fração de meia-altura) para não tapar o HUD
+    distance: 1.6,             // distância do painel à câmara (m); só conta para a perspetiva da entrada
+    hudPx: 72,                 // faixa de cima reservada ao HUD
+    marginPx: 16,              // folga até às margens do ecrã (¾ disto em telemóvel)
+    previewPx: 227,            // canto inferior direito livre em ecrãs grandes: preview da webcam (195) + folgas
+    sheetBottomPx: 96,         // ao alto, a folha acaba aqui: por baixo fica o botão do quiz
+    lowHeightPx: 480,          // abaixo desta altura (telemóvel deitado) não se reserva espaço para a webcam
+    tallWidth: 372,            // largura da versão em coluna (ecrãs grandes)
+    sheetWidth: 400,           // largura para que a folha ao alto foi desenhada; mais larga, amplia…
+    sheetMaxScale: 1.4,        // …até aqui: num tablet a folha fica centrada e deixa ver a cena
+    narrowWidth: 300,          // largura da versão estreita (ecrãs baixos)…
+    narrowMaxFraction: 0.4,    // …que se amplia até esta parte do ecrã, sem tapar o centro da cena
+    maxScale: 2.2,             // ampliação máxima em ecrãs grandes de museu (1 = portátil de 1366×768)
+    minScale: 0.93,            // redução máxima quando falta altura: o texto mais pequeno (14) fica com 13 px
+    maxPixelRatio: 2,          // teto de resolução da textura: acima disto só custa memória
+    maxTexturePixels: 2.5e6,   // …e teto absoluto, para ecrãs 4K
+    redrawMs: 30,              // durante a animação redesenha-se a ~30 fps; o movimento do painel segue a 60
     visibleMs: 15000,          // tempo até desaparecer sozinho: dá para ler tudo com calma
-    animMs: 300,               // aparecer/desaparecer
+    enterMs: 650,              // deslizar e endireitar
+    exitMs: 200,               // sair depressa: quem fecha já decidiu
+    revealMs: 1100,            // os dados a desenharem-se
+    tilt: 0.75,                // rotação inicial da entrada (rad)
+    nudge: 0.14,               // pequena rotação ao trocar de planeta (rad)
   },
 
   // === F4 (Pessoa B) — quiz ===
@@ -120,14 +142,69 @@ export const CONFIG = {
     errorsForHint: 2,          // erros na mesma pergunta até mostrar a dica e realçar a resposta
     feedbackMs: 2000,          // tempo mínimo entre acertar e a pergunta seguinte…
     feedbackMaxMs: 9000,       // …que espera pelo fim da narração, mas nunca mais do que isto
-    flashMs: 900,              // anel verde/vermelho depois de responder
+    flashMs: 900,              // portal na cor do resultado depois de responder
     flyMs: 350,                // voo do planeta largado até ao centro do alvo
-    burstCount: 70,            // estrelas lançadas ao acertar
-    burstMs: 1400,
-    burstSpeed: 11,            // velocidade máxima das estrelas (m/s)
+    portalTurnMs: 90000,       // uma volta da escala do portal: quase impercetível, como um relógio
+    portalPulseMs: 3600,       // ciclo dos pulsos que convergem para o Sol
+    portalEaseMs: 110,         // constante de tempo das transições do portal
+    portalFullPx: 70,          // raio no ecrã abaixo do qual as linhas do portal engrossam
+    labelMinPx: 17,            // letra de "Larga aqui" no ecrã
+    labelMaxPx: 30,
+    revealMs: 900,             // o anel do portal desenha-se ao começar a ronda
+    shockMs: 900,              // onda de choque do acerto
+    burstCount: 60,            // estrelas lançadas ao acertar…
+    burstTrail: 6,             // …cada uma com este número de pontos (cabeça + rasto)
+    burstMinPx: 7,             // tamanho das estrelas no ecrã
+    burstMaxPx: 30,
+    burstMs: 1500,
+    burstSpeed: 24,            // velocidade inicial máxima das estrelas (m/s); travam até parar
+    rimSpread: 0.7,            // fração da meia-largura do painel ocupada pelos corpos da órbita
+    endDelayMs: 350,           // ecrã final: espera até acender o primeiro planeta…
+    endStepMs: 260,            // …e intervalo entre planetas
+    perfectBursts: 4,          // 5 em 5: lançamentos de estrelas extra…
+    perfectBurstGapMs: 420,
+    perfectBurstSpeed: 95,     // …mais longe, para saírem de trás do cartão
     clickTolerancePx: 24,      // folga à volta dos planetas ao clicar: Mercúrio tem 2–3 píxeis
     clickMaxMovePx: 8,         // mexer mais do que isto é arrastar a vista, não clicar
+    pinchClickGapMs: 500,      // intervalo mínimo entre cliques por pinça: uma falha de deteção repete a pinça
+    endPinchGuardMs: 700,      // o ecrã final ignora pinças até se ver (o visitante podia ir a um planeta)
     buttonMarginPx: 24,        // folga à volta dos botões quando se carrega neles com a pinça
+  },
+
+  // === Encenação da câmara e rótulos (stage.js) ===
+  stage: {
+    flyMs: 1800,               // voo entre o menu e a vista geral
+    shortFlyMs: 1100,          // voos entre vistas próximas (explorar ⇄ quiz)
+    // Menu: x/y em coordenadas do ecrã (−1 a 1), raio do Sol em meias-alturas. A câmara acompanha um
+    // planeta lento para ele estar sempre no mesmo sítio, entre o texto e o Sol: Saturno, pelos anéis.
+    menuPlanet: 'saturn',
+    menuLandscape: { fov: 40, sunX: 0.84, sunY: 0.04, sunRadius: 1.02, sunEdge: 0.27, planetGap: 0.17, planetY: -0.4, elevation: -5 }, // sunEdge: até onde o Sol pode avançar para o texto
+    menuPortrait: { fov: 50, sunX: 0.45, sunY: 0.98, sunRadius: 0.5, planetX: -0.45, planetY: 0.5, elevation: -5 },
+    driftDeg: 2.6,             // amplitude da deriva no menu (graus); lenta, quase impercetível
+    driftPeriodS: 48,
+    // Vista geral. Uma lente mais fechada do que os 80° do A-Frame quase duplica o tamanho aparente
+    // dos planetas: com a grande angular, a frente da órbita de Neptuno ocupava o ecrã quase todo.
+    overviewFov: 42,
+    overviewMaxDistance: 56,   // abaixo de camera.maxDistance, para sobrar curso ao zoom
+    pitchMin: 20,              // altura do ponto de vista (graus): usa-se a maior que não obrigue a recuar,
+    pitchMax: 48,              // porque quanto mais de cima, mais separadas ficam as órbitas interiores
+    portraitRoll: 62,          // ao alto, as órbitas inclinam-se para aproveitar a altura do ecrã (graus)
+    insets: { top: 92, side: 44, bottom: 62 }, // margens livres à volta da órbita de Neptuno (px)
+    quizTopMin: 150,           // no quiz, o espaço em cima é o do painel da pergunta e nunca menos do que isto
+    quizPanelGap: 16,          // folga entre o painel da pergunta e a órbita mais afastada (px)
+    quizPanelGapFraction: 0.03, // …ou esta fração da altura, em ecrãs grandes
+    portalReach: 1.4,          // espaço que o portal precisa por cima do Sol, em raios (inclui as setas)
+    quizBottom: 30,            // com o painel em cima falta altura: aproveita-se a de baixo (px)
+    // Rótulos
+    labelFont: { fraction: 0.026, min: 14, max: 30 }, // letra: fração do lado menor do ecrã e limites (px)
+    labelGapPx: 5,             // entre o disco do planeta e o nome
+    labelMarginPx: 5,          // folga mínima entre dois nomes
+    labelTopPx: 60,            // os nomes não entram na faixa do HUD
+    labelFollow: 9,            // rapidez com que um nome vai para o novo lugar (1/s)
+    labelLookaheadS: 0.35,     // evita choques previstos neste horizonte, em vez de reagir tarde
+    labelSwitchCost: 14,       // histerese: vantagem mínima para um nome mudar de lado
+    labelFadeMs: 260,
+    labelStaggerMs: 75,        // cascata dos nomes no fim do voo
   },
 
   // === F5 (Pessoa A) — telemóvel / voz ===

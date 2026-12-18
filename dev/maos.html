@@ -76,7 +76,9 @@
       const size = dist(lm[0], lm[9]);
       const pinch = dist(lm[4], lm[8]) / size;
       const fist = Math.max(...[8, 12, 16, 20].map((i) => dist(lm[i], lm[9]))) / size;
-      return { pinch, fist };
+      // Dedo menos esticado: abaixo de palmOpenRatio a mão não conta como aberta (gesto hand-palms).
+      const palm = Math.min(...[[8, 6], [12, 10], [16, 14], [20, 18]].map(([tip, pip]) => dist(lm[0], lm[tip]) / dist(lm[0], lm[pip])));
+      return { pinch, fist, palm };
     }
 
     let frames = 0, fpsT0 = performance.now(), fps = 0;
@@ -101,7 +103,8 @@
             const pinchState = m.pinch < H.pinchOn ? 'PINÇA' : m.pinch > H.pinchOff ? 'aberta' : '(histerese)';
             lines.push(`MediaPipe "${label}" (mão do utilizador: ${label === 'Left' ? 'direita' : 'esquerda'})`,
                        `  pinça  ${m.pinch.toFixed(3)}  on<${H.pinchOn} off>${H.pinchOff}  ${pinchState}`,
-                       `  punho  ${m.fist.toFixed(3)}  <${H.fistRatio} ${m.fist < H.fistRatio ? 'PUNHO' : ''}`);
+                       `  punho  ${m.fist.toFixed(3)}  <${H.fistRatio} ${m.fist < H.fistRatio ? 'PUNHO' : ''}`,
+                       `  palma  ${m.palm.toFixed(3)}  >${H.palmOpenRatio} ${m.palm > H.palmOpenRatio ? 'MÃO ABERTA' : ''}`);
           });
           frames++;
           const now = performance.now();

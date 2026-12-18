@@ -69,7 +69,14 @@ function setMode(mode) {
  */
 function readInputChoice() {
   const choice = document.querySelector('input[name="input"]:checked')?.value;
-  if (choice === 'hands') return 'hands';
+  return choice === 'hands' ? 'hands' : pointerInput();
+}
+
+/**
+ * Input sem webcam adequado ao aparelho: toque num ecrã tátil, rato num computador.
+ * @returns {'mobile'|'mouse'}
+ */
+function pointerInput() {
   return window.matchMedia('(pointer: coarse)').matches ? 'mobile' : 'mouse';
 }
 
@@ -128,13 +135,15 @@ function showToast(text) {
 }
 
 /**
- * Câmara/modelo falhou: avisa o visitante e passa a rato/toque. A F5 (mobile-fallback) também
- * ouve `camera-error` e liga-se sozinha, por isso aqui não reemitimos `app-start`.
+ * Câmara/modelo falhou: avisa o visitante e passa a toque (ecrã tátil) ou a rato. Num telemóvel o
+ * cursor de rato do A-Frame também responde a toques e duplicaria as seleções do toque da F5, por
+ * isso só se liga no computador. A F5 (mobile-fallback) também ouve `camera-error` e liga-se
+ * sozinha, por isso aqui não reemitimos `app-start`.
  * @param {{reason?: string, message?: string}} detail
  */
 function handleCameraError({ reason } = {}) {
-  state.input = 'mouse';
-  setMouseFallback(true);
+  state.input = pointerInput();
+  setMouseFallback(state.input === 'mouse');
   ui.hudHand.hidden = true;
   showToast((CAMERA_ERROR_MESSAGES[reason] ?? CAMERA_ERROR_MESSAGES.other) + FALLBACK_HINT);
 }

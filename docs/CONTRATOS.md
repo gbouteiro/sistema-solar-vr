@@ -91,7 +91,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 - `narrator.js` (F3): `narrate`, `planet-selected` (no modo `explore`), `quiz-question`.
 - `info-panel.js` (F3): `planet-selected`, `mode-change`.
 - `solar-system.js` (F1): `orbits-toggle`, `hand-fist` (→ alterna), `planet-focus`.
-- `quiz.js` (F4): `mode-change`, `planet-release`, `planet-grab`.
+- `quiz.js` (F4): `mode-change`, `planet-release`, `planet-grab`, `hand-move` e `hand-pinch-start` (botões do quiz), `hand-fist` (sai do quiz), `narration-state`.
 - `main.js` (F1): `mode-request`, `voice-command` (quiz/explore), `camera-error` (→ modo alternativo).
 
 ## 3. Contrato da cena 3D (F1 garante, F2/F3/F4/F5 usam)
@@ -105,7 +105,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
   ao longo do eixo da câmara, limitado por `CONFIG.camera.minDistance/maxDistance`.
 - Um planeta "agarrado" é re-parentado para uma entidade `#hand-anchor` (criada pela F2) e devolvido à
   sua órbita no `planet-release` — `solar-system.js` expõe métodos para isso (ver secção 5).
-- Zona-alvo do quiz: entidade `#quiz-target` criada pela F4 perto do Sol.
+- Zona-alvo do quiz: entidade `#quiz-target` criada pela F4 à volta do Sol, visível só durante o quiz.
 
 ## 4. Dados dos planetas — `src/planets-data.js` (F1)
 
@@ -144,6 +144,7 @@ Componente A-Frame `solar-system` no `#solar-system`. Acessível via
 | `reattachPlanet(id, { animate = true })` | devolve o planeta à órbita (animação curta de regresso) |
 | `setPaused(bool)` / `isPaused()` | pausa das órbitas |
 | `highlight(id, on)` | realce visual (anel/emissivo) usado no hover |
+| `resetView()` | repõe a vista inicial da câmara, sem animação (usado pelo quiz ao entrar) |
 
 ## 6. `src/config.js` (F1 cria; cada fase acrescenta a sua secção)
 

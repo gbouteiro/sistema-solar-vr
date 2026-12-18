@@ -20,27 +20,28 @@ zona `<!-- F4 -->` do `index.html`, bloco `/* F4 */` em `styles.css`
 ## Tarefas (≈ 1 commit cada)
 
 ### 4.1 Banco de perguntas (`quiz-questions.js`)
-- [ ] ≥ 15 perguntas em PT-PT, **geradas a partir de `PLANETS`** quando possível (para nunca ficarem erradas):
+- [x] ≥ 15 perguntas em PT-PT, **geradas a partir de `PLANETS`** quando possível (para nunca ficarem erradas):
       "o maior", "o mais pequeno", "o mais quente", "o mais frio", "o mais próximo do Sol", "o que tem mais luas", "o que tem o dia mais longo", "o planeta onde vivemos", "o que tem anéis bem visíveis", "o 4.º a contar do Sol"…
-- [ ] Formato: `{ id, texto, resposta: (planets) => planetId, dica }`
-- [ ] Cada ronda: `config.quiz.questionsPerRound` (5) perguntas aleatórias sem repetir
+- [x] Formato: `{ id, texto, resposta: (planets) => planetId, dica }`
+- [x] Cada ronda: `config.quiz.questionsPerRound` (5) perguntas aleatórias sem repetir
 
 ### 4.2 Fluxo do quiz (`quiz.js`)
-- [ ] Ativa-se no `mode-change {mode:'quiz'}`; pede pausa das órbitas (`orbits-toggle {paused:true}`) para os planetas ficarem quietos e fáceis de apanhar
-- [ ] Criar `#quiz-target`: anel/portal brilhante perto do Sol com etiqueta "Larga aqui"
-- [ ] Painel da pergunta fixo no topo da vista: "Pergunta 2 de 5 — Arrasta o planeta mais frio para o Sol"; emitir `quiz-question` (a F3 narra-a)
-- [ ] No `planet-release`: verificar se o planeta foi largado dentro do alvo (distância 3D ao `#quiz-target` < `config.quiz.targetRadius`); fora do alvo → devolver à órbita (`reattachPlanet`) sem penalizar
-- [ ] Dentro do alvo → `quiz-answer {correct}`, `sfx correct|wrong`, feedback visual (verde/vermelho + partículas de estrelas no acerto), `narrate` com a explicação curta ("Certo! Neptuno é o mais frio, com cerca de −200 °C."), devolver planeta, passar à seguinte após ~2 s
-- [ ] Errou 2× a mesma pergunta → mostrar dica e realçar a resposta (prevenção de frustração)
+- [x] Ativa-se no `mode-change {mode:'quiz'}`; pede pausa das órbitas (`orbits-toggle {paused:true}`) para os planetas ficarem quietos e fáceis de apanhar
+- [x] Criar `#quiz-target`: anel/portal brilhante perto do Sol com etiqueta "Larga aqui"
+- [x] Painel da pergunta fixo no topo da vista: "Pergunta 2 de 5 — Arrasta o planeta mais frio para o Sol"; emitir `quiz-question` (a F3 narra-a)
+- [x] No `planet-release`: verificar se o planeta foi largado dentro do alvo (distância 3D ao `#quiz-target` < `config.quiz.targetRadius`); fora do alvo → devolver à órbita (`reattachPlanet`) sem penalizar
+- [x] Dentro do alvo → `quiz-answer {correct}`, `sfx correct|wrong`, feedback visual (verde/vermelho + partículas de estrelas no acerto), `narrate` com a explicação curta ("Certo! Neptuno é o mais frio, com cerca de −200 °C."), devolver planeta, passar à seguinte após ~2 s
+- [x] Errou 2× a mesma pergunta → mostrar dica e realçar a resposta (prevenção de frustração)
 
 ### 4.3 Fim e estados
-- [ ] Ecrã final: pontuação, mensagem conforme resultado, botões "Jogar outra vez" e "Explorar" (`mode-request`) — botões acionáveis por pinça (são `.interactable`) e por rato
-- [ ] Emitir `quiz-end`; sair do quiz a meio (punho/menu) limpa tudo (alvo, painéis, planetas devolvidos, órbitas retomadas)
-- [ ] Botão/entrada para o modo quiz no HUD e no ecrã inicial (combinar com a Pessoa A — é na zona F4)
+- [x] Ecrã final: pontuação, mensagem conforme resultado, botões "Jogar outra vez" e "Explorar" (`mode-request`) — botões acionáveis por pinça (são `.interactable`) e por rato
+- [x] Emitir `quiz-end`; sair do quiz a meio (punho/menu) limpa tudo (alvo, painéis, planetas devolvidos, órbitas retomadas)
+- [x] Botão/entrada para o modo quiz no HUD e no ecrã inicial (combinar com a Pessoa A — é na zona F4)
 
 ### 4.4 Fecho
-- [ ] `dev/quiz.html` com botões que simulam `planet-release` dentro/fora do alvo (testar sem webcam)
-- [ ] Jogar 3 rondas completas com as mãos; checklist; `registo-ia.md`; PR
+- [x] `dev/quiz.html` com botões que simulam `planet-release` dentro/fora do alvo (testar sem webcam)
+- [x] Checklist; `registo-ia.md`; PR
+- [ ] Jogar 3 rondas completas com as mãos (webcam real)
 
 ## Critérios de aceitação
 1. Do modo explorar é possível entrar no quiz e voltar, sem recarregar e sem "lixo" na cena.
@@ -50,7 +51,7 @@ zona `<!-- F4 -->` do `index.html`, bloco `/* F4 */` em `styles.css`
 5. O painel de informação da F3 não aparece durante o quiz.
 
 ## Testes manuais
-- [ ] Ronda só com mãos · [ ] ronda só com rato · [ ] sair a meio · [ ] jogar 2× seguidas · [ ] errar de propósito 2× (dica)
+- [ ] Ronda só com mãos (feita só com eventos de mão simulados; falta com webcam) · [x] ronda só com rato · [x] sair a meio · [x] jogar 2× seguidas · [x] errar de propósito 2× (dica)
 
 ## Notas técnicas
 - Posição no mundo de um planeta agarrado: `el.object3D.getWorldPosition(new THREE.Vector3())`.
@@ -60,3 +61,18 @@ zona `<!-- F4 -->` do `index.html`, bloco `/* F4 */` em `styles.css`
 > Lê AGENTS.md, PLANO.md, docs/CONTRATOS.md e docs/fases/FASE-4-quiz.md. Vamos fazer a Fase 4 na
 > branch `fase-4-quiz`. Gera as respostas a partir de PLANETS, testa primeiro em dev/quiz.html com
 > eventos simulados e só depois com as mãos. Um commit por tarefa.
+
+## Notas de implementação
+- **Zona-alvo:** o `#quiz-target` é um anel à volta do próprio Sol. "Dentro do alvo" mede-se pela distância
+  do Sol ao raio que sai da câmara pelo ponto onde se largou, e não pela distância 3D ao planeta: o planeta
+  agarrado está a ~1,5 m da câmara e o Sol a ~47 m.
+- **Largar sem querer:** um planeta que já aparece dentro do portal (ex.: Mercúrio) tem de sair dele antes
+  de poder contar como resposta.
+- **Rato e toque:** clicar num planeta envia-o para o portal. Um toque longo que emita `planet-grab` (F5)
+  não conta como clique: responde pelo `planet-release`.
+- **Botões:** são HTML e não entidades `.interactable`, porque o `hand-cursor` só reconhece planetas. A
+  pinça é comparada com o retângulo de cada `.quiz-btn` no ecrã.
+- **Pontuação:** só conta ponto quem acerta antes de aparecer a dica (2 erros), porque a dica mostra a resposta.
+- **Pergunta seguinte:** espera pelo fim da explicação narrada (mínimo 2 s, máximo 9 s).
+- **Sons:** `quiz-answer` já toca acerto/erro no `audio.js`; o quiz só pede `sfx` para `click` e `quiz-end`.
+- **Punho:** durante o quiz sai para o modo explorar; com um planeta na mão é ignorado.

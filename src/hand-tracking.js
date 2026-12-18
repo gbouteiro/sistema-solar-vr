@@ -1,10 +1,11 @@
 /**
  * hand-tracking.js — Fase 2 (Pessoa B)
  * Lê a webcam com o MediaPipe HandLandmarker e traduz os landmarks em eventos de gesto:
- * apontar (posição do indicador), pinça, zoom com duas mãos e punho. Mostra também um preview
+ * apontar (posição do indicador), pinça, zoom com duas mãos, punho e duas mãos abertas. Mostra também um preview
  * pequeno da webcam com os landmarks desenhados (heurística "visibilidade do estado do sistema").
- * Emite: hand-status, hand-move, hand-pinch-start, hand-pinch-end, hand-zoom, hand-fist, camera-error
- * Consome: app-start
+ * Emite: hand-status, hand-move, hand-pinch-start, hand-pinch-end, hand-zoom, hand-fist,
+ *        hand-palms, camera-error
+ * Consome: app-start, mode-change
  *
  * Decisão sobre `handedness`: o MediaPipe classifica a mão assumindo uma imagem já espelhada
  * (selfie). Como lhe passamos o vídeo cru da webcam, o rótulo vem trocado: "Left" é a mão direita
@@ -14,6 +15,7 @@ import { HandLandmarker, FilesetResolver }
   from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs';
 import { EV, emit, on } from './events.js';
 import { CONFIG } from './config.js';
+import { createPalmsHold, isPalmOpen } from './hand-gestures.js';
 
 const H = CONFIG.hands;
 
@@ -29,7 +31,7 @@ const dist2d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /**
  * Estado por mão ('left'|'right'): posição suavizada e máquinas de estado dos gestos.
- * @type {Map<string, {x:number, y:number, pinching:boolean, fistSince:number, fistFired:boolean, seen:number}>}
+ * @type {Map<string, {x:number, y:number, pinching:boolean, open:boolean, fistSince:number, fistFired:boolean, seen:number}>}
  */
 const hands = new Map();
 
@@ -42,6 +44,8 @@ let lastDetect = 0;
 let lastStatus = { detected: false, count: 0, cameraReady: false };
 /** Distância entre os indicadores na última deteção com as duas mãos em pinça (zoom). */
 let zoomBase = 0;
+/** Cronómetro do gesto "duas mãos abertas paradas". */
+const palmsHold = createPalmsHold(H);
 
 /**
  * Emite `hand-status` só se algum campo mudou.
@@ -193,6 +197,7 @@ function processResult(result, now) {
   }
 
   processZoom();
+  processPalms(now);
   drawPreview(result.landmarks);
   updateStatus({ detected: present.size > 0, count: present.size, cameraReady: true });
 }
@@ -210,7 +215,7 @@ function processHand(hand, lm, now) {
 
   let s = hands.get(hand);
   if (!s) {
-    s = { x: rawX, y: rawY, pinching: false, fistSince: 0, fistFired: false, seen: now };
+    s = { x: rawX, y: rawY, pinching: false, open: false, fistSince: 0, fistFired: false, seen: now };
     hands.set(hand, s);
   }
   // Média exponencial: o indicador treme alguns píxeis mesmo parado; sem isto o cursor "vibra".
@@ -232,6 +237,8 @@ function processHand(hand, lm, now) {
   }
 
   emit(EV.HAND_MOVE, { hand, x: s.x, y: s.y, pinching: s.pinching });
+
+  s.open = !s.pinching && isPalmOpen(lm, H.palmOpenRatio);
 
   // Punho: as quatro pontas dos dedos perto da palma. Numa pinça o polegar e o indicador juntam-se,
   // mas os outros dedos ficam esticados, por isso não há confusão entre os dois gestos.
@@ -271,6 +278,20 @@ function processZoom() {
 }
 
 /**
+ * Duas mãos abertas e paradas → `hand-palms`, com o progresso para a UI o mostrar. São precisas as
+ * duas mãos e os dedos esticados: não se confunde com pinça, zoom (duas pinças) nem punho.
+ * @param {number} now
+ */
+function processPalms(now) {
+  const left = hands.get('left');
+  const right = hands.get('right');
+  // Uma pinça é um gesto a sério, não uma falha de leitura: recomeça logo, sem a folga.
+  const pinching = Boolean(left?.pinching || right?.pinching);
+  const update = palmsHold(left?.open && right?.open ? { left, right } : null, now, pinching);
+  if (update) emit(EV.HAND_PALMS, update);
+}
+
+/**
  * Desenha os landmarks no canvas do preview (o CSS espelha vídeo e canvas juntos).
  * @param {Array<Array<{x:number,y:number}>>} all
  */
@@ -292,6 +313,9 @@ function drawPreview(all) {
     previewCtx.fill();
   }
 }
+
+// O tempo acumulado num modo não conta para o seguinte: senão o quiz podia abrir e fechar logo.
+on(EV.MODE_CHANGE, () => palmsHold(null, performance.now(), true));
 
 // Só arranca com a escolha "Com as mãos": o clique em "Começar" é o gesto que o browser exige.
 on(EV.APP_START, ({ input } = {}) => {

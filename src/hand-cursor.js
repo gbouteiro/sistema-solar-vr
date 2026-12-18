@@ -73,6 +73,16 @@ AFRAME.registerComponent('hand-cursor', {
     this.anchor?.remove();
   },
 
+  /**
+   * Fator da lente atual em relação à de `CONFIG.hands.referenceFov`. O stage.js muda o campo de visão
+   * conforme o ecrã; sem isto o cursor e o planeta agarrado mudavam de tamanho aparente com ele.
+   * @returns {number}
+   */
+  lens() {
+    const half = (deg) => Math.tan(THREE.MathUtils.degToRad(deg) / 2);
+    return half(this.el.sceneEl.camera.fov) / half(H.referenceFov);
+  },
+
   /** @returns {Object|null} componente solar-system (F1) */
   solar() {
     return document.getElementById('solar-system')?.components['solar-system'] ?? null;
@@ -141,7 +151,7 @@ AFRAME.registerComponent('hand-cursor', {
       start: performance.now(),
       fromPos: obj.position.clone(),
       fromScale: obj.scale.clone(),
-      toScale: H.grabbedRadius / radius,
+      toScale: (H.grabbedRadius * this.lens()) / radius,
     };
     this.setHover(null);
     emit(EV.PLANET_GRAB, { id });
@@ -294,7 +304,7 @@ AFRAME.registerComponent('hand-cursor', {
     const obj = this.el.object3D;
     obj.position.copy(pos);
     cam.getWorldQuaternion(obj.quaternion);
-    const s = pos.distanceTo(camPos) * H.cursorRadius;
+    const s = pos.distanceTo(camPos) * H.cursorRadius * this.lens();
     obj.scale.set(s, s, s);
     this.ring.material.color.setHex(color);
     obj.visible = true;

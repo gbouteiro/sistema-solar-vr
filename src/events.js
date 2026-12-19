@@ -55,6 +55,15 @@ function getScene() {
 }
 
 /**
+ * `EV.X` inexistente dá `undefined`, e todos esses eventos passavam a chamar-se "undefined" e a
+ * cruzar-se uns com os outros sem erro nenhum. Falha já, com o nome do problema.
+ * @param {string} name
+ */
+function checkName(name) {
+  if (typeof name !== 'string' || !name) throw new Error(`events.js: nome de evento inválido (${name}). Usa um nome de EV.`);
+}
+
+/**
  * Emite um evento na cena (sem bubbling, conforme CONTRATOS.md §1).
  * Se a cena ainda não terminou de carregar, o envio é adiado até ao `loaded`:
  * assim um módulo que arranca cedo não perde eventos para quem só subscreve depois.
@@ -62,6 +71,7 @@ function getScene() {
  * @param {Object} [detail={}] payload da tabela de CONTRATOS.md
  */
 export function emit(name, detail = {}) {
+  checkName(name);
   const scene = getScene();
   if (scene.hasLoaded) {
     scene.emit(name, detail, false);
@@ -78,6 +88,7 @@ export function emit(name, detail = {}) {
  * @returns {() => void} função que cancela a subscrição
  */
 export function on(name, handler) {
+  checkName(name);
   const scene = getScene();
   const listener = (event) => handler(event.detail);
   scene.addEventListener(name, listener);

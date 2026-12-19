@@ -4,7 +4,8 @@
  * ambiente espacial gerado em tempo real, som característico de cada planeta, efeitos de feedback
  * (`sfx`) e botão de silenciar.
  * Nada toca antes do "Começar": o contexto de áudio só é criado no `app-start`, que vem de um clique
- * (política de autoplay dos browsers).
+ * (política de autoplay dos browsers). Se o som não arrancar, avisa no ecrã (#audio-notice) e a
+ * aplicação continua sem som.
  * Emite: —
  * Consome: app-start, audio-toggle, sfx, planet-hover, planet-selected, planet-grab, planet-release,
  *          quiz-answer, narration-state
@@ -277,10 +278,28 @@ function init() {
   return starting;
 }
 
+const NO_TONE = 'Não foi possível carregar o som. Verifica a ligação à internet e recarrega a página. '
+  + 'Entretanto podes continuar a explorar sem som.';
+const NO_CONTEXT = 'Não foi possível ligar o som neste browser. Recarrega a página ou experimenta o Chrome '
+  + 'ou o Edge. Entretanto podes continuar a explorar sem som.';
+
+/**
+ * Mostra no ecrã que o som falhou: na consola ninguém o via e o silêncio parecia propositado.
+ * @param {string} text
+ */
+function showProblem(text) {
+  const notice = document.getElementById('audio-notice');
+  if (!notice) return;
+  notice.textContent = text;
+  notice.hidden = false;
+  setTimeout(() => { notice.hidden = true; }, A.noticeMs);
+}
+
 /** Corpo de `init()`: arranca o contexto e monta a cadeia. */
 async function start() {
   if (typeof Tone === 'undefined') {
     console.error('audio.js: tone.js não carregou; a aplicação continua sem som.');
+    showProblem(NO_TONE);
     return;
   }
   try {
@@ -291,6 +310,7 @@ async function start() {
     state.ready = true;
   } catch (err) {
     console.error('audio.js: não foi possível iniciar o áudio.', err);
+    showProblem(NO_CONTEXT);
   }
 }
 

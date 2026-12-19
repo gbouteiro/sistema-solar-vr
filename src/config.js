@@ -94,6 +94,7 @@ export const CONFIG = {
     planetVolume: -4,          // som característico de cada planeta (planet-selected)
     planetReverbS: 3,          // reverberação dos planetas: mais curta do que a do ambiente, soa "mais perto"
     holdVolume: -20,           // som contínuo enquanto um planeta está agarrado: discreto
+    noticeMs: 9000,            // aviso de que o som não arrancou: tempo para ler e perceber o que fazer
     sfxVolume: -10,            // efeitos de feedback (hover, grab, correct, …)
     sfxMinGapMs: { hover: 150, zoom: 300, default: 60 }, // intervalo mínimo entre repetições do mesmo efeito
     duckVolume: -36,           // ambiente enquanto o narrador fala: baixa para a voz se perceber

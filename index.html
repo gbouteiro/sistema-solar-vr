@@ -21,9 +21,12 @@
 <body>
 
   <!-- ===================== Cena 3D ===================== -->
-  <!-- vr-mode-ui desligado: a experiência é no ecrã (webcam), não num headset. -->
+  <!-- vr-mode-ui desligado: a experiência é no ecrã (webcam), não num headset.
+       device-orientation-permission-ui desligado: a janela do A-Frame é em inglês e aparecia em qualquer
+       modo; a autorização do giroscópio (iOS) é pedida pelo mobile-fallback.js no "Começar". -->
   <a-scene id="scene" renderer="antialias: true; colorManagement: true"
-           vr-mode-ui="enabled: false" loading-screen="enabled: false">
+           vr-mode-ui="enabled: false" loading-screen="enabled: false"
+           device-orientation-permission-ui="enabled: false">
 
     <!-- Rig da câmara: o zoom (F2) e o foco em planetas (F1) movem o rig, não a câmara,
          para não lutar com os controlos de olhar (look-controls / giroscópio da F5). -->
@@ -144,7 +147,7 @@
   <!-- /F4 -->
 
   <!-- F5: mobile/voz/onboarding -->
-  <!-- <script type="module" src="src/mobile-fallback.js"></script> -->
+  <script type="module" src="src/mobile-fallback.js"></script>
   <!-- <script type="module" src="src/voice-commands.js"></script> -->
   <!-- <script type="module" src="src/onboarding.js"></script> -->
   <!-- /F5 -->

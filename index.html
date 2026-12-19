@@ -95,6 +95,10 @@
     <header id="hud" hidden>
       <span id="hud-mode" class="hud-item" title="Modo atual">Explorar</span>
       <span id="hud-hand" class="hud-item" title="Estado da mão" data-state="none">Sem mão</span>
+      <!-- Indicador de pausa (só a explorar; o quiz para as órbitas de propósito). Carregar retoma. -->
+      <button id="hud-paused" class="hud-btn" type="button" title="Órbitas em pausa: carrega para retomar" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg><span>Em pausa</span>
+      </button>
       <span class="hud-space"></span>
       <!-- Narrador à parte do som: dá para calar a voz e manter os sons, ou o contrário. -->
       <button id="hud-voice" class="hud-btn hud-icon" type="button" aria-pressed="false" aria-label="Silenciar narrador" title="Desligar narrador">

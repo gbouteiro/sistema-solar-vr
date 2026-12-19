@@ -40,10 +40,10 @@ experiência com base nas heurísticas de VR/AR que serão avaliadas na Fase 6.
 - [x] Botão "?" no HUD para rever os gestos a qualquer momento (heurística "ajuda e documentação")
 
 ### 5.4 Polimento UX (lista orientada pelas heurísticas NN/g VR/AR)
-- [ ] Visibilidade do estado: HUD consistente; indicador de "a ouvir" no microfone; indicador de pausa
-- [ ] Conforto: nenhuma animação de câmara brusca (`planet-focus` com easing ≥ 800 ms); sem movimento automático da câmara sem pedido
+- [x] Visibilidade do estado: HUD consistente; indicador de "a ouvir" no microfone; indicador de pausa (carregar nele retoma)
+- [x] Conforto: nenhuma animação de câmara brusca (`planet-focus` com easing ≥ 800 ms); sem movimento automático da câmara fora do menu (no menu a câmara deriva devagar, e para com "reduzir movimento" do sistema)
 - [ ] Legibilidade: tamanhos de texto 3D/2D revistos a 1,5–2 m do ecrã; contraste
-- [ ] Controlo e liberdade: botão "Menu" sempre visível; "Escape" sai de qualquer modo
+- [x] Controlo e liberdade: botão "Menu" sempre visível; "Escape" sai de qualquer modo (fecha primeiro a ajuda ou o tutorial)
 - [ ] Mensagens de erro todas em PT-PT e com solução
 - [ ] Publicar em **GitHub Pages** (HTTPS, necessário para a câmara noutros dispositivos) e pôr o link no README
 

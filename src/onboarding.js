@@ -265,6 +265,12 @@ on(EV.VOICE_COMMAND, ({ command } = {}) => { if (command === 'help' && state.mod
 for (const event of [EV.HAND_STATUS, EV.PLANET_HOVER, EV.PLANET_SELECTED, EV.PLANET_GRAB, EV.PLANET_RELEASE, EV.HAND_ZOOM, EV.CAMERA_ZOOM]) {
   on(event, (detail) => onEvent(event, detail));
 }
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !help.hidden) closeHelp();
-});
+// Escape fecha primeiro a ajuda ou o tutorial; só depois (main.js) sai do modo. Fase de captura e
+// preventDefault para o main.js saber que a tecla já foi usada.
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!help.hidden) closeHelp();
+  else if (state.steps) finish(false);
+  else return;
+  e.preventDefault();
+}, { capture: true });

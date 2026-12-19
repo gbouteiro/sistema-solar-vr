@@ -5,7 +5,8 @@
  * Inclui o fallback de debug com rato (clicar num planeta → planet-selected).
  * Também liga o HUD: indicador da mão, botão do narrador e botão de som.
  * Emite: app-start, mode-change, planet-selected (source 'mouse'), planet-deselected, audio-toggle, narrator-toggle
- * Consome: mode-request, voice-command (quiz/explore), camera-error, hand-status
+ * Consome: mode-request, voice-command (quiz/explore), camera-error, hand-status, orbits-state
+ * Teclado: Escape sai do modo atual (quiz → explorar → menu).
  */
 import { EV, emit, on } from './events.js';
 
@@ -36,6 +37,7 @@ const state = {
   input: null,
   muted: false,
   narratorMuted: false,
+  paused: false,
 };
 
 const ui = {
@@ -47,6 +49,7 @@ const ui = {
   hudHand: document.getElementById('hud-hand'),
   hudSound: document.getElementById('hud-sound'),
   hudVoice: document.getElementById('hud-voice'),
+  hudPaused: document.getElementById('hud-paused'),
   toast: document.getElementById('toast'),
 };
 
@@ -66,6 +69,7 @@ function setMode(mode) {
   ui.startScreen.hidden = mode !== 'menu';
   ui.hud.hidden = mode === 'menu';
   ui.hudMode.textContent = MODE_LABELS[mode];
+  updatePausedBadge();
 
   emit(EV.MODE_CHANGE, { mode, previous });
 }
@@ -217,11 +221,29 @@ function toggleNarrator() {
   emit(EV.NARRATOR_TOGGLE, { muted: state.narratorMuted });
 }
 
+/** O indicador de pausa só aparece a explorar: no quiz as órbitas param sempre, não é novidade. */
+function updatePausedBadge() {
+  ui.hudPaused.hidden = !state.paused || state.mode !== 'explore';
+}
+
+/**
+ * Escape sai do modo atual ("controlo e liberdade"). O tutorial e a ajuda tratam primeiro da tecla
+ * (onboarding.js marca-a com preventDefault quando a usa para se fecharem).
+ * @param {KeyboardEvent} event
+ */
+function handleKey(event) {
+  if (event.key !== 'Escape' || event.defaultPrevented) return;
+  if (state.mode === 'quiz') setMode('explore');
+  else if (state.mode === 'explore') setMode('menu');
+}
+
 // --- Ligações ---
 ui.startButton.addEventListener('click', start);
 ui.hudMenu.addEventListener('click', () => setMode('menu'));
 ui.hudSound.addEventListener('click', toggleSound);
 ui.hudVoice.addEventListener('click', toggleNarrator);
+ui.hudPaused.addEventListener('click', () => emit(EV.ORBITS_TOGGLE, { paused: false }));
+document.addEventListener('keydown', handleKey);
 scene.addEventListener('click', handleSceneClick);
 // O canvas só existe depois de a cena carregar.
 const bindCanvas = () => {
@@ -237,3 +259,7 @@ on(EV.VOICE_COMMAND, ({ command }) => {
 });
 on(EV.CAMERA_ERROR, handleCameraError);
 on(EV.HAND_STATUS, handleHandStatus);
+on(EV.ORBITS_STATE, ({ paused } = {}) => {
+  state.paused = Boolean(paused);
+  updatePausedBadge();
+});

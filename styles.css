@@ -297,6 +297,45 @@ button, input { font: inherit; }
   #ui .guide-card:not(.help-card) .guide-icon svg { width: 3rem; height: 3rem; }
   .guide-text { font-size: 1.1rem; }
 }
+/* Ecrã ao alto: o painel do planeta abre como folha em baixo (info-panel.js usa a mesma regra, largura
+   menor que altura) e ficava por trás do tutorial, logo a partir do passo "toca num planeta". O cartão
+   sobe para logo abaixo do HUD, onde a folha nunca chega. */
+@media (orientation: portrait) {
+  .guide-card:not(.help-card) { place-self: start center; }
+}
+/* Cartão compacto (desenho pequeno à esquerda, texto alinhado à esquerda) quando falta espaço: ao alto
+   e baixo (≤ ~760 px), onde a folha começa mais acima e o cartão em coluna ainda lhe tocava, e com o
+   telemóvel deitado. A disposição das linhas vem a seguir, para cada caso. */
+@media (orientation: portrait) and (max-height: 47.5rem), (max-height: 480px) and (min-aspect-ratio: 4/5) {
+  #ui .guide-card:not(.help-card) {
+    justify-items: start;
+    align-items: center;
+    gap: 0.15rem 0.8rem;
+    padding: 0.55rem 0.9rem;
+    text-align: left;
+  }
+  #ui .guide-card:not(.help-card) .guide-icon { grid-area: icon; }
+  #ui .guide-card:not(.help-card) .guide-icon svg { width: 2.6rem; height: 2.6rem; }
+  .guide-card:not(.help-card) .guide-count { grid-area: count; }
+  .guide-card:not(.help-card) .guide-text { grid-area: text; font-size: 1rem; line-height: 1.25; }
+  .guide-card:not(.help-card) .guide-hint { grid-area: hint; }
+  .guide-card:not(.help-card) .guide-skip { grid-area: skip; min-height: 2.5rem; padding: 0 0.9rem; font-size: 0.95rem; }
+}
+/* Ao alto: contador e "Saltar" na mesma linha, para o cartão ficar o mais baixo possível. */
+@media (orientation: portrait) and (max-height: 47.5rem) {
+  #ui .guide-card:not(.help-card) { grid-template: "icon count skip" auto "icon text text" auto "icon hint hint" auto / auto 1fr auto; }
+}
+/* Deitado: a área do meio vai até à margem direita, por isso o cartão centrado nela ficava descaído
+   para a direita, por cima dos planetas e da informação (que abre à direita). Passa para a coluna da
+   esquerda, que no modo explorar está vazia (é a da pergunta do quiz), por cima do "Jogar quiz". */
+@media (max-height: 480px) and (min-aspect-ratio: 4/5) {
+  #ui .guide-card:not(.help-card) {
+    grid-area: top;
+    place-self: end stretch;
+    grid-template: "count count" auto "icon text" auto "icon hint" auto "skip skip" auto / auto 1fr;
+  }
+  .guide-card:not(.help-card) .guide-skip { margin-top: 0.35rem; }
+}
 /* /F5 */
 
 /* ---------- Ecrãs pequenos ---------- */

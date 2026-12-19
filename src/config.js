@@ -214,4 +214,8 @@ export const CONFIG = {
     vibrateMs: 30,             // vibração curta a confirmar que o planeta foi agarrado (se o aparelho vibrar)
     noticeMs: 7000,            // tempo do aviso quando o giroscópio não fica disponível
   },
+  voice: {
+    heardMs: 3500,             // tempo que a frase ouvida fica por baixo do HUD
+    problemMs: 8000,           // erros do microfone ficam mais tempo: há uma coisa a fazer
+  },
 };

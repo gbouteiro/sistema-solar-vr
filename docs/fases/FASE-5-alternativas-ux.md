@@ -28,10 +28,10 @@ experiência com base nas heurísticas de VR/AR que serão avaliadas na Fase 6.
 - [x] Remover o fallback de rato de debug quando o modo é `mobile` (não duplicar eventos)
 
 ### 5.2 Comandos de voz (`voice-commands.js`)
-- [ ] `SpeechRecognition`/`webkitSpeechRecognition`, `lang='pt-PT'`, contínuo; botão 🎤 no HUD liga/desliga (o microfone nunca está ligado sem o utilizador saber)
-- [ ] Gramática simples por palavras-chave (sem acentos, minúsculas): "mostra/vai para <planeta>" → `planet-focus` + `planet-selected {source:'voice'}`; "quiz/jogo" → `mode-request quiz`; "explorar" → `mode-request explore`; "pausa/parar", "continua"; "repete"; "ajuda"
-- [ ] Emite `voice-command`; mostra no HUD a última frase reconhecida (feedback)
-- [ ] Browser sem suporte (Firefox) → esconder o botão 🎤 e não dar erro
+- [x] `SpeechRecognition`/`webkitSpeechRecognition`, `lang='pt-PT'`, contínuo; botão 🎤 no HUD liga/desliga (o microfone nunca está ligado sem o utilizador saber)
+- [x] Gramática simples por palavras-chave (sem acentos, minúsculas): "mostra/vai para <planeta>" → `planet-focus` + `planet-selected {source:'voice'}`; "quiz/jogo" → `mode-request quiz`; "explorar" → `mode-request explore`; "pausa/parar", "continua" (sem "para", que é preposição); "repete"; "ajuda"
+- [x] Emite `voice-command`; mostra no HUD a última frase reconhecida (feedback)
+- [x] Browser sem suporte (Firefox) → esconder o botão 🎤 e não dar erro
 
 ### 5.3 Onboarding (`onboarding.js`)
 - [ ] Tutorial curto (≤ 45 s) após "Começar" no modo mãos, com passos que só avançam quando o gesto é feito: 1) "Levanta a mão" (espera `hand-status`), 2) "Aponta para a Terra", 3) "Faz pinça para a agarrar", 4) "Larga", 5) "Duas mãos em pinça e afasta-as para fazer zoom"

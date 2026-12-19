@@ -103,8 +103,8 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 - Contentor de todos os planetas: `<a-entity id="solar-system">`.
 - Rig da câmara: `<a-entity id="rig">` com `<a-camera id="camera">` dentro. O zoom (F2) move o `rig`
   ao longo do eixo da câmara, limitado por `CONFIG.camera.minDistance/maxDistance`.
-- Um planeta "agarrado" é re-parentado para uma entidade `#hand-anchor` (criada pela F2) e devolvido à
-  sua órbita no `planet-release` — `solar-system.js` expõe métodos para isso (ver secção 5).
+- Um planeta "agarrado" é re-parentado para uma entidade `#hand-anchor` (criada pela F2) ou, no modo
+  telemóvel, `#touch-anchor` (criada pela F5), e devolvido à sua órbita no `planet-release` — `solar-system.js` expõe métodos para isso (ver secção 5).
 - Zona-alvo do quiz: entidade `#quiz-target` criada pela F4 à volta do Sol, visível só durante o quiz.
 
 ## 4. Dados dos planetas — `src/planets-data.js` (F1)
@@ -157,7 +157,7 @@ export const CONFIG = {
   narrator:  { rate, pitch, noticeMs },                     // F3
   infoPanel: { distance, widthFraction, visibleMs, … },     // F3
   quiz:   { questionsPerRound: 5, targetRadius, … },        // F4
-  mobile: { gazeMs: 1500, … },                              // F5
+  mobile: { longPressMs, tapMaxMovePx, tapTolerancePx, pinchMinDelta, … },  // F5
 };
 ```
 Cada pessoa só edita a sua secção.

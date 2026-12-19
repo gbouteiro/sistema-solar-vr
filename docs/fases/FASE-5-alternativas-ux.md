@@ -20,12 +20,12 @@ experiência com base nas heurísticas de VR/AR que serão avaliadas na Fase 6.
 ## Tarefas (≈ 1 commit cada)
 
 ### 5.1 Modo telemóvel (`mobile-fallback.js`)
-- [ ] Ativa-se com `app-start {input:'mobile'}` ou automaticamente após `camera-error`
-- [ ] **Giroscópio**: `look-controls` do A-Frame usa a orientação do dispositivo; no iOS pedir `DeviceOrientationEvent.requestPermission()` dentro do clique "Começar"
-- [ ] **Toque** num planeta → `planet-selected {source:'touch'}`; toque longo (500 ms) → `planet-grab`, arrastar, largar → `planet-release` (o quiz funciona igual)
-- [ ] **Pinch com dois dedos** no ecrã → `camera-zoom {delta}`
+- [x] Ativa-se com `app-start {input:'mobile'}` ou automaticamente após `camera-error` (só em ecrãs táteis; num computador fica o rato do `main.js`)
+- [x] **Giroscópio**: `look-controls` do A-Frame usa a orientação do dispositivo; no iOS pedir `DeviceOrientationEvent.requestPermission()` dentro do clique "Começar" (janela do A-Frame desligada; precisa de https)
+- [x] **Toque** num planeta → `planet-selected {source:'touch'}`; toque longo (500 ms) → `planet-grab`, arrastar, largar → `planet-release` (o quiz funciona igual)
+- [x] **Pinch com dois dedos** no ecrã → `camera-zoom {delta}`
 - [ ] **Gaze** (opcional, para Cardboard): retículo central; olhar fixo `config.mobile.gazeMs` num planeta → `planet-selected {source:'gaze'}` com anel de progresso
-- [ ] Remover o fallback de rato de debug quando o modo é `mobile` (não duplicar eventos)
+- [x] Remover o fallback de rato de debug quando o modo é `mobile` (não duplicar eventos)
 
 ### 5.2 Comandos de voz (`voice-commands.js`)
 - [ ] `SpeechRecognition`/`webkitSpeechRecognition`, `lang='pt-PT'`, contínuo; botão 🎤 no HUD liga/desliga (o microfone nunca está ligado sem o utilizador saber)

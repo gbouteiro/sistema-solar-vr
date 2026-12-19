@@ -1,7 +1,8 @@
 /**
  * mobile-fallback.js — Fase 5 (Pessoa A)
  * Modo telemóvel (UC3, sem webcam): olhar à volta com o giroscópio, tocar num planeta para o escolher,
- * toque longo para o agarrar e arrastar (o quiz funciona igual) e pinça com dois dedos para zoom.
+ * toque longo para o agarrar e arrastar sem abrir a informação (o quiz funciona igual) e pinça com
+ * dois dedos para zoom.
  * Emite os mesmos eventos que as mãos (CONTRATOS.md §2.2), por isso o resto da app não distingue.
  * Emite: planet-selected (source 'touch'), planet-deselected, planet-grab, planet-release, camera-zoom
  * Consome: app-start, camera-error, mode-change
@@ -271,8 +272,11 @@ AFRAME.registerSystem('mobile-fallback', {
     // Confirmação no próprio dedo de que o toque longo resultou. Sem um toque real antes, o Chrome
     // recusa e escreve um erro na consola, por isso só se tenta depois de haver interação.
     if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(M.vibrateMs);
+    // Agarrar não abre a informação, ao contrário das mãos (onde a pinça é a única forma de escolher):
+    // no toque a informação já vem do toque curto e, ao alto, a folha tapava metade do ecrã enquanto se
+    // arrasta. A que estiver aberta fecha-se, para o planeta agarrado se ver bem.
     emit(EV.PLANET_GRAB, { id: p.id });
-    emit(EV.PLANET_SELECTED, { id: p.id, source: 'touch' });
+    emit(EV.PLANET_DESELECTED, { source: 'touch' });
   },
 
   /**

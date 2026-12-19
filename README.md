@@ -5,6 +5,9 @@ responde a um quiz **com gestos das mãos captados pela webcam**, sem teclado ne
 webcam pode usar o **telemóvel** (giroscópio e toque) e, em qualquer modo, **comandos de voz**.
 Planetas, texturas, céu e som são **gerados por código**: não há imagens, vídeos nem áudio descarregados.
 
+**Experimentar:** [gbouteiro.github.io/sistema-solar-vr](https://gbouteiro.github.io/sistema-solar-vr/)
+(funciona no computador e no telemóvel)
+
 Trabalho prático **IEU 2627 06 — VR(AR) Interaction Assignment**
 Mestrado em Engenharia Informática · Interação e Experiência de Utilizador · IPVC-ESTG · 2026/2027
 Gonçalo Outeiro e Simão
@@ -92,7 +95,8 @@ python3 -m http.server 8000   # ou: npx serve
 ```
 
 Abrir `http://localhost:8000`. A webcam, o microfone e o giroscópio só funcionam em `localhost` ou em
-**HTTPS**. Para testar num telemóvel é preciso abrir a aplicação por HTTPS.
+**HTTPS**. Para usar num telemóvel, abrir a versão publicada no
+[GitHub Pages](https://gbouteiro.github.io/sistema-solar-vr/).
 
 ## Compatibilidade
 | Browser | Mãos | Toque e giroscópio | Comandos de voz | Narração |

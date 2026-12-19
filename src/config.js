@@ -214,6 +214,12 @@ export const CONFIG = {
     vibrateMs: 30,             // vibração curta a confirmar que o planeta foi agarrado (se o aparelho vibrar)
     noticeMs: 7000,            // tempo do aviso quando o giroscópio não fica disponível
   },
+  onboarding: {
+    stepPauseMs: 900,          // passo feito: fica verde este tempo antes do seguinte
+    doneMs: 4000,              // a mensagem final fica visível este tempo
+    lookAngle: 0.35,           // rodar a vista este ângulo (rad, ≈ 20°) conclui o passo "olhar à volta"
+    zoomToComplete: 0.25,      // zoom acumulado (soma dos deltas) que conclui o passo do zoom
+  },
   voice: {
     heardMs: 3500,             // tempo que a frase ouvida fica por baixo do HUD
     problemMs: 8000,           // erros do microfone ficam mais tempo: há uma coisa a fazer

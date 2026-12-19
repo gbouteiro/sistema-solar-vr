@@ -34,10 +34,10 @@ experiência com base nas heurísticas de VR/AR que serão avaliadas na Fase 6.
 - [x] Browser sem suporte (Firefox) → esconder o botão 🎤 e não dar erro
 
 ### 5.3 Onboarding (`onboarding.js`)
-- [ ] Tutorial curto (≤ 45 s) após "Começar" no modo mãos, com passos que só avançam quando o gesto é feito: 1) "Levanta a mão" (espera `hand-status`), 2) "Aponta para a Terra", 3) "Faz pinça para a agarrar", 4) "Larga", 5) "Duas mãos em pinça e afasta-as para fazer zoom"
-- [ ] Ilustrações dos gestos desenhadas em SVG/CSS (sem imagens externas)
-- [ ] Botão "Saltar tutorial"; não repetir na mesma sessão; versão adaptada para o modo telemóvel
-- [ ] Botão "?" no HUD para rever os gestos a qualquer momento (heurística "ajuda e documentação")
+- [x] Tutorial curto (≤ 45 s) após "Começar" no modo mãos, com passos que só avançam quando o gesto é feito: 1) "Levanta a mão" (espera `hand-status`), 2) "Aponta para a Terra", 3) "Faz pinça para a agarrar", 4) "Larga", 5) "Duas mãos em pinça e afasta-as para fazer zoom"
+- [x] Ilustrações dos gestos desenhadas em SVG/CSS (sem imagens externas)
+- [x] Botão "Saltar tutorial"; não repetir na mesma sessão; versão adaptada para o modo telemóvel
+- [x] Botão "?" no HUD para rever os gestos a qualquer momento (heurística "ajuda e documentação")
 
 ### 5.4 Polimento UX (lista orientada pelas heurísticas NN/g VR/AR)
 - [ ] Visibilidade do estado: HUD consistente; indicador de "a ouvir" no microfone; indicador de pausa
@@ -54,7 +54,7 @@ experiência com base nas heurísticas de VR/AR que serão avaliadas na Fase 6.
 ## Critérios de aceitação
 1. No telemóvel (Android Chrome), via GitHub Pages: olhar à volta com o giroscópio, tocar para selecionar, arrastar para o quiz.
 2. Comandos de voz principais funcionam em Chrome desktop com ≥ 80 % de reconhecimento numa sala calma.
-3. Um utilizador novo aprende os 4 gestos pelo tutorial sem ajuda humana.
+3. Um utilizador novo aprende os gestos (apontar, pinça, largar, zoom) pelo tutorial sem ajuda humana.
 4. Nenhuma regressão nas Fases 1–4 (repetir os critérios de aceitação delas).
 
 ## Testes manuais

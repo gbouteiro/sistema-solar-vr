@@ -55,6 +55,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 | `planet-grab` | `{ id }` | pinça (ou toque longo) sobre um planeta |
 | `planet-release` | `{ id, x, y }` | largou o planeta (x,y normalizados do ponto onde largou) |
 | `planet-selected` | `{ id, source: 'hand'\|'touch'\|'gaze'\|'voice'\|'mouse' }` | o utilizador "escolheu" um planeta para ver informação. Na mão: emitido no `planet-grab`. `'mouse'` = fallback de debug de `main.js` (F1), ativo só com `input: 'mouse'`. |
+| `planet-deselected` | `{ source: 'touch'\|'mouse' }` | toque/clique no vazio (sem planeta e sem arrastar a vista): fecha a informação do planeta |
 | `camera-zoom` | `{ delta }` | pedido de zoom genérico (mãos ou pinch do telemóvel) — consumido pela câmara/rig (F2) |
 
 ### 2.3 Cena e modos (F1 — `main.js`, `solar-system.js`)
@@ -83,13 +84,14 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 | `narrate` | qualquer módulo | `{ text, priority?: 'high'\|'normal' }` — `narrator.js` fala o texto (high interrompe) |
 | `narration-state` | `narrator.js` | `{ speaking: boolean }` |
 | `sfx` | qualquer módulo | `{ name: 'grab'\|'release'\|'hover'\|'correct'\|'wrong'\|'click'\|'zoom'\|'quiz-end' }` — `audio.js` toca |
-| `audio-toggle` | UI | `{ muted?: boolean }` |
+| `audio-toggle` | UI | `{ muted?: boolean }` — cala tudo, narrador incluído |
+| `narrator-toggle` | UI | `{ muted?: boolean }` — cala só o narrador |
 | `voice-command` | `voice-commands.js` | `{ command: 'show'\|'quiz'\|'explore'\|'pause'\|'resume'\|'repeat'\|'help', planetId? }` |
 
 **Consumo esperado (quem reage a quê):**
 - `audio.js` (F3): `planet-hover`, `planet-grab`, `planet-release`, `sfx`, `quiz-answer`, `app-start`.
-- `narrator.js` (F3): `narrate`, `planet-selected` (no modo `explore`), `quiz-question`.
-- `info-panel.js` (F3): `planet-selected`, `mode-change`.
+- `narrator.js` (F3): `narrate`, `planet-selected` (no modo `explore`), `quiz-question`, `audio-toggle`, `narrator-toggle`.
+- `info-panel.js` (F3): `planet-selected`, `planet-deselected`, `mode-change`.
 - `solar-system.js` (F1): `orbits-toggle`, `planet-focus`.
 - `quiz.js` (F4): `mode-change`, `planet-release`, `planet-grab`, `hand-move` e `hand-pinch-start` (botões do quiz), `hand-palms` (sai do quiz), `narration-state`.
 - `main.js` (F1): `mode-request`, `voice-command` (quiz/explore), `camera-error` (→ modo alternativo).
@@ -145,6 +147,10 @@ Componente A-Frame `solar-system` no `#solar-system`. Acessível via
 | `setPaused(bool)` / `isPaused()` | pausa das órbitas |
 | `highlight(id, on)` | realce visual (anel/emissivo) usado no hover |
 | `resetView()` | repõe a vista geral da câmara (usado pelo quiz ao entrar); com `stage.js` carregado é um voo animado que começa no frame seguinte, sem ele é instantâneo |
+
+System `stage` (`src/stage.js`), via `document.querySelector('a-scene').systems.stage`:
+`planetAtLabel(clientX, clientY)` devolve o id do planeta cujo nome está visível nesse ponto do ecrã (ou `null`).
+Usado pelo toque (F5) e pelo clique do quiz (F4): tocar no nome é tocar no planeta.
 
 ## 6. `src/config.js` (F1 cria; cada fase acrescenta a sua secção)
 

@@ -3,14 +3,17 @@
  * Arranque da aplicação e máquina de modos `menu → explore ⇄ quiz`.
  * É o único módulo que muda de modo: os outros pedem com `mode-request` e todos ouvem `mode-change`.
  * Inclui o fallback de debug com rato (clicar num planeta → planet-selected).
- * Também liga o HUD: indicador da mão e botão de som.
- * Emite: app-start, mode-change, planet-selected (source 'mouse'), audio-toggle
+ * Também liga o HUD: indicador da mão, botão do narrador e botão de som.
+ * Emite: app-start, mode-change, planet-selected (source 'mouse'), planet-deselected, audio-toggle, narrator-toggle
  * Consome: mode-request, voice-command (quiz/explore), camera-error, hand-status
  */
 import { EV, emit, on } from './events.js';
 
 /** Modos válidos e o texto que o HUD mostra para cada um. */
 const MODE_LABELS = { menu: 'Menu', explore: 'Explorar', quiz: 'Quiz' };
+
+/** Mexer o rato mais do que isto entre carregar e largar é arrastar a vista, não clicar (px). */
+const CLICK_MAX_MOVE_PX = 8;
 
 /** Quanto tempo a mensagem de erro fica visível (ms). Longa: o visitante pode estar longe do ecrã. */
 const TOAST_MS = 8000;
@@ -24,11 +27,15 @@ const CAMERA_ERROR_MESSAGES = {
 };
 const FALLBACK_HINT = ' Entretanto, podes continuar com o rato ou o toque.';
 
+/** Sem https (ex.: telemóvel a abrir o portátil pela rede local) o browser nem chega a pedir a câmara. */
+const INSECURE_MESSAGE = 'A câmara e o movimento do telemóvel só funcionam com a página aberta em https://.';
+
 const state = {
   mode: 'menu',
   /** @type {'hands'|'mobile'|'mouse'|null} input em uso; muda para 'mouse' se a câmara falhar */
   input: null,
   muted: false,
+  narratorMuted: false,
 };
 
 const ui = {
@@ -39,6 +46,7 @@ const ui = {
   hudMenu: document.getElementById('hud-menu'),
   hudHand: document.getElementById('hud-hand'),
   hudSound: document.getElementById('hud-sound'),
+  hudVoice: document.getElementById('hud-voice'),
   toast: document.getElementById('toast'),
 };
 
@@ -123,6 +131,24 @@ function handleSceneClick(event) {
 }
 
 /**
+ * Clique no vazio (sem planeta debaixo do rato e sem arrastar a vista) → `planet-deselected`, que
+ * fecha a informação do planeta. O `cursor` do A-Frame só emite `click` quando acerta numa entidade,
+ * por isso aqui mede-se o clique no próprio canvas.
+ */
+let mouseDown = null;
+function handleCanvasDown(event) {
+  mouseDown = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null;
+}
+function handleCanvasUp(event) {
+  const down = mouseDown;
+  mouseDown = null;
+  if (!down || state.input !== 'mouse' || state.mode === 'menu') return;
+  if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > CLICK_MAX_MOVE_PX) return;
+  if (scene.components.cursor?.intersectedEl) return; // clicou num planeta: é o handleSceneClick
+  emit(EV.PLANET_DESELECTED, { source: 'mouse' });
+}
+
+/**
  * Mostra uma mensagem temporária por cima da cena.
  * @param {string} text
  */
@@ -145,7 +171,8 @@ function handleCameraError({ reason } = {}) {
   state.input = pointerInput();
   setMouseFallback(state.input === 'mouse');
   ui.hudHand.hidden = true;
-  showToast((CAMERA_ERROR_MESSAGES[reason] ?? CAMERA_ERROR_MESSAGES.other) + FALLBACK_HINT);
+  const message = window.isSecureContext ? CAMERA_ERROR_MESSAGES[reason] ?? CAMERA_ERROR_MESSAGES.other : INSECURE_MESSAGE;
+  showToast(message + FALLBACK_HINT);
 }
 
 // --- HUD -----------------------------------------------------------------------------------
@@ -182,11 +209,27 @@ function toggleSound() {
   emit(EV.AUDIO_TOGGLE, { muted: state.muted });
 }
 
+/** Botão do narrador: cala só a voz; os sons continuam (o botão de som cala tudo, voz incluída). */
+function toggleNarrator() {
+  state.narratorMuted = !state.narratorMuted;
+  ui.hudVoice.setAttribute('aria-pressed', String(state.narratorMuted));
+  ui.hudVoice.title = state.narratorMuted ? 'Ligar narrador' : 'Desligar narrador';
+  emit(EV.NARRATOR_TOGGLE, { muted: state.narratorMuted });
+}
+
 // --- Ligações ---
 ui.startButton.addEventListener('click', start);
 ui.hudMenu.addEventListener('click', () => setMode('menu'));
 ui.hudSound.addEventListener('click', toggleSound);
+ui.hudVoice.addEventListener('click', toggleNarrator);
 scene.addEventListener('click', handleSceneClick);
+// O canvas só existe depois de a cena carregar.
+const bindCanvas = () => {
+  scene.canvas.addEventListener('pointerdown', handleCanvasDown);
+  scene.canvas.addEventListener('pointerup', handleCanvasUp);
+};
+if (scene.hasLoaded) bindCanvas();
+else scene.addEventListener('loaded', bindCanvas, { once: true });
 
 on(EV.MODE_REQUEST, ({ mode }) => setMode(mode));
 on(EV.VOICE_COMMAND, ({ command }) => {

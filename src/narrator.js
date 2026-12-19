@@ -5,7 +5,7 @@
  * explorar, as perguntas do quiz, e repete a última frase com o comando de voz "repetir".
  * Nada fala antes do "Começar" nem com o som desligado.
  * Emite: narration-state
- * Consome: app-start, mode-change, audio-toggle, narrate, planet-selected, quiz-question, voice-command
+ * Consome: app-start, mode-change, audio-toggle, narrator-toggle, narrate, planet-selected, quiz-question, voice-command
  */
 import { EV, emit, on } from './events.js';
 import { CONFIG } from './config.js';
@@ -16,7 +16,10 @@ const synth = window.speechSynthesis;
 
 const state = {
   started: false,
+  /** som todo desligado (botão de som) */
   muted: false,
+  /** só a voz desligada (botão do narrador) */
+  voiceMuted: false,
   mode: 'menu',
   /** @type {SpeechSynthesisVoice|null} */
   voice: null,
@@ -105,7 +108,7 @@ function track(utterance, active) {
  * @param {'high'|'normal'} [priority='normal']
  */
 function speak(text, priority = 'normal') {
-  if (!synth || !state.started || state.muted || !text) return;
+  if (!synth || !state.started || state.muted || state.voiceMuted || !text) return;
   if (priority === 'high') synth.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = state.voice?.lang ?? 'pt-PT';
@@ -171,6 +174,10 @@ on(EV.MODE_CHANGE, ({ mode } = {}) => {
 on(EV.AUDIO_TOGGLE, ({ muted } = {}) => {
   state.muted = typeof muted === 'boolean' ? muted : !state.muted;
   if (state.muted) stop();
+});
+on(EV.NARRATOR_TOGGLE, ({ muted } = {}) => {
+  state.voiceMuted = typeof muted === 'boolean' ? muted : !state.voiceMuted;
+  if (state.voiceMuted) stop();
 });
 on(EV.NARRATE, ({ text, priority } = {}) => speak(text, priority));
 on(EV.PLANET_SELECTED, handlePlanetSelected);

@@ -186,9 +186,9 @@ button, input { font: inherit; }
 .hud-icon { display: grid; place-items: center; width: 2.9rem; padding: 0; }
 .hud-icon svg { width: 1.6rem; height: 1.6rem; }
 #hud-sound svg .fill { fill: currentColor; }
-#hud-sound .wave, #hud-sound .mute { transition: opacity 0.2s, transform 0.3s var(--ease-spring); transform-origin: 12px 12px; }
-#hud-sound .mute, #hud-sound[aria-pressed="true"] .wave { opacity: 0; transform: scale(0.5); }
-#hud-sound[aria-pressed="true"] .mute { opacity: 1; transform: none; }
+:is(#hud-sound, #hud-voice) :is(.wave, .mute) { transition: opacity 0.2s, transform 0.3s var(--ease-spring); transform-origin: 12px 12px; }
+:is(#hud-sound, #hud-voice) .mute, :is(#hud-sound, #hud-voice)[aria-pressed="true"] .wave { opacity: 0; transform: scale(0.5); }
+:is(#hud-sound, #hud-voice)[aria-pressed="true"] .mute { opacity: 1; transform: none; }
 
 /* ---------- Avisos ---------- */
 #toast, .notice {

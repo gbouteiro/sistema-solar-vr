@@ -96,6 +96,10 @@
       <span id="hud-mode" class="hud-item" title="Modo atual">Explorar</span>
       <span id="hud-hand" class="hud-item" title="Estado da mão" data-state="none">Sem mão</span>
       <span class="hud-space"></span>
+      <!-- Narrador à parte do som: dá para calar a voz e manter os sons, ou o contrário. -->
+      <button id="hud-voice" class="hud-btn hud-icon" type="button" aria-pressed="false" aria-label="Silenciar narrador" title="Desligar narrador">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 19 16h-8l-4.500 3.500V16H5a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 5 5z"/><path class="wave" d="M8 9.500h8M8 12.500h5"/><path class="mute" d="M4 3.500 20 19.500"/></svg>
+      </button>
       <button id="hud-sound" class="hud-btn hud-icon" type="button" aria-pressed="false" aria-label="Silenciar som" title="Desligar som">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wave" d="M15.500 9a4.200 4.200 0 0 1 0 6"/><path class="wave" d="M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="mute" d="m16 9.500 5 5M21 9.500l-5 5"/></svg>
       </button>

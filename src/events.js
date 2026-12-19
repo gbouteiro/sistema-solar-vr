@@ -22,6 +22,7 @@ export const EV = Object.freeze({
   PLANET_GRAB: 'planet-grab',
   PLANET_RELEASE: 'planet-release',
   PLANET_SELECTED: 'planet-selected',
+  PLANET_DESELECTED: 'planet-deselected',
   CAMERA_ZOOM: 'camera-zoom',
 
   // 2.3 Cena e modos (F1 — main.js, solar-system.js)
@@ -42,6 +43,7 @@ export const EV = Object.freeze({
   NARRATION_STATE: 'narration-state',
   SFX: 'sfx',
   AUDIO_TOGGLE: 'audio-toggle',
+  NARRATOR_TOGGLE: 'narrator-toggle',
   VOICE_COMMAND: 'voice-command',
 });
 

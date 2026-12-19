@@ -3,7 +3,7 @@
  * Modo telemóvel (UC3, sem webcam): olhar à volta com o giroscópio, tocar num planeta para o escolher,
  * toque longo para o agarrar e arrastar (o quiz funciona igual) e pinça com dois dedos para zoom.
  * Emite os mesmos eventos que as mãos (CONTRATOS.md §2.2), por isso o resto da app não distingue.
- * Emite: planet-selected (source 'touch'), planet-grab, planet-release, camera-zoom
+ * Emite: planet-selected (source 'touch'), planet-deselected, planet-grab, planet-release, camera-zoom
  * Consome: app-start, camera-error, mode-change
  * Usa a API de `solar-system.js` (CONTRATOS.md §5): getPlanetEl, detachPlanet, reattachPlanet.
  *
@@ -87,7 +87,8 @@ AFRAME.registerSystem('mobile-fallback', {
       on(EV.CAMERA_ERROR, () => {
         if (!isTouchScreen()) return;
         this.active = true;
-        window.addEventListener('touchend', requestOrientation, { once: true });
+        // Sem https o aviso do main.js já explica que nem a câmara nem o movimento funcionam.
+        if (window.isSecureContext) window.addEventListener('touchend', requestOrientation, { once: true });
       }),
       on(EV.MODE_CHANGE, ({ mode } = {}) => this.onModeChange(mode)),
     ];
@@ -181,7 +182,8 @@ AFRAME.registerSystem('mobile-fallback', {
   },
 
   /**
-   * Dedo levantado. Toque curto sobre um planeta → escolhê-lo; fim do arrasto → largar.
+   * Dedo levantado. Toque curto sobre um planeta → escolhê-lo; no vazio → fechar a informação
+   * (`planet-deselected`); fim do arrasto → largar.
    * @param {PointerEvent} e
    * @param {boolean} lifted false se o browser cancelou o toque (não conta como toque)
    */
@@ -195,7 +197,10 @@ AFRAME.registerSystem('mobile-fallback', {
       }
     } else if (this.press?.pointerId === e.pointerId) {
       const { id, moved } = this.press;
-      if (lifted && id && !moved) emit(EV.PLANET_SELECTED, { id, source: 'touch' });
+      if (lifted && !moved) {
+        if (id) emit(EV.PLANET_SELECTED, { id, source: 'touch' });
+        else emit(EV.PLANET_DESELECTED, { source: 'touch' });
+      }
     }
     if (this.press?.pointerId === e.pointerId) this.clearPress();
 
@@ -332,14 +337,17 @@ AFRAME.registerSystem('mobile-fallback', {
   },
 
   /**
-   * Planeta debaixo do dedo: raycast exato e, se falhar, o planeta cujo disco no ecrã está a menos de
-   * `tapTolerancePx` — Mercúrio visto de longe tem 2–3 píxeis e a ponta de um dedo uns 40.
+   * Planeta debaixo do dedo: o nome dele (stage.js), o raycast exato e, se falharem, o planeta cujo
+   * disco no ecrã está a menos de `tapTolerancePx` — Mercúrio visto de longe tem 2–3 píxeis e a ponta
+   * de um dedo uns 40.
    * @param {number} clientX
    * @param {number} clientY
    * @returns {string|null} id do planeta
    */
   pick(clientX, clientY) {
     const scene = this.sceneEl;
+    const label = scene.systems.stage?.planetAtLabel(clientX, clientY);
+    if (label) return label;
     const cam = scene.camera;
     const [x, y] = this.normalize({ clientX, clientY });
     this.ndc.set(x * 2 - 1, -(y * 2 - 1));

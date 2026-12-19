@@ -5,13 +5,13 @@
  * escala, e a sua posição entre o Sol e Neptuno. Depois os números (ano, dia, temperatura, luas) e um facto.
  *
  * Aparece no `planet-selected` (só no modo explorar), desaparece ao fim de `CONFIG.infoPanel.visibleMs`
- * ou ao mudar de modo — no quiz nunca aparece, para não dar as respostas. Se já estiver aberto, os dados
+ * ao tocar/clicar fora de um planeta (`planet-deselected`) ou ao mudar de modo — no quiz nunca aparece, para não dar as respostas. Se já estiver aberto, os dados
  * transformam-se nos do novo planeta em vez de o painel fechar e voltar a abrir.
  *
  * É desenhado num <canvas> usado como textura, medido em píxeis do ecrã (1 píxel do desenho = 1 píxel CSS),
  * por isso o texto tem sempre um tamanho conhecido: à direita em ecrãs largos, folha em baixo ao alto.
  * Emite: —
- * Consome: planet-selected, mode-change
+ * Consome: planet-selected, planet-deselected, mode-change
  */
 import { EV, on } from './events.js';
 import { CONFIG } from './config.js';
@@ -610,6 +610,7 @@ AFRAME.registerComponent('info-panel', {
 
     this.unsubs = [
       on(EV.PLANET_SELECTED, ({ id } = {}) => this.show(id)),
+      on(EV.PLANET_DESELECTED, () => this.hide()),
       on(EV.MODE_CHANGE, ({ mode } = {}) => { this.mode = mode; this.hide(); }),
     ];
   },

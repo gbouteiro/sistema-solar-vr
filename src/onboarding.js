@@ -77,6 +77,16 @@ const HELP = {
   ],
 };
 
+/** Comandos de voz e o que fazem: só o nome não chegava ("repete" o quê?). */
+const VOICE_HELP = [
+  ['«mostra Marte» ou só «Marte»', 'leva-te até ao planeta e mostra a informação'],
+  ['«quiz»', 'começa o jogo de perguntas'],
+  ['«explorar»', 'sai do quiz e volta a explorar'],
+  ['«pausa» / «continua»', 'para os planetas ou põe-nos outra vez a andar'],
+  ['«repete»', 'o narrador diz outra vez a última frase'],
+  ['«ajuda»', 'abre esta ajuda'],
+];
+
 const state = {
   input: null,       // 'hands' | 'mobile' | 'mouse'
   mode: 'menu',
@@ -226,7 +236,8 @@ function openHelp() {
   const rows = HELP[helpKind()].map(([icon, gesture, effect]) =>
     `<li><span class="guide-icon">${ICONS[icon]}</span><span><strong>${gesture}</strong> ${effect}</span></li>`).join('');
   const voice = document.getElementById('hud-mic')
-    ? '<h3>Comandos de voz (🎤)</h3><p>«mostra Marte» · «quiz» · «explorar» · «pausa» · «continua» · «repete» · «ajuda»</p>'
+    ? `<h3>Comandos de voz</h3><p>Liga o microfone (🎤 em cima) e diz:</p>
+       <dl class="help-voice">${VOICE_HELP.map(([say, does]) => `<dt>${say}</dt><dd>${does}</dd>`).join('')}</dl>`
     : '';
   const replay = state.input === 'mouse' ? '' : '<button class="btn-secondary help-replay" type="button">Rever o tutorial</button>';
   help.innerHTML = `<h2 id="help-title">Como explorar</h2><ul class="help-list">${rows}</ul>${voice}

@@ -209,7 +209,7 @@ export const CONFIG = {
   mobile: {
     longPressMs: 500,          // dedo parado este tempo sobre um planeta → agarrá-lo
     tapMaxMovePx: 10,          // mexer mais do que isto é arrastar a vista, não tocar
-    tapTolerancePx: 28,        // folga à volta dos planetas: a ponta do dedo é bem maior do que Mercúrio
+    tapTolerancePx: 40,        // folga à volta dos planetas: a ponta do dedo é bem maior do que Mercúrio
     pinchMinDelta: 0.01,       // variações relativas da distância entre dedos menores do que isto são ignoradas
     vibrateMs: 30,             // vibração curta a confirmar que o planeta foi agarrado (se o aparelho vibrar)
     noticeMs: 7000,            // tempo do aviso quando o giroscópio não fica disponível

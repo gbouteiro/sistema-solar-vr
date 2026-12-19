@@ -535,6 +535,28 @@ AFRAME.registerSystem('stage', {
   },
 
   /**
+   * Planeta cujo nome está visível neste ponto do ecrã. No telemóvel os planetas de fora têm poucos
+   * píxeis, mas o nome tem sempre tamanho de letra legível: tocar no nome é tocar no planeta.
+   * Usado pelo toque (mobile-fallback.js, F5) e pelo clique do quiz.
+   * @param {number} clientX
+   * @param {number} clientY
+   * @returns {string|null} id do planeta
+   */
+  planetAtLabel(clientX, clientY) {
+    const box = this.el.canvas?.getBoundingClientRect();
+    if (!box || !this.labelsOn) return null;
+    // Os nomes estão em píxeis relativos ao centro do ecrã, com y para cima.
+    const x = clientX - box.left - box.width / 2;
+    const y = box.height / 2 - (clientY - box.top);
+    const slack = 4; // um dedo um pouco ao lado da letra ainda conta
+    for (const l of this.labels) {
+      if (!l.seen || l.muted || l.alpha < 0.5) continue;
+      if (Math.abs(x - l.x) <= l.w / 2 + slack && Math.abs(y - l.y) <= l.h / 2 + slack) return l.body.data.id;
+    }
+    return null;
+  },
+
+  /**
    * Projeta planetas, escolhe lugares, move os nomes e aplica-os aos sprites.
    * @param {number} time
    * @param {number} dt segundos

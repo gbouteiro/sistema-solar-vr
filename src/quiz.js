@@ -884,18 +884,21 @@ AFRAME.registerComponent('quiz', {
   },
 
   /**
-   * Planeta sob o ponteiro, com folga de `clickTolerancePx` à volta do disco. O Sol fica de fora:
-   * não é resposta e tapava Mercúrio quando este passa à frente.
+   * Planeta sob o ponteiro: o nome dele (stage.js) ou o disco, com folga de `clickTolerancePx` à volta
+   * (`CONFIG.mobile.tapTolerancePx` com o dedo, que tapa muito mais). O Sol fica de fora: não é
+   * resposta e tapava Mercúrio quando este passa à frente.
    * @param {PointerEvent} e
    * @returns {string|null}
    */
   planetAtPointer(e) {
+    const label = this.el.sceneEl.systems.stage?.planetAtLabel(e.clientX, e.clientY);
+    if (label && label !== 'sun') return label;
     const { camera, canvas } = this.el.sceneEl;
     const box = canvas.getBoundingClientRect();
     const camPos = camera.getWorldPosition(new THREE.Vector3());
     const pxPerUnit = box.height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     let best = null;
-    let bestGap = Q.clickTolerancePx;
+    let bestGap = e.pointerType === 'touch' ? CONFIG.mobile.tapTolerancePx : Q.clickTolerancePx;
     for (const { id, tipo } of PLANETS) {
       if (tipo === 'estrela') continue;
       const radius = this.measurePlanet(id, this.tmp);

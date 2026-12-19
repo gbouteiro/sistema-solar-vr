@@ -103,6 +103,7 @@ AFRAME.registerSystem('mobile-fallback', {
   attach() {
     const camera = document.getElementById('camera');
     this.look = camera.components['look-controls'];
+    this.relativeGyro();
     this.anchor = document.createElement('a-entity');
     this.anchor.id = 'touch-anchor';
     camera.appendChild(this.anchor);
@@ -117,6 +118,45 @@ AFRAME.registerSystem('mobile-fallback', {
   /** @returns {Object|null} componente solar-system (F1) */
   solar() {
     return document.getElementById('solar-system')?.components['solar-system'] ?? null;
+  },
+
+  /**
+   * Giroscópio relativo à forma como se segura o telemóvel. O `look-controls` usa a inclinação
+   * absoluta do sensor: a vista geral (stage.js) só aparecia como foi pensada com o telemóvel na
+   * vertical. Segurado inclinado para trás, como é normal, a câmara olhava para baixo da vista e os
+   * planetas nem apareciam; ao rodar o ecrã a rotação horizontal dava um salto. Aqui a inclinação
+   * guardada na última recentragem passa a ser o "a direito". Recentra-se em cada mudança de modo
+   * (quando o stage.js voa para a nova vista) e quando o ecrã roda.
+   */
+  relativeGyro() {
+    const look = this.look;
+    if (!look?.updateMagicWindowOrientation || look.recenterWrapped) return;
+    look.recenterWrapped = true;
+    const update = look.updateMagicWindowOrientation;
+    const absolute = look.magicWindowAbsoluteEuler;
+    const delta = look.magicWindowDeltaEuler;
+    const zero = { x: 0, z: 0 };
+    look.updateMagicWindowOrientation = function updateRelative() {
+      update.call(this);
+      // Só quando o A-Frame acabou de pôr os valores absolutos: sensor ligado e já com leituras.
+      if (!this.magicWindowControls?.enabled || !this.previousMagicWindowYaw) return;
+      if (this.recenterNext) {
+        this.recenterNext = false;
+        zero.x = absolute.x;
+        zero.z = absolute.z;
+        delta.y = 0;
+      }
+      // O A-Frame volta a pôr x e z absolutos em cada leitura, por isso subtrair não acumula.
+      delta.x -= zero.x;
+      delta.z -= zero.z;
+    };
+    const ask = () => { look.recenterNext = true; };
+    // Ao rodar o ecrã, as primeiras leituras ainda podem vir na orientação antiga: repete-se depois.
+    const turned = () => { ask(); setTimeout(ask, M.recenterDelayMs); };
+    ask();
+    on(EV.MODE_CHANGE, ask);
+    if (screen.orientation) screen.orientation.addEventListener('change', turned);
+    else window.addEventListener('orientationchange', turned);
   },
 
   /**

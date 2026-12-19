@@ -213,6 +213,7 @@ export const CONFIG = {
     pinchMinDelta: 0.01,       // variações relativas da distância entre dedos menores do que isto são ignoradas
     vibrateMs: 30,             // vibração curta a confirmar que o planeta foi agarrado (se o aparelho vibrar)
     noticeMs: 7000,            // tempo do aviso quando o giroscópio não fica disponível
+    recenterDelayMs: 400,      // depois de rodar o ecrã, recentra-se outra vez passado este tempo
   },
   onboarding: {
     stepPauseMs: 900,          // passo feito: fica verde este tempo antes do seguinte

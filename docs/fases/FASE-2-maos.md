@@ -52,8 +52,8 @@ zona `<!-- F2 -->` do `index.html`, bloco `/* F2 */` em `styles.css` (preview da
 
 ### 2.5 Integração e fecho
 - [x] Descomentar/ligar a zona `<!-- F2 -->` do `index.html`
-- [ ] Testar com 3 pessoas diferentes (mãos/iluminação diferentes) e ajustar limiares
-- [ ] Atualizar `CONTRATOS.md` se acrescentaste eventos; checklist; `registo-ia.md`; PR
+- [x] Testar com 3 pessoas diferentes (feito nos testes com utilizadores, 4 pessoas) · [ ] ajustar limiares
+- [x] Atualizar `CONTRATOS.md` se acrescentaste eventos; checklist · [ ] `registo-ia.md` · [x] PR
 
 ## Critérios de aceitação
 1. Com webcam, após "Começar → Com as mãos": preview aparece, HUD mostra 🟢 quando há mão.

@@ -57,7 +57,7 @@ solar com texturas procedurais, órbitas animadas e céu estrelado — tudo gera
 
 ### 1.6 Fecho
 - [x] Testar fps (inspetor A-Frame `Ctrl+Alt+I` ou `stats`) ≥ 50 fps — custo medido: 1,3 ms por frame (render + tick, 890×842) numa GPU integrada AMD Radeon, 39 draw calls, ~82 mil triângulos
-- [ ] Atualizar checklist, `registo-ia.md`, PR para `main`
+- [x] Atualizar checklist · [ ] `registo-ia.md` · [x] PR para `main`
 
 ## Critérios de aceitação
 1. Abrir `localhost:8000` mostra o ecrã inicial sem erros na consola.

@@ -3,7 +3,7 @@
  * Componente A-Frame `hand-cursor`: um anel 3D que segue o indicador (eventos `hand-move`),
  * deteta planetas por raycast a partir da câmara e permite agarrá-los com pinça, trazê-los para
  * perto, movê-los com a mão e largá-los. Faz também o zoom da cena (move o `#rig`).
- * Emite: planet-hover, planet-grab, planet-release, planet-selected (source 'hand')
+ * Emite: planet-hover, planet-grab, planet-release, planet-selected e planet-deselected (source 'hand')
  * Consome: app-start, mode-change, hand-move, hand-pinch-start, hand-pinch-end, hand-zoom,
  *          camera-zoom, hand-status
  * Usa a API de `solar-system.js` (CONTRATOS.md §5): highlight, detachPlanet, reattachPlanet.
@@ -108,10 +108,7 @@ AFRAME.registerComponent('hand-cursor', {
   onMove({ hand, x, y, pinching }) {
     if (!this.active || this.mode === 'menu') return;
     const now = performance.now();
-    // tx/ty: última posição detetada; x/y: a que se mostra, que desliza até lá no tick. Quando a
-    // deteção é espaçada (telemóvel) o cursor deslizava aos saltos.
-    const prev = this.hands[hand];
-    this.hands[hand] = { x: prev?.x ?? x, y: prev?.y ?? y, tx: x, ty: y, pinching, seen: now };
+    this.hands[hand] = { x, y, pinching, seen: now };
     // Enquanto agarra, o cursor fica preso à mão que agarrou; senão, a principal só muda se sumir.
     const current = this.hands[this.primary];
     if (!this.grab && (!current || now - current.seen > PRIMARY_SWITCH_MS)) this.primary = hand;
@@ -158,7 +155,9 @@ AFRAME.registerComponent('hand-cursor', {
     };
     this.setHover(null);
     emit(EV.PLANET_GRAB, { id });
-    emit(EV.PLANET_SELECTED, { id, source: 'hand' });
+    // A informação só abre ao largar: o planeta agarrado vem para a frente da câmara e o painel
+    // ficava por cima dele. A que estiver aberta fecha-se, como no toque longo.
+    emit(EV.PLANET_DESELECTED, { source: 'hand' });
   },
 
   /**
@@ -171,6 +170,8 @@ AFRAME.registerComponent('hand-cursor', {
     this.grab = null;
     if (this.mode !== 'quiz') this.solar()?.reattachPlanet(id, { animate: true });
     emit(EV.PLANET_RELEASE, { id, x, y });
+    // A explorar, largar mostra a informação enquanto o planeta volta à órbita; no quiz largar é responder.
+    if (this.mode === 'explore') emit(EV.PLANET_SELECTED, { id, source: 'hand' });
   },
 
   /**
@@ -244,9 +245,6 @@ AFRAME.registerComponent('hand-cursor', {
       return;
     }
 
-    const follow = 1 - Math.exp(-dt / H.cursorFollowMs);
-    h.x += (h.tx - h.x) * follow;
-    h.y += (h.ty - h.y) * follow;
     const cam = this.el.sceneEl.camera;
     this.ndc.set(h.x * 2 - 1, -(h.y * 2 - 1));
 

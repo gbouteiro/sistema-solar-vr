@@ -120,8 +120,19 @@ AFRAME.registerComponent('hand-cursor', {
    */
   onPinchStart({ hand }) {
     if (!this.active || this.mode === 'menu' || this.grab) return;
-    if (hand !== this.primary || !this.hoverId) return;
-    this.grabPlanet(this.hoverId, hand);
+    if (hand !== this.primary) return;
+    // Pinça no vazio fecha a informação do planeta, como tocar ou clicar no vazio.
+    if (!this.hoverId) emit(EV.PLANET_DESELECTED, { source: 'hand' });
+    else this.grabPlanet(this.hoverId, hand);
+  },
+
+  /**
+   * Ecrã pequeno (telemóvel)? Aí o planeta agarrado e o painel de informação não cabem os dois, e a
+   * informação só abre ao largar. Num computador há espaço e abre logo ao agarrar.
+   * @returns {boolean}
+   */
+  infoOnRelease() {
+    return window.matchMedia('(pointer: coarse)').matches;
   },
 
   /**
@@ -155,9 +166,8 @@ AFRAME.registerComponent('hand-cursor', {
     };
     this.setHover(null);
     emit(EV.PLANET_GRAB, { id });
-    // A informação só abre ao largar: o planeta agarrado vem para a frente da câmara e o painel
-    // ficava por cima dele. A que estiver aberta fecha-se, como no toque longo.
-    emit(EV.PLANET_DESELECTED, { source: 'hand' });
+    if (this.infoOnRelease()) emit(EV.PLANET_DESELECTED, { source: 'hand' }); // fecha a que estiver aberta
+    else emit(EV.PLANET_SELECTED, { id, source: 'hand' });
   },
 
   /**
@@ -170,8 +180,9 @@ AFRAME.registerComponent('hand-cursor', {
     this.grab = null;
     if (this.mode !== 'quiz') this.solar()?.reattachPlanet(id, { animate: true });
     emit(EV.PLANET_RELEASE, { id, x, y });
-    // A explorar, largar mostra a informação enquanto o planeta volta à órbita; no quiz largar é responder.
-    if (this.mode === 'explore') emit(EV.PLANET_SELECTED, { id, source: 'hand' });
+    // No telemóvel, a explorar, a informação abre agora, enquanto o planeta volta à órbita (no quiz,
+    // largar é responder).
+    if (this.mode === 'explore' && this.infoOnRelease()) emit(EV.PLANET_SELECTED, { id, source: 'hand' });
   },
 
   /**

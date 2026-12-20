@@ -86,8 +86,9 @@ const STEPS = {
 const HELP = {
   hands: [
     ['point', 'Apontar', 'move o cursor'],
-    ['pinch', 'Pinça sobre um planeta', 'agarra-o e mostra a informação'],
+    ['pinch', 'Pinça sobre um planeta', 'agarra-o e mostra a informação (no telemóvel, ao largar)'],
     ['release', 'Abrir os dedos', 'larga o planeta'],
+    ['pinch', 'Pinça no vazio', 'fecha a informação'],
     ['zoom', 'Pinça com as duas mãos e afastar', 'aproxima (juntar afasta)'],
     ['palms', 'Duas mãos abertas e paradas', 'sai do quiz'],
   ],

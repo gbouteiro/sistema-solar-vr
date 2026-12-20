@@ -58,8 +58,9 @@ Gonçalo Outeiro e Simão
 | Gesto | Efeito |
 |---|---|
 | Apontar com o indicador | move o cursor |
-| Pinça (polegar e indicador) sobre um planeta | agarra-o e mostra a informação |
+| Pinça (polegar e indicador) sobre um planeta | agarra-o e mostra a informação (no telemóvel, ao largar) |
 | Abrir os dedos | larga o planeta |
+| Pinça no vazio | fecha a informação |
 | Pinça com as duas mãos e afastar | aproxima (juntar afasta) |
 | Duas mãos abertas e paradas | sai do quiz |
 
@@ -85,9 +86,9 @@ Carregar no 🎤 do HUD para ligar o microfone. O microfone nunca fica ligado se
 | «ajuda» | abre a ajuda |
 
 ### Rato e teclado
-Num computador sem webcam, clicar num planeta (ou no nome dele) mostra a informação, arrastar olha à
-volta e a roda do rato aproxima ou afasta. A tecla
-**Escape** fecha a ajuda ou o tutorial e, depois, sai do modo atual.
+Num computador sem webcam, clicar num planeta (ou no nome dele) mostra a informação, clicar no vazio
+fecha-a, arrastar olha à volta e a roda do rato aproxima ou afasta. A tecla **Escape** fecha a ajuda
+ou o tutorial e, depois, sai do modo atual.
 
 ## Correr localmente
 Não há build: basta servir a pasta.

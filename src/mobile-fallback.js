@@ -76,10 +76,7 @@ AFRAME.registerSystem('mobile-fallback', {
     this.grab = null;          // { pointerId, id, el, start, fromPos, fromScale, toScale, x, y }
     this.pinchDistance = 0;    // distância entre os dois dedos no último passo da pinça (0 = sem pinça)
 
-    this.raycaster = new THREE.Raycaster();
-    this.ndc = new THREE.Vector2();
     this.tmp = new THREE.Vector3();
-    this.tmp2 = new THREE.Vector3();
 
     this.unsubscribe = [
       on(EV.APP_START, ({ input } = {}) => { this.active = input === 'mobile'; }),
@@ -381,48 +378,13 @@ AFRAME.registerSystem('mobile-fallback', {
   },
 
   /**
-   * Planeta debaixo do dedo: o nome dele (stage.js), o raycast exato e, se falharem, o planeta cujo
-   * disco no ecrã está a menos de `tapTolerancePx` — Mercúrio visto de longe tem 2–3 píxeis e a ponta
-   * de um dedo uns 40.
+   * Planeta debaixo do dedo (nome ou disco), com a folga de `tapTolerancePx`: a ponta de um dedo
+   * tem uns 40 px e Mercúrio, visto de longe, muito menos.
    * @param {number} clientX
    * @param {number} clientY
    * @returns {string|null} id do planeta
    */
   pick(clientX, clientY) {
-    const scene = this.sceneEl;
-    const label = scene.systems.stage?.planetAtLabel(clientX, clientY);
-    if (label) return label;
-    const cam = scene.camera;
-    const [x, y] = this.normalize({ clientX, clientY });
-    this.ndc.set(x * 2 - 1, -(y * 2 - 1));
-    this.raycaster.setFromCamera(this.ndc, cam);
-    const targets = [...scene.querySelectorAll('.interactable')].map((el) => el.object3D).filter(Boolean);
-    const hit = this.raycaster.intersectObjects(targets, true)[0];
-    for (let o = hit?.object; o; o = o.parent) {
-      if (o.el?.dataset?.planetId) return o.el.dataset.planetId;
-    }
-
-    const canvas = scene.canvas;
-    const halfW = canvas.clientWidth / 2;
-    const halfH = canvas.clientHeight / 2;
-    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-    const camPos = cam.getWorldPosition(this.tmp2);
-    let best = null;
-    let bestGap = M.tapTolerancePx;
-    for (const obj of targets) {
-      const id = obj.el?.dataset?.planetId;
-      if (!id) continue;
-      const center = obj.getWorldPosition(new THREE.Vector3());
-      const screen = center.clone().project(cam);
-      if (screen.z > 1) continue; // atrás da câmara
-      const radius = (obj.el.getAttribute('geometry')?.radius ?? 0) * obj.getWorldScale(this.tmp).x;
-      const radiusPx = (radius / (center.distanceTo(camPos) * tanHalfFov)) * halfH;
-      const gap = Math.hypot((screen.x - this.ndc.x) * halfW, (screen.y - this.ndc.y) * halfH) - radiusPx;
-      if (gap < bestGap) {
-        bestGap = gap;
-        best = id;
-      }
-    }
-    return best;
+    return this.solar()?.planetAt(clientX, clientY, { tolerancePx: M.tapTolerancePx }) ?? null;
   },
 });

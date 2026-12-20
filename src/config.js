@@ -18,6 +18,8 @@ export const CONFIG = {
     radiusScale: 0.25,         // raio = radiusScale * (raioKm / raio da Terra)^radiusPower
     radiusPower: 0.55,
     minPlanetRadius: 0.2,      // nenhum planeta abaixo disto: tem de ser fácil de "agarrar" com a mão
+    minDiscPx: 5,              // raio mínimo de um planeta no ecrã (px): na vista geral Mercúrio tinha 2
+    mouseTolerancePx: 24,      // folga à volta dos planetas ao clicar com o rato (planetAt)
     orbitSpeed: 20,            // dias terrestres por segundo real (Terra: 1 volta em ~18 s)
     spinSpeed: 0.5,            // fator sobre a rotação própria real (só visual)
     textureSize: 384,          // largura das texturas dos planetas (altura = metade); 512 passava os 500 ms no arranque
@@ -163,7 +165,6 @@ export const CONFIG = {
     perfectBursts: 4,          // 5 em 5: lançamentos de estrelas extra…
     perfectBurstGapMs: 420,
     perfectBurstSpeed: 95,     // …mais longe, para saírem de trás do cartão
-    clickTolerancePx: 24,      // folga à volta dos planetas ao clicar: Mercúrio tem 2–3 píxeis
     clickMaxMovePx: 8,         // mexer mais do que isto é arrastar a vista, não clicar
     pinchClickGapMs: 500,      // intervalo mínimo entre cliques por pinça: uma falha de deteção repete a pinça
     endPinchGuardMs: 700,      // o ecrã final ignora pinças até se ver (o visitante podia ir a um planeta)

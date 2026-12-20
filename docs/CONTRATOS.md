@@ -142,6 +142,7 @@ Componente A-Frame `solar-system` no `#solar-system`. Acessível via
 | Método | Descrição |
 |---|---|
 | `getPlanetEl(id)` | devolve a entidade do planeta |
+| `planetAt(clientX, clientY, { tolerancePx, exclude })` | planeta num ponto do ecrã (px CSS): o nome dele ou o disco, com folga em píxeis; `exclude` = ids a ignorar. Usado pelo rato, mãos, toque e quiz |
 | `detachPlanet(id, anchorEl)` | tira o planeta da órbita e prende-o a `anchorEl` (mantém posição no mundo) |
 | `reattachPlanet(id, { animate = true })` | devolve o planeta à órbita (animação curta de regresso) |
 | `setPaused(bool)` / `isPaused()` | pausa das órbitas |

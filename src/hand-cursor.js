@@ -203,51 +203,22 @@ AFRAME.registerComponent('hand-cursor', {
   },
 
   /**
-   * Procura o planeta sob o cursor: raycast exato e, se falhar, o planeta cujo disco no ecrã está
-   * a menos de `hitRadiusPx` — Mercúrio visto de longe tem 2–3 píxeis, impossível de acertar à mão.
+   * Procura o planeta sob o cursor: o nome dele ou o disco no ecrã, com a folga de `hitRadiusPx`
+   * (Mercúrio visto de longe tem 2–3 píxeis, impossível de acertar à mão). A escolha é a mesma do
+   * rato e do toque (`planetAt` do solar-system); o planeta agarrado não conta.
    * @returns {{id: string, point: THREE.Vector3}|null}
    */
   pick() {
     const scene = this.el.sceneEl;
-    const cam = scene.camera;
-    this.raycaster.setFromCamera(this.ndc, cam);
-    const targets = [];
-    scene.querySelectorAll('.interactable').forEach((el) => {
-      if (el !== this.grab?.el && el.object3D) targets.push(el.object3D);
-    });
-    const hit = this.raycaster.intersectObjects(targets, true)[0];
-    if (hit) {
-      let o = hit.object;
-      while (o && !o.el?.dataset?.planetId) o = o.parent;
-      if (o) return { id: o.el.dataset.planetId, point: hit.point };
-    }
-
-    // Tolerância em píxeis à volta do disco projetado de cada planeta.
-    const canvas = scene.canvas;
-    const halfH = canvas.clientHeight / 2;
-    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-    const camPos = cam.getWorldPosition(this.tmp2);
-    let best = null;
-    let bestGap = H.hitRadiusPx;
-    for (const obj of targets) {
-      const el = obj.el;
-      const id = el?.dataset?.planetId;
-      if (!id) continue;
-      const center = obj.getWorldPosition(new THREE.Vector3());
-      const depth = center.distanceTo(camPos);
-      const radius = (el.getAttribute('geometry')?.radius ?? 0) * obj.getWorldScale(this.tmp).x;
-      const screen = center.clone().project(cam);
-      if (screen.z > 1) continue; // atrás da câmara
-      const dx = (screen.x - this.ndc.x) * canvas.clientWidth / 2;
-      const dy = (screen.y - this.ndc.y) * halfH;
-      const radiusPx = (radius / (depth * tanHalfFov)) * halfH;
-      const gap = Math.hypot(dx, dy) - radiusPx;
-      if (gap < bestGap) {
-        bestGap = gap;
-        best = { id, point: center };
-      }
-    }
-    return best;
+    const solar = document.getElementById('solar-system')?.components['solar-system'];
+    const box = scene.canvas?.getBoundingClientRect();
+    if (!solar || !box) return null;
+    const clientX = box.left + ((this.ndc.x + 1) / 2) * box.width;
+    const clientY = box.top + ((1 - this.ndc.y) / 2) * box.height;
+    const exclude = this.grab ? [this.grab.id] : [];
+    const id = solar.planetAt(clientX, clientY, { tolerancePx: H.hitRadiusPx, exclude });
+    if (!id) return null;
+    return { id, point: solar.getPlanetEl(id).object3D.getWorldPosition(new THREE.Vector3()) };
   },
 
   /**

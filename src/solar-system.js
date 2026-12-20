@@ -3,7 +3,7 @@
  * Componente A-Frame `solar-system` (no `#solar-system`): cria o Sol, os 8 planetas, órbitas,
  * anéis de Saturno, a Lua, o céu e os rótulos com os nomes; anima órbitas e rotação; controla a vista da câmara (#rig).
  * API pública (docs/CONTRATOS.md §5), via `document.querySelector('#solar-system').components['solar-system']`:
- *   getPlanetEl, detachPlanet, reattachPlanet, setPaused, isPaused, highlight
+ *   getPlanetEl, planetAt, detachPlanet, reattachPlanet, setPaused, isPaused, highlight
  * Emite: orbits-state
  * Consome: orbits-toggle, planet-focus, mode-change (menu → vista inicial)
  *
@@ -16,7 +16,7 @@
 import { CONFIG } from './config.js';
 import { EV, emit, on } from './events.js';
 import { PLANETS } from './planets-data.js';
-import { makePlanetTexture, makeSkyTexture, makeRingTexture, makeGlowTexture, makeLabelTexture } from './textures.js';
+import { makePlanetTexture, makeSkyTexture, makeRingTexture, makeGlowTexture, makeLabelTexture, makeDiscTexture } from './textures.js';
 
 const THREE = AFRAME.THREE;
 const S = CONFIG.scene;
@@ -147,6 +147,7 @@ AFRAME.registerComponent('solar-system', {
     el.object3D.rotation.z = THREE.MathUtils.degToRad(planet.inclinacaoEixo ?? 0);
 
     if (!isSun) {
+      this.addMinimumDisc(el, planet);
       addEntity(pivot, {
         geometry: { primitive: 'ring', radiusInner: distance - S.orbitLineWidth / 2, radiusOuter: distance + S.orbitLineWidth / 2, segmentsTheta: 160 },
         material: { shader: 'flat', color: '#8fa6ff', transparent: true, opacity: S.orbitLineOpacity, side: 'double', depthWrite: false },
@@ -176,6 +177,31 @@ AFRAME.registerComponent('solar-system', {
       returning: null,
     });
     pivot.object3D.rotation.y = index * 2.39996;
+  },
+
+  /**
+   * Disco com tamanho fixo no ecrã, na cor do planeta, no centro dele. Na vista geral os planetas
+   * interiores têm 2–3 px de raio e, no quiz, ficam por cima do portal: via-se o nome e não o planeta.
+   * Quando a esfera é maior do que o disco tapa-o (o disco está no centro dela), por isso só se nota
+   * quando o planeta é demasiado pequeno para se ver.
+   * @param {Element} el entidade do planeta
+   * @param {import('./planets-data.js').Planet} planet
+   */
+  addMinimumDisc(el, planet) {
+    this.discTexture ??= new THREE.CanvasTexture(makeDiscTexture());
+    const ratio = this.el.sceneEl.renderer?.getPixelRatio() ?? window.devicePixelRatio ?? 1;
+    const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
+    const material = new THREE.PointsMaterial({
+      color: planet.cores?.base ?? '#cccccc',
+      map: this.discTexture,
+      size: S.minDiscPx * 2 * ratio, // sem atenuação o tamanho é em píxeis do canvas, não CSS
+      sizeAttenuation: false,
+      transparent: true,
+      alphaTest: 0.5,
+    });
+    const disc = new THREE.Points(geometry, material);
+    disc.raycast = () => {}; // a escolha é feita por `planetAt`, em píxeis, e não por raycast
+    el.setObject3D('disc', disc);
   },
 
   /** Anéis de Saturno: filhos do planeta, para acompanharem a inclinação e o "agarrar". */
@@ -275,6 +301,55 @@ AFRAME.registerComponent('solar-system', {
    */
   getPlanetEl(id) {
     return this.bodies.get(id)?.el ?? null;
+  },
+
+  /**
+   * Planeta num ponto do ecrã, para todas as formas de input (rato, mãos, toque, quiz): primeiro o
+   * nome do planeta (stage.js), depois o disco no ecrã com uma folga à volta. Um raycast exato não
+   * chegava: Mercúrio tem 2–3 px na vista geral e nem o rato lhe acertava.
+   * @param {number} clientX píxeis CSS da janela
+   * @param {number} clientY
+   * @param {{tolerancePx?: number, exclude?: string[]}} [options] folga à volta do disco; ids a ignorar
+   * @returns {string|null} id do planeta
+   */
+  planetAt(clientX, clientY, { tolerancePx = 0, exclude = [] } = {}) {
+    const scene = this.el.sceneEl;
+    const label = scene.systems.stage?.planetAtLabel(clientX, clientY);
+    if (label && !exclude.includes(label)) return label;
+
+    const { camera, canvas } = scene;
+    const box = canvas?.getBoundingClientRect();
+    if (!camera || !box?.height) return null;
+    const camPos = camera.getWorldPosition(new THREE.Vector3());
+    const pxPerUnit = box.height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    const centre = new THREE.Vector3();
+    const scale = new THREE.Vector3();
+    let hit = null;    // em cima de um disco: ganha o mais próximo da câmara (o que está à frente)
+    let hitDepth = Infinity;
+    let near = null;   // senão, o disco mais próximo do ponto, dentro da folga
+    let nearGap = tolerancePx;
+    for (const [id, body] of this.bodies) {
+      if (exclude.includes(id)) continue;
+      const obj = body.el.object3D;
+      obj.getWorldPosition(centre);
+      const depth = centre.distanceTo(camPos);
+      const radius = body.radius * obj.getWorldScale(scale).x;
+      // O disco visível nunca é menor do que `minDiscPx` (addMinimumDisc), e acerta-se no que se vê.
+      const radiusPx = Math.max((radius / depth) * pxPerUnit, id === 'sun' ? 0 : S.minDiscPx);
+      centre.project(camera);
+      if (centre.z > 1) continue; // atrás da câmara
+      const x = box.left + ((centre.x + 1) / 2) * box.width;
+      const y = box.top + ((1 - centre.y) / 2) * box.height;
+      const gap = Math.hypot(x - clientX, y - clientY) - radiusPx;
+      if (gap <= 0 && depth < hitDepth) {
+        hitDepth = depth;
+        hit = id;
+      } else if (gap < nearGap) {
+        nearGap = gap;
+        near = id;
+      }
+    }
+    return hit ?? near;
   },
 
   /**

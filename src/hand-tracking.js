@@ -3,6 +3,7 @@
  * Lê a webcam com o MediaPipe HandLandmarker e traduz os landmarks em eventos de gesto:
  * apontar (posição do indicador), pinça, zoom com duas mãos e duas mãos abertas. Mostra também um preview
  * pequeno da webcam com os landmarks desenhados (heurística "visibilidade do estado do sistema").
+ * O modelo corre num Web Worker (hand-worker.js, Fase 5) para não atrasar o desenho da cena.
  * Emite: hand-status, hand-move, hand-pinch-start, hand-pinch-end, hand-zoom,
  *        hand-palms, camera-error
  * Consome: app-start, mode-change
@@ -11,8 +12,6 @@
  * (selfie). Como lhe passamos o vídeo cru da webcam, o rótulo vem trocado: "Left" é a mão direita
  * do utilizador. Invertemos aqui, para que `hand: 'right'` seja sempre a mão direita real.
  */
-import { HandLandmarker, FilesetResolver }
-  from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/vision_bundle.mjs';
 import { EV, emit, on } from './events.js';
 import { CONFIG } from './config.js';
 import { createPalmsHold, isPalmOpen } from './hand-gestures.js';
@@ -35,13 +34,14 @@ const dist2d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
  */
 const hands = new Map();
 
-let landmarker = null;
+/** Worker com o MediaPipe (hand-worker.js): a deteção corre fora do fio que desenha a cena. */
+let worker = null;
+/** Há uma imagem no worker à espera de resultado: não se envia outra (o worker nunca acumula fila). */
+let busy = false;
 let video = null;
 let previewCtx = null;
 let running = false;
 let lastDetect = 0;
-/** Média do tempo que cada deteção leva (ms): num telemóvel pode ser várias vezes a de um portátil. */
-let detectCost = 0;
 /** Último estado anunciado em `hand-status`, para só emitir quando muda. */
 let lastStatus = { detected: false, count: 0, cameraReady: false };
 /** Distância entre os indicadores na última deteção com as duas mãos em pinça (zoom). */
@@ -80,21 +80,39 @@ function createPreview() {
 }
 
 /**
- * Carrega o modelo de mãos. Tenta a GPU primeiro; alguns portáteis sem WebGL2 falham e aí usa a CPU.
- * @returns {Promise<HandLandmarker>}
+ * Arranca o worker e carrega lá o modelo de mãos (GPU primeiro, CPU se falhar). Antes o MediaPipe
+ * corria aqui e cada deteção parava o desenho da cena; num telemóvel a app inteira ficava lenta.
+ * @returns {Promise<Worker>} quando o modelo está pronto
  */
-async function createLandmarker() {
-  const vision = await FilesetResolver.forVisionTasks(H.wasmUrl);
-  const options = (delegate) => ({
-    baseOptions: { modelAssetPath: H.modelUrl, delegate },
-    runningMode: 'VIDEO',
-    numHands: 2,
+function createWorker() {
+  return new Promise((resolve, reject) => {
+    const w = new Worker(new URL('./hand-worker.js', import.meta.url), { type: 'module' });
+    w.onerror = (event) => { w.terminate(); reject(new Error(event.message || 'O worker das mãos falhou.')); };
+    w.onmessage = ({ data }) => {
+      if (data.type === 'ready') {
+        w.onmessage = onWorkerMessage;
+        resolve(w);
+      } else if (data.type === 'error') {
+        w.terminate();
+        reject(new Error(data.message));
+      }
+    };
+    w.postMessage({ type: 'init', wasmUrl: H.wasmUrl, modelUrl: H.modelUrl });
   });
-  try {
-    return await HandLandmarker.createFromOptions(vision, options('GPU'));
-  } catch {
-    return HandLandmarker.createFromOptions(vision, options('CPU'));
-  }
+}
+
+/**
+ * Resultado de uma deteção vindo do worker.
+ * @param {MessageEvent} event
+ */
+function onWorkerMessage({ data }) {
+  if (data.type !== 'result') return;
+  busy = false;
+  if (!running) return;
+  if (data.landmarks) processResult(data, performance.now());
+  // Envia já a imagem seguinte em vez de esperar pelo próximo frame do vídeo: senão a espera somava-se
+  // ao tempo da deteção e as mãos atualizavam metade das vezes.
+  sendFrame();
 }
 
 /**
@@ -111,6 +129,9 @@ function cameraReason(err) {
 /** Para a câmara e esconde o preview (após erro). */
 function stopCamera() {
   running = false;
+  worker?.terminate();
+  worker = null;
+  busy = false;
   video?.srcObject?.getTracks().forEach((t) => t.stop());
   document.getElementById('hand-preview')?.remove();
 }
@@ -126,15 +147,8 @@ async function startTracking() {
   updateStatus({ detected: false, count: 0, cameraReady: false });
 
   try {
-    // No telemóvel pede-se menos: o modelo trabalha com imagens pequenas e o resto só custa tempo.
-    const touch = window.matchMedia('(pointer: coarse)').matches;
     video.srcObject = await navigator.mediaDevices.getUserMedia({
-      video: {
-        width: touch ? H.touchVideoWidth : H.videoWidth,
-        height: touch ? H.touchVideoHeight : H.videoHeight,
-        facingMode: 'user',
-      },
-      audio: false,
+      video: { width: H.videoWidth, height: H.videoHeight, facingMode: 'user' }, audio: false,
     });
     await video.play();
   } catch (err) {
@@ -144,7 +158,7 @@ async function startTracking() {
   }
 
   try {
-    landmarker = await createLandmarker();
+    worker = await createWorker();
   } catch (err) {
     stopCamera();
     emit(EV.CAMERA_ERROR, { reason: 'model-failed', message: err?.message ?? String(err) });
@@ -166,27 +180,27 @@ function scheduleNext() {
 }
 
 /**
- * Um passo do ciclo: deteta e processa as mãos, no máximo `detectionFps` vezes por segundo. A deteção
- * corre no mesmo fio que desenha a cena; num telemóvel cada uma pode levar dezenas de ms e, ao ritmo
- * de um portátil, a app inteira ficava lenta. Por isso o intervalo cresce com o custo medido, para a
- * deteção nunca ocupar mais do que `detectionShare` do tempo.
+ * Um passo do ciclo: no máximo `detectionFps` vezes por segundo, e só quando o worker acabou a imagem
+ * anterior, copia o frame do vídeo e envia-o. Num aparelho lento as mãos atualizam menos vezes, mas a
+ * cena não espera por elas.
  */
 function detectFrame() {
-  const now = performance.now();
-  const interval = Math.max(1000 / H.detectionFps, detectCost / H.detectionShare);
-  if (now - lastDetect >= interval && video.readyState >= 2) {
-    lastDetect = now;
-    let result = null;
-    try {
-      result = landmarker.detectForVideo(video, now);
-    } catch {
-      result = null; // um frame falhado não deve parar o ciclo
-    }
-    const cost = performance.now() - now;
-    detectCost = detectCost ? detectCost * 0.9 + cost * 0.1 : cost;
-    if (result) processResult(result, now);
-  }
+  sendFrame();
   scheduleNext();
+}
+
+/** Copia o frame atual do vídeo para o worker, se ele estiver livre e já tiver passado o intervalo. */
+function sendFrame() {
+  const now = performance.now();
+  if (busy || !worker || now - lastDetect < 1000 / H.detectionFps || video.readyState < 2) return;
+  lastDetect = now;
+  busy = true;
+  createImageBitmap(video)
+    .then((bitmap) => {
+      if (worker) worker.postMessage({ type: 'frame', bitmap, ts: now }, [bitmap]);
+      else bitmap.close();
+    })
+    .catch(() => { busy = false; }); // vídeo sem imagem neste instante: tenta-se no próximo frame
 }
 
 /**

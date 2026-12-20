@@ -1,9 +1,10 @@
 /**
  * onboarding.js — Fase 5 (Pessoa A)
  * Tutorial curto depois de "Começar" e ajuda permanente no HUD (heurística "ajuda e documentação").
- *  - Tutorial: 5 passos que só avançam quando o gesto é mesmo feito (aprende-se fazendo, não lendo).
- *    Há uma versão para as mãos e outra para o toque; com o rato não há, porque clicar é óbvio.
- *    Corre uma vez por sessão do browser e pode ser saltado (botão ou duas mãos abertas).
+ *  - Tutorial: passos que só avançam quando o gesto é mesmo feito (aprende-se fazendo, não lendo).
+ *    Há uma versão para as mãos, outra para o toque e outra para o rato. Cada uma aparece só na
+ *    primeira visita ao site com esse input (fica guardado no browser) e pode ser saltada (botão ou
+ *    duas mãos abertas); depois revê-se pela ajuda.
  *  - Botão "?" no HUD: cartão com todos os gestos do input em uso (e os comandos de voz, se houver),
  *    com a opção de rever o tutorial. A voz "ajuda" abre o mesmo cartão.
  * Emite: narrate, sfx
@@ -14,7 +15,24 @@ import { CONFIG } from './config.js';
 import { EV, emit, on } from './events.js';
 
 const T = CONFIG.onboarding;
-const DONE_KEY = 'sistema-solar-tutorial-visto';
+const DONE_KEY = 'sistema-solar-tutorial-visto-'; // + 'hands' | 'touch' | 'mouse'
+
+/**
+ * Tutorial deste input já visto neste browser? Em `localStorage` e não na sessão: quem volta ao site
+ * já sabe os gestos, e o "?" deixa revê-los. Com o armazenamento bloqueado (modo privado de alguns
+ * browsers) o tutorial aparece sempre, o que é o mal menor.
+ * @param {string} kind
+ * @param {boolean} [mark] marcar como visto
+ * @returns {boolean}
+ */
+function tutorialSeen(kind, mark = false) {
+  try {
+    if (mark) localStorage.setItem(DONE_KEY + kind, '1');
+    return localStorage.getItem(DONE_KEY + kind) === '1';
+  } catch {
+    return false;
+  }
+}
 const isTouchScreen = () => window.matchMedia('(pointer: coarse)').matches;
 
 // --- Ilustrações dos gestos (SVG feito à mão, cor do texto; nada de imagens externas) -----------
@@ -23,6 +41,7 @@ const PALM = '<path d="M20 58c-5-4-8-9-8-16v-9a3 3 0 0 1 6 0v5M18 38V16a3 3 0 0 
 const PLANET = (x, y, r = 7) => `<circle class="fill" cx="${x}" cy="${y}" r="${r}"/>`;
 const FINGER = (x, y) => `<circle class="fill" cx="${x}" cy="${y}" r="4.5"/>`;
 const PHONE = '<rect x="16" y="6" width="32" height="52" rx="5"/><path d="M28 52h8"/>';
+const MOUSE = '<rect x="20" y="12" width="24" height="40" rx="12"/><path d="M32 12v12"/>';
 const ICONS = {
   raise: svg(`${PALM}<path class="move" d="M50 30v-14M45 21l5-5 5 5"/>`),
   point: svg(`<path d="M24 58c-6-3-10-9-10-16v-6a3 3 0 0 1 6 0M20 38v-6a3 3 0 0 1 6 0v4M26 34V12a3 3 0 0 1 6 0v22M32 34v-4a3 3 0 0 1 6 0v6M38 36v-2a3 3 0 0 1 6 0v6c0 10-6 18-16 18"/>${PLANET(48, 12)}<path class="move" d="M36 8l4 4"/>`),
@@ -30,11 +49,13 @@ const ICONS = {
   release: svg(`<path d="M14 50c4-10 10-16 18-18M32 32c-2-8-8-14-14-16M32 32c8-1 14-5 18-12"/>${PLANET(40, 50, 6)}<path class="move" d="M40 34v8M36 39l4 4 4-4"/>`),
   zoom: svg(`<path d="M6 44c3-6 7-9 12-10M18 34c1-4 0-8-4-10M18 34c4 0 7-2 9-5M58 44c-3-6-7-9-12-10M46 34c-1-4 0-8 4-10M46 34c-4 0-7-2-9-5"/><path class="move" d="M24 14H8M12 10l-4 4 4 4M40 14h16M52 10l4 4-4 4"/>`),
   look: svg(`${PHONE}<path class="move" d="M6 32c0-8 4-14 10-18M58 32c0-8-4-14-10-18M12 10l4 4-5 2M52 10l-4 4 5 2"/>`),
+  mouseDrag: svg(`${MOUSE}<path class="move" d="M4 30h10M8 26l-4 4 4 4M60 30H50M56 26l4 4-4 4"/>`),
+  wheel: svg(`${MOUSE}<path class="move" d="M32 4v6M29 7l3-3 3 3M32 30v-6M29 27l3 3 3-3"/>`),
   tap: svg(`${PHONE}${PLANET(32, 24, 6)}${FINGER(32, 24)}<circle class="move" cx="32" cy="24" r="11" fill="none"/>`),
   hold: svg(`${PHONE}${PLANET(32, 24, 6)}${FINGER(32, 24)}<circle class="move spin" cx="32" cy="24" r="12" fill="none" stroke-dasharray="50 26"/>`),
   drag: svg(`${PHONE}${FINGER(26, 38)}${PLANET(26, 38, 6)}<path class="move" d="M28 34l10-14M33 20h5v5"/>`),
   spread: svg(`${PHONE}${FINGER(26, 34)}${FINGER(38, 26)}<path class="move" d="M22 38l-4 4M42 22l4-4M17 37v6h6M47 23v-6h-6"/>`),
-  click: svg('<rect x="20" y="10" width="24" height="40" rx="12"/><path d="M32 10v12"/><path class="move" d="M10 14l5 4M8 26h6M52 14l-5 4M56 26h-6"/>'),
+  click: svg(`${MOUSE}<path class="move" d="M10 16l5 4M8 28h6M54 16l-5 4M56 28h-6"/>`),
   palms: svg(`<g transform="translate(-6 0) scale(.6)">${PALM}</g><g transform="translate(70 0) scale(-.6 .6)">${PALM}</g><path class="move" d="M28 44h8"/>`),
 };
 
@@ -54,6 +75,11 @@ const STEPS = {
     { icon: 'drag', text: 'Arrasta-o e levanta o dedo para o largar.', event: EV.PLANET_RELEASE },
     { icon: 'spread', text: 'Afasta dois dedos no ecrã para aproximar.', event: EV.CAMERA_ZOOM, zoom: true },
   ],
+  mouse: [
+    { icon: 'click', text: 'Clica num planeta (ou no nome dele) para saberes mais.', event: EV.PLANET_SELECTED },
+    { icon: 'mouseDrag', text: 'Carrega no botão do rato e arrasta para olhar à volta.', look: true },
+    { icon: 'wheel', text: 'Roda a roda do rato para aproximar ou afastar.', event: EV.CAMERA_ZOOM, zoom: true },
+  ],
 };
 
 /** Conteúdo do cartão de ajuda, por input: [ícone, gesto, para que serve]. */
@@ -72,8 +98,9 @@ const HELP = {
     ['spread', 'Dois dedos a afastar', 'aproxima (juntar afasta)'],
   ],
   mouse: [
-    ['click', 'Clicar num planeta', 'mostra a informação (no quiz, envia-o para o Sol)'],
-    ['look', 'Arrastar com o rato', 'olha à volta'],
+    ['click', 'Clicar num planeta ou no nome', 'mostra a informação (no quiz, envia-o para o Sol)'],
+    ['mouseDrag', 'Arrastar com o rato', 'olha à volta'],
+    ['wheel', 'Rodar a roda do rato', 'aproxima ou afasta'],
   ],
 };
 
@@ -140,14 +167,15 @@ document.querySelector('#hud .hud-space')?.after(helpButton);
 // --- Tutorial -----------------------------------------------------------------------------------
 
 /**
- * Começa o tutorial do input atual (mãos ou toque). Sem passos para o input, não faz nada.
- * @param {boolean} [force] mesmo que já tenha sido visto nesta sessão (botão "Rever o tutorial")
+ * Começa o tutorial do input atual (mãos, toque ou rato).
+ * @param {boolean} [force] mesmo que já tenha sido visto neste browser (botão "Rever o tutorial")
  */
 function start(force = false) {
-  const steps = state.input === 'hands' ? STEPS.hands : state.input === 'mobile' ? STEPS.touch : null;
+  const kind = helpKind();
+  const steps = STEPS[kind];
   if (!steps || state.mode !== 'explore') return;
-  if (!force && sessionStorage.getItem(DONE_KEY)) return;
-  sessionStorage.setItem(DONE_KEY, '1');
+  if (!force && tutorialSeen(kind)) return;
+  tutorialSeen(kind, true);
   closeHelp();
   state.steps = steps;
   $card('.guide-hint').hidden = state.input !== 'hands';
@@ -239,7 +267,7 @@ function openHelp() {
     ? `<h3>Comandos de voz</h3><p>Liga o microfone (🎤 em cima) e diz:</p>
        <dl class="help-voice">${VOICE_HELP.map(([say, does]) => `<dt>${say}</dt><dd>${does}</dd>`).join('')}</dl>`
     : '';
-  const replay = state.input === 'mouse' ? '' : '<button class="btn-secondary help-replay" type="button">Rever o tutorial</button>';
+  const replay = '<button class="btn-secondary help-replay" type="button">Rever o tutorial</button>';
   help.innerHTML = `<h2 id="help-title">Como explorar</h2><ul class="help-list">${rows}</ul>${voice}
     <div class="help-actions">${replay}<button class="btn-primary help-close" type="button">Fechar</button></div>`;
   help.querySelector('.help-close').addEventListener('click', closeHelp);
@@ -266,10 +294,13 @@ on(EV.MODE_CHANGE, ({ mode, previous } = {}) => {
 });
 // Câmara falhou: o main.js passa a toque (ecrã tátil) ou rato. O tutorial das mãos deixa de servir.
 on(EV.CAMERA_ERROR, () => {
+  const wasHands = state.input === 'hands';
   state.input = isTouchScreen() ? 'mobile' : 'mouse';
   if (!state.steps) return;
+  // O das mãos não chegou a ser feito: volta a aparecer quando a câmara funcionar.
+  if (wasHands) try { localStorage.removeItem(`${DONE_KEY}hands`); } catch { /* sem armazenamento */ }
   finish(false);
-  start(true);
+  start(); // o do novo input, se ainda não tiver sido visto
 });
 on(EV.HAND_PALMS, ({ done } = {}) => { if (done && state.steps && state.mode === 'explore') finish(false); });
 on(EV.VOICE_COMMAND, ({ command } = {}) => { if (command === 'help' && state.mode !== 'menu') openHelp(); });

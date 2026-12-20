@@ -4,7 +4,8 @@
  * É o único módulo que muda de modo: os outros pedem com `mode-request` e todos ouvem `mode-change`.
  * Inclui o modo rato (clicar num planeta → planet-selected).
  * Também liga o HUD: indicador da mão, botão do narrador e botão de som.
- * Emite: app-start, mode-change, planet-selected (source 'mouse'), planet-deselected, audio-toggle, narrator-toggle
+ * Emite: app-start, mode-change, planet-selected (source 'mouse'), planet-deselected, camera-zoom (roda do rato),
+ *        audio-toggle, narrator-toggle
  * Consome: mode-request, voice-command (quiz/explore), camera-error, hand-status, orbits-state
  * Teclado: Escape sai do modo atual (quiz → explorar → menu).
  */
@@ -137,6 +138,21 @@ function handleCanvasUp(event) {
   else emit(EV.PLANET_DESELECTED, { source: 'mouse' });
 }
 
+/** Limita `v` a ±`max`. */
+const clampAbs = (v, max) => Math.max(-max, Math.min(max, v));
+
+/**
+ * Roda do rato → `camera-zoom`, o mesmo pedido da pinça do telemóvel e das duas mãos: rodar para
+ * cima aproxima. Sem isto, no modo rato não havia forma de aproximar a cena.
+ * @param {WheelEvent} event
+ */
+function handleWheel(event) {
+  if (state.input !== 'mouse' || state.mode === 'menu') return;
+  event.preventDefault(); // senão a página tentava fazer scroll
+  const delta = clampAbs(-event.deltaY * CONFIG.scene.wheelZoomPerPx, CONFIG.scene.wheelZoomMax);
+  if (delta) emit(EV.CAMERA_ZOOM, { delta });
+}
+
 /** Mão de "clicar" sobre um planeta: mostra que ali há alguma coisa para escolher. */
 function handleCanvasMove(event) {
   if (event.pointerType !== 'mouse' || mouseDown) return;
@@ -238,6 +254,7 @@ const bindCanvas = () => {
   scene.canvas.addEventListener('pointerdown', handleCanvasDown);
   scene.canvas.addEventListener('pointerup', handleCanvasUp);
   scene.canvas.addEventListener('pointermove', handleCanvasMove);
+  scene.canvas.addEventListener('wheel', handleWheel, { passive: false });
 };
 if (scene.hasLoaded) bindCanvas();
 else scene.addEventListener('loaded', bindCanvas, { once: true });

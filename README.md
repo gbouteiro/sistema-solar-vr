@@ -40,8 +40,9 @@ Gonçalo Outeiro e Simão
 - Dois dedos a afastar ou a juntar para o zoom.
 
 ### Ajuda e conforto
-- Tutorial de 5 passos depois de "Começar", com uma versão para as mãos e outra para o toque. Cada
-  passo só avança quando o gesto é feito. Pode ser saltado e só aparece uma vez por sessão.
+- Tutorial depois de "Começar", com uma versão para as mãos, outra para o toque e outra para o rato.
+  Cada passo só avança quando o gesto é feito. Pode ser saltado e só aparece na primeira visita com
+  cada forma de interagir; depois revê-se pelo botão **?**.
 - Botão **?** no HUD com todos os gestos do modo em uso e os comandos de voz, e a opção de rever o
   tutorial.
 - O HUD mostra o estado da mão, a pausa das órbitas e o microfone a ouvir. Tem botões para silenciar o
@@ -84,7 +85,8 @@ Carregar no 🎤 do HUD para ligar o microfone. O microfone nunca fica ligado se
 | «ajuda» | abre a ajuda |
 
 ### Rato e teclado
-Num computador sem webcam, clicar num planeta mostra a informação e arrastar olha à volta. A tecla
+Num computador sem webcam, clicar num planeta (ou no nome dele) mostra a informação, arrastar olha à
+volta e a roda do rato aproxima ou afasta. A tecla
 **Escape** fecha a ajuda ou o tutorial e, depois, sai do modo atual.
 
 ## Correr localmente

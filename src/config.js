@@ -20,6 +20,8 @@ export const CONFIG = {
     minPlanetRadius: 0.2,      // nenhum planeta abaixo disto: tem de ser fácil de "agarrar" com a mão
     minDiscPx: 5,              // raio mínimo de um planeta no ecrã (px): na vista geral Mercúrio tinha 2
     mouseTolerancePx: 24,      // folga à volta dos planetas ao clicar com o rato (planetAt)
+    wheelZoomPerPx: 0.001,     // zoom com a roda do rato: delta do camera-zoom por píxel de deltaY…
+    wheelZoomMax: 0.15,        // …limitado a isto por evento (um touchpad manda deltas enormes)
     orbitSpeed: 20,            // dias terrestres por segundo real (Terra: 1 volta em ~18 s)
     spinSpeed: 0.5,            // fator sobre a rotação própria real (só visual)
     textureSize: 384,          // largura das texturas dos planetas (altura = metade); 512 passava os 500 ms no arranque

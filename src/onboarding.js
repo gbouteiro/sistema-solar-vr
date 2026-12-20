@@ -276,7 +276,9 @@ function openHelp() {
   if (state.steps) finish(false);
   help.hidden = false;
   helpButton.setAttribute('aria-expanded', 'true');
-  help.querySelector('.help-close').focus();
+  // Foco no "Fechar" (teclado e leitores de ecrã), mas sem o browser descer até ele: a ajuda lê-se de cima.
+  help.querySelector('.help-close').focus({ preventScroll: true });
+  help.scrollTop = 0;
 }
 
 function closeHelp() {

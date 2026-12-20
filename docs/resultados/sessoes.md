@@ -132,12 +132,14 @@ experiência de VR e jogos (P2) deu a nota mais alta. Entre os três sem experi�
 
 Heurísticas de *10 Usability Heuristics Applied to Virtual Reality* (NN/g) e recomendações de *The
 Usability of Augmented Reality* (NN/g). Gravidade de 0 (não é problema) a 4 (catástrofe).
+A avaliação completa, heurística a heurística (o que a aplicação cumpre e o que falha), está em
+[`heuristicas.md`](heuristicas.md).
 
 | # | Problema | Quem | Heurística | Grav. |
 |---|---|---|---|---|
-| 1 | A pinça falha quando a mão está demasiado perto ou sai da imagem, e as pessoas não percebem porquê. O indicador da mão no HUD existe, mas quem não tinha experiência não olhou para ele. | P1, P3, P4 | Visibilidade do estado do sistema; feedback na entrada por gestos (AR) | 3 |
+| 1 | A pinça falha quando a mão está demasiado perto ou sai da imagem, e as pessoas não percebem porquê. O indicador da mão no HUD existe, mas quem não tinha experiência não olhou para ele. | P1, P3, P4 | Visibilidade do estado do sistema; considerar o contexto e as limitações do utilizador (AR) | 3 |
 | 2 | O zoom com duas mãos esquece-se depois do tutorial ou faz-se ao contrário. | P1, P3, P4 | Reconhecer em vez de recordar | 3 |
-| 3 | Cansaço nos braços e ombros nas tarefas mais longas (zoom e quiz). | P1, P3, P4 | Ergonomia / "gorilla arm" (AR) | 3 |
+| 3 | Cansaço nos braços e ombros nas tarefas mais longas (zoom e quiz). | P1, P3, P4 | Considerar o contexto e as limitações do utilizador (AR): cansaço dos braços ("gorilla arm") | 3 |
 | 4 | Não se percebe que a pinça no vazio fecha o painel. | P1, P3 | Controlo e liberdade do utilizador; visibilidade | 2 |
 | 5 | No quiz, largar o planeta em cima do Sol mas fora do anel não conta, e não há mensagem a dizer porquê. | P1, P3 | Correspondência com o mundo real; ajudar a reconhecer e recuperar de erros | 2 |
 | 6 | Abrir as duas mãos sem querer faz sair do quiz sem confirmação. | P2 | Prevenção de erros | 2 |

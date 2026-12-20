@@ -186,9 +186,9 @@ button, input { font: inherit; }
 .hud-icon { display: grid; place-items: center; width: 2.9rem; padding: 0; }
 .hud-icon svg { width: 1.6rem; height: 1.6rem; }
 #hud-sound svg .fill { fill: currentColor; }
-#hud-sound .wave, #hud-sound .mute { transition: opacity 0.2s, transform 0.3s var(--ease-spring); transform-origin: 12px 12px; }
-#hud-sound .mute, #hud-sound[aria-pressed="true"] .wave { opacity: 0; transform: scale(0.5); }
-#hud-sound[aria-pressed="true"] .mute { opacity: 1; transform: none; }
+:is(#hud-sound, #hud-voice) :is(.wave, .mute) { transition: opacity 0.2s, transform 0.3s var(--ease-spring); transform-origin: 12px 12px; }
+:is(#hud-sound, #hud-voice) .mute, :is(#hud-sound, #hud-voice)[aria-pressed="true"] .wave { opacity: 0; transform: scale(0.5); }
+:is(#hud-sound, #hud-voice)[aria-pressed="true"] .mute { opacity: 1; transform: none; }
 
 /* ---------- Avisos ---------- */
 #toast, .notice {
@@ -223,6 +223,132 @@ button, input { font: inherit; }
 #hand-preview video,
 #hand-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
 /* /F2 */
+
+/* F5 (Pessoa A) — modo telemóvel.
+   O canvas trata ele próprio dos dedos (arrastar a vista, toque longo, pinça de zoom): sem isto o
+   browser fazia zoom à página na pinça e mostrava o menu de "guardar imagem" no toque longo. */
+.a-canvas { touch-action: none; -webkit-touch-callout: none; user-select: none; }
+/* Microfone ligado: cor e um anel a pulsar, para nunca se esquecer que está a ouvir. */
+#hud-mic[aria-pressed="true"] { color: var(--space); background: var(--ice); animation: listening 1.6s ease-out infinite; }
+@keyframes listening { from { box-shadow: 0 0 0 0 rgba(159, 219, 224, 0.6); } to { box-shadow: 0 0 0 0.8rem rgba(159, 219, 224, 0); } }
+/* Última frase ouvida: logo abaixo do HUD (o fundo do ecrã é dos avisos e do quiz). */
+#voice-heard { grid-area: mid; place-self: start center; }
+#voice-heard.is-problem { box-shadow: inset 0 0 0 2px var(--bad); }
+/* Som falhou (audio.js): em cima e não em baixo, porque sem internet a câmara falha ao mesmo tempo e o
+   aviso dela ocupa o fundo do ecrã. */
+#audio-notice { grid-area: mid; place-self: start center; box-shadow: inset 0 0 0 2px var(--bad); }
+
+/* Órbitas em pausa: cor do Sol, para se notar que a cena está parada de propósito. */
+#hud-paused { display: flex; align-items: center; gap: 0.45rem; color: var(--sol); box-shadow: inset 0 0 0 2px var(--sol); }
+#hud-paused[hidden] { display: none; }
+#hud-paused svg { width: 1.2rem; height: 1.2rem; }
+#hud-paused .fill { fill: currentColor; }
+
+/* Tutorial e ajuda (onboarding.js): cartões no meio da grelha, por cima dos avisos do fundo. */
+.guide-card {
+  grid-area: mid;
+  place-self: end center;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  width: min(27rem, 100%);
+  padding: 1.2rem 1.4rem;
+  border-radius: 1.2rem;
+  /* Quase opaco: o painel 3D do planeta pode estar por trás e as letras misturavam-se. */
+  background: rgba(8, 10, 26, 0.96);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: center;
+  pointer-events: auto;
+  animation: appear 0.5s var(--ease-out) both;
+}
+.guide-count { margin: 0; color: var(--ink-dim); font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; }
+.guide-text { margin: 0; font-size: 1.3rem; font-weight: 600; line-height: 1.35; }
+.guide-hint { margin: 0; color: var(--ink-dim); font-size: 0.95rem; }
+#ui .guide-icon svg { width: 4.6rem; height: 4.6rem; stroke-width: 2.6; }
+#ui .guide-icon .move { stroke: var(--ice); animation: nudge 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+#ui .guide-icon .spin { animation: spin 1.2s linear infinite; }
+@keyframes nudge { 50% { opacity: 0.35; transform: scale(0.9); } }
+/* Passo feito: verde e um salto curto, antes de passar ao seguinte. */
+.guide-card.is-done .guide-icon, .guide-card.is-done .guide-text { color: var(--good); }
+.guide-card.is-done .guide-icon { animation: done 0.5s var(--ease-spring); }
+@keyframes done { 40% { transform: scale(1.2); } }
+.help-card { place-self: center; justify-items: stretch; width: min(34rem, 100%); max-height: 100%; overflow: auto; text-align: left; }
+.help-card h2 { margin: 0; font-size: 1.6rem; }
+.help-card h3 { margin: 0.4rem 0 0; font-size: 1.1rem; }
+.help-card p { margin: 0; color: var(--ink-dim); }
+.help-list { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; }
+.help-list li { display: flex; align-items: center; gap: 0.9rem; line-height: 1.3; }
+.help-list strong { display: block; }
+#ui .help-list .guide-icon svg { width: 2.8rem; height: 2.8rem; }
+.help-voice { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 0.8rem; margin: 0; }
+.help-voice dt { font-weight: 700; }
+.help-voice dd { margin: 0; color: var(--ink-dim); }
+@media (max-width: 30rem) { .help-voice { grid-template-columns: 1fr; gap: 0.1rem; } .help-voice dd { margin-bottom: 0.4rem; } }
+.help-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; margin-top: 0.4rem; }
+/* Telemóvel ao alto: com o ?, o microfone e o narrador o HUD já não cabia. O nome do modo sai (o quiz
+   tem o seu próprio painel) e os botões encolhem um pouco, sem ficarem abaixo de ~40 px para o dedo. */
+@media (max-width: 30rem) {
+  #hud { gap: 0.35rem; }
+  #hud-mode { display: none; }
+  #hud-paused { width: 2.55rem; min-height: 2.55rem; justify-content: center; padding: 0; }
+  #hud-paused span { display: none; }
+  #hud .hud-icon { width: 2.55rem; min-height: 2.55rem; }
+  #hud-menu { min-height: 2.55rem; padding: 0 0.9rem; }
+  /* Tutorial mais baixo: ao alto os planetas de dentro ficam a meio do ecrã, mesmo por trás do cartão. */
+  .guide-card:not(.help-card) { gap: 0.35rem; padding: 0.8rem 1rem; }
+  #ui .guide-card:not(.help-card) .guide-icon svg { width: 3rem; height: 3rem; }
+  .guide-text { font-size: 1.1rem; }
+}
+/* Ecrã ao alto: o painel do planeta abre como folha em baixo (info-panel.js usa a mesma regra, largura
+   menor que altura) e ficava por trás do tutorial, logo a partir do passo "toca num planeta". O cartão
+   sobe para logo abaixo do HUD, onde a folha nunca chega. */
+@media (orientation: portrait) {
+  .guide-card:not(.help-card) { place-self: start center; }
+}
+/* Cartão compacto (desenho pequeno à esquerda, texto alinhado à esquerda) quando falta espaço: ao alto
+   e baixo (≤ ~760 px), onde a folha começa mais acima e o cartão em coluna ainda lhe tocava, e com o
+   telemóvel deitado. A disposição das linhas vem a seguir, para cada caso. */
+@media (orientation: portrait) and (max-height: 47.5rem), (max-height: 480px) and (min-aspect-ratio: 4/5) {
+  #ui .guide-card:not(.help-card) {
+    justify-items: start;
+    align-items: center;
+    gap: 0.15rem 0.8rem;
+    padding: 0.55rem 0.9rem;
+    text-align: left;
+  }
+  #ui .guide-card:not(.help-card) .guide-icon { grid-area: icon; }
+  #ui .guide-card:not(.help-card) .guide-icon svg { width: 2.6rem; height: 2.6rem; }
+  .guide-card:not(.help-card) .guide-count { grid-area: count; }
+  .guide-card:not(.help-card) .guide-text { grid-area: text; font-size: 1rem; line-height: 1.25; }
+  .guide-card:not(.help-card) .guide-hint { grid-area: hint; }
+  .guide-card:not(.help-card) .guide-skip { grid-area: skip; min-height: 2.5rem; padding: 0 0.9rem; font-size: 0.95rem; }
+}
+/* Ao alto: contador e "Saltar" na mesma linha, para o cartão ficar o mais baixo possível. */
+@media (orientation: portrait) and (max-height: 47.5rem) {
+  #ui .guide-card:not(.help-card) { grid-template: "icon count skip" auto "icon text text" auto "icon hint hint" auto / auto 1fr auto; }
+}
+/* Deitado: a área do meio vai até à margem direita, por isso o cartão centrado nela ficava descaído
+   para a direita, por cima dos planetas e da informação (que abre à direita). Passa para a coluna da
+   esquerda, que no modo explorar está vazia (é a da pergunta do quiz), por cima do "Jogar quiz". */
+@media (max-height: 480px) and (min-aspect-ratio: 4/5) {
+  #ui .guide-card:not(.help-card) {
+    grid-area: top;
+    place-self: end stretch;
+    grid-template: "count count" auto "icon text" auto "icon hint" auto "skip skip" auto / auto 1fr;
+  }
+  .guide-card:not(.help-card) .guide-skip { margin-top: 0.35rem; }
+  /* A câmara das mãos ficava no canto inferior direito, por cima da informação (que abre à direita).
+     A explorar passa para a coluna da esquerda, ao lado do "Jogar quiz"; no quiz não há informação e
+     o "Sair do quiz" ocupa a coluna toda, por isso fica onde estava. */
+  body[data-mode="explore"] #hand-preview { grid-area: bl; place-self: end end; width: 6.5rem; }
+}
+/* Ao alto, a informação é uma folha que acaba 96 px acima do fundo (config.infoPanel.sheetBottomPx):
+   a câmara das mãos tem de caber por baixo dela, ao lado do botão do quiz. */
+@media (max-aspect-ratio: 4/5) {
+  #hand-preview { width: 6.5rem; }
+}
+/* /F5 */
 
 /* ---------- Ecrãs pequenos ---------- */
 /* Retrato: o Sol fica em cima (src/stage.js) e o texto em baixo; os avisos ocupam uma linha própria. */

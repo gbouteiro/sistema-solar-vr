@@ -20,45 +20,45 @@ experiência com base nas heurísticas de VR/AR que serão avaliadas na Fase 6.
 ## Tarefas (≈ 1 commit cada)
 
 ### 5.1 Modo telemóvel (`mobile-fallback.js`)
-- [ ] Ativa-se com `app-start {input:'mobile'}` ou automaticamente após `camera-error`
-- [ ] **Giroscópio**: `look-controls` do A-Frame usa a orientação do dispositivo; no iOS pedir `DeviceOrientationEvent.requestPermission()` dentro do clique "Começar"
-- [ ] **Toque** num planeta → `planet-selected {source:'touch'}`; toque longo (500 ms) → `planet-grab`, arrastar, largar → `planet-release` (o quiz funciona igual)
-- [ ] **Pinch com dois dedos** no ecrã → `camera-zoom {delta}`
-- [ ] **Gaze** (opcional, para Cardboard): retículo central; olhar fixo `config.mobile.gazeMs` num planeta → `planet-selected {source:'gaze'}` com anel de progresso
-- [ ] Remover o fallback de rato de debug quando o modo é `mobile` (não duplicar eventos)
+- [x] Ativa-se com `app-start {input:'mobile'}` ou automaticamente após `camera-error` (só em ecrãs táteis; num computador fica o rato do `main.js`)
+- [x] **Giroscópio**: `look-controls` do A-Frame usa a orientação do dispositivo; no iOS pedir `DeviceOrientationEvent.requestPermission()` dentro do clique "Começar" (janela do A-Frame desligada; precisa de https)
+- [x] **Toque** num planeta → `planet-selected {source:'touch'}`; toque longo (500 ms) → `planet-grab`, arrastar, largar → `planet-release` (o quiz funciona igual)
+- [x] **Pinch com dois dedos** no ecrã → `camera-zoom {delta}`
+- [ ] ~~**Gaze** (opcional, para Cardboard): retículo central; olhar fixo `config.mobile.gazeMs` num planeta → `planet-selected {source:'gaze'}` com anel de progresso~~ — não feito: sem modo VR/Cardboard ativo, o toque cobre o mesmo caso
+- [x] Remover o fallback de rato de debug quando o modo é `mobile` (não duplicar eventos)
 
 ### 5.2 Comandos de voz (`voice-commands.js`)
-- [ ] `SpeechRecognition`/`webkitSpeechRecognition`, `lang='pt-PT'`, contínuo; botão 🎤 no HUD liga/desliga (o microfone nunca está ligado sem o utilizador saber)
-- [ ] Gramática simples por palavras-chave (sem acentos, minúsculas): "mostra/vai para <planeta>" → `planet-focus` + `planet-selected {source:'voice'}`; "quiz/jogo" → `mode-request quiz`; "explorar" → `mode-request explore`; "pausa/parar", "continua"; "repete"; "ajuda"
-- [ ] Emite `voice-command`; mostra no HUD a última frase reconhecida (feedback)
-- [ ] Browser sem suporte (Firefox) → esconder o botão 🎤 e não dar erro
+- [x] `SpeechRecognition`/`webkitSpeechRecognition`, `lang='pt-PT'`, contínuo; botão 🎤 no HUD liga/desliga (o microfone nunca está ligado sem o utilizador saber)
+- [x] Gramática simples por palavras-chave (sem acentos, minúsculas): "mostra/vai para <planeta>" → `planet-focus` + `planet-selected {source:'voice'}`; "quiz/jogo" → `mode-request quiz`; "explorar" → `mode-request explore`; "pausa/parar", "continua" (sem "para", que é preposição); "repete"; "ajuda"
+- [x] Emite `voice-command`; mostra no HUD a última frase reconhecida (feedback)
+- [x] Browser sem suporte (Firefox) → esconder o botão 🎤 e não dar erro
 
 ### 5.3 Onboarding (`onboarding.js`)
-- [ ] Tutorial curto (≤ 45 s) após "Começar" no modo mãos, com passos que só avançam quando o gesto é feito: 1) "Levanta a mão" (espera `hand-status`), 2) "Aponta para a Terra", 3) "Faz pinça para a agarrar", 4) "Larga", 5) "Duas mãos em pinça e afasta-as para fazer zoom"
-- [ ] Ilustrações dos gestos desenhadas em SVG/CSS (sem imagens externas)
-- [ ] Botão "Saltar tutorial"; não repetir na mesma sessão; versão adaptada para o modo telemóvel
-- [ ] Botão "?" no HUD para rever os gestos a qualquer momento (heurística "ajuda e documentação")
+- [x] Tutorial curto (≤ 45 s) após "Começar" no modo mãos, com passos que só avançam quando o gesto é feito: 1) "Levanta a mão" (espera `hand-status`), 2) "Aponta para a Terra", 3) "Faz pinça para a agarrar", 4) "Larga", 5) "Duas mãos em pinça e afasta-as para fazer zoom"
+- [x] Ilustrações dos gestos desenhadas em SVG/CSS (sem imagens externas)
+- [x] Botão "Saltar tutorial"; só aparece na primeira visita com cada input (guardado no browser); versão adaptada para o modo telemóvel e outra para o rato
+- [x] Botão "?" no HUD para rever os gestos a qualquer momento (heurística "ajuda e documentação")
 
 ### 5.4 Polimento UX (lista orientada pelas heurísticas NN/g VR/AR)
-- [ ] Visibilidade do estado: HUD consistente; indicador de "a ouvir" no microfone; indicador de pausa
-- [ ] Conforto: nenhuma animação de câmara brusca (`planet-focus` com easing ≥ 800 ms); sem movimento automático da câmara sem pedido
+- [x] Visibilidade do estado: HUD consistente; indicador de "a ouvir" no microfone; indicador de pausa (carregar nele retoma)
+- [x] Conforto: nenhuma animação de câmara brusca (`planet-focus` com easing ≥ 800 ms); sem movimento automático da câmara fora do menu (no menu a câmara deriva devagar, e para com "reduzir movimento" do sistema)
 - [ ] Legibilidade: tamanhos de texto 3D/2D revistos a 1,5–2 m do ecrã; contraste
-- [ ] Controlo e liberdade: botão "Menu" sempre visível; "Escape" sai de qualquer modo
-- [ ] Mensagens de erro todas em PT-PT e com solução
-- [ ] Publicar em **GitHub Pages** (HTTPS, necessário para a câmara noutros dispositivos) e pôr o link no README
+- [x] Controlo e liberdade: botão "Menu" sempre visível; "Escape" sai de qualquer modo (fecha primeiro a ajuda ou o tutorial)
+- [x] Mensagens de erro todas em PT-PT e com solução (câmara, microfone, giroscópio sem https, som)
+- [x] Publicar em **GitHub Pages** (HTTPS, necessário para a câmara noutros dispositivos) e pôr o link no README
 
 ### 5.5 Fecho
-- [ ] `README.md` final: descrição, link GitHub Pages, como correr localmente, gestos e comandos de voz, compatibilidade de browsers, estrutura, créditos das bibliotecas, nota sobre uso de IA (ligar a `docs/registo-ia.md`)
-- [ ] Checklist; `registo-ia.md`; PR
+- [x] `README.md` final: descrição, link GitHub Pages, como correr localmente, gestos e comandos de voz, compatibilidade de browsers, estrutura, créditos das bibliotecas (a nota sobre uso de IA ficou para o relatório)
+- [x] Checklist · [ ] `registo-ia.md` · [x] descrição do PR
 
 ## Critérios de aceitação
 1. No telemóvel (Android Chrome), via GitHub Pages: olhar à volta com o giroscópio, tocar para selecionar, arrastar para o quiz.
 2. Comandos de voz principais funcionam em Chrome desktop com ≥ 80 % de reconhecimento numa sala calma.
-3. Um utilizador novo aprende os 4 gestos pelo tutorial sem ajuda humana.
+3. Um utilizador novo aprende os gestos (apontar, pinça, largar, zoom) pelo tutorial sem ajuda humana.
 4. Nenhuma regressão nas Fases 1–4 (repetir os critérios de aceitação delas).
 
 ## Testes manuais
-- [ ] Android Chrome · [ ] iOS Safari (giroscópio com permissão) · [ ] desktop sem webcam · [ ] Firefox (sem voz)
+- [x] Android Chrome · [ ] iOS Safari (giroscópio com permissão) · [x] desktop sem webcam · [ ] Firefox (sem voz)
 - [ ] Tutorial do início ao fim com uma pessoa que nunca viu a app
 
 ## Prompt sugerido para o agente

@@ -3,7 +3,7 @@
  * Componente A-Frame `hand-cursor`: um anel 3D que segue o indicador (eventos `hand-move`),
  * deteta planetas por raycast a partir da câmara e permite agarrá-los com pinça, trazê-los para
  * perto, movê-los com a mão e largá-los. Faz também o zoom da cena (move o `#rig`).
- * Emite: planet-hover, planet-grab, planet-release, planet-selected (source 'hand')
+ * Emite: planet-hover, planet-grab, planet-release, planet-selected e planet-deselected (source 'hand')
  * Consome: app-start, mode-change, hand-move, hand-pinch-start, hand-pinch-end, hand-zoom,
  *          camera-zoom, hand-status
  * Usa a API de `solar-system.js` (CONTRATOS.md §5): highlight, detachPlanet, reattachPlanet.
@@ -120,8 +120,19 @@ AFRAME.registerComponent('hand-cursor', {
    */
   onPinchStart({ hand }) {
     if (!this.active || this.mode === 'menu' || this.grab) return;
-    if (hand !== this.primary || !this.hoverId) return;
-    this.grabPlanet(this.hoverId, hand);
+    if (hand !== this.primary) return;
+    // Pinça no vazio fecha a informação do planeta, como tocar ou clicar no vazio.
+    if (!this.hoverId) emit(EV.PLANET_DESELECTED, { source: 'hand' });
+    else this.grabPlanet(this.hoverId, hand);
+  },
+
+  /**
+   * Ecrã pequeno (telemóvel)? Aí o planeta agarrado e o painel de informação não cabem os dois, e a
+   * informação só abre ao largar. Num computador há espaço e abre logo ao agarrar.
+   * @returns {boolean}
+   */
+  infoOnRelease() {
+    return window.matchMedia('(pointer: coarse)').matches;
   },
 
   /**
@@ -155,7 +166,8 @@ AFRAME.registerComponent('hand-cursor', {
     };
     this.setHover(null);
     emit(EV.PLANET_GRAB, { id });
-    emit(EV.PLANET_SELECTED, { id, source: 'hand' });
+    if (this.infoOnRelease()) emit(EV.PLANET_DESELECTED, { source: 'hand' }); // fecha a que estiver aberta
+    else emit(EV.PLANET_SELECTED, { id, source: 'hand' });
   },
 
   /**
@@ -168,6 +180,9 @@ AFRAME.registerComponent('hand-cursor', {
     this.grab = null;
     if (this.mode !== 'quiz') this.solar()?.reattachPlanet(id, { animate: true });
     emit(EV.PLANET_RELEASE, { id, x, y });
+    // No telemóvel, a explorar, a informação abre agora, enquanto o planeta volta à órbita (no quiz,
+    // largar é responder).
+    if (this.mode === 'explore' && this.infoOnRelease()) emit(EV.PLANET_SELECTED, { id, source: 'hand' });
   },
 
   /**
@@ -203,51 +218,22 @@ AFRAME.registerComponent('hand-cursor', {
   },
 
   /**
-   * Procura o planeta sob o cursor: raycast exato e, se falhar, o planeta cujo disco no ecrã está
-   * a menos de `hitRadiusPx` — Mercúrio visto de longe tem 2–3 píxeis, impossível de acertar à mão.
+   * Procura o planeta sob o cursor: o nome dele ou o disco no ecrã, com a folga de `hitRadiusPx`
+   * (Mercúrio visto de longe tem 2–3 píxeis, impossível de acertar à mão). A escolha é a mesma do
+   * rato e do toque (`planetAt` do solar-system); o planeta agarrado não conta.
    * @returns {{id: string, point: THREE.Vector3}|null}
    */
   pick() {
     const scene = this.el.sceneEl;
-    const cam = scene.camera;
-    this.raycaster.setFromCamera(this.ndc, cam);
-    const targets = [];
-    scene.querySelectorAll('.interactable').forEach((el) => {
-      if (el !== this.grab?.el && el.object3D) targets.push(el.object3D);
-    });
-    const hit = this.raycaster.intersectObjects(targets, true)[0];
-    if (hit) {
-      let o = hit.object;
-      while (o && !o.el?.dataset?.planetId) o = o.parent;
-      if (o) return { id: o.el.dataset.planetId, point: hit.point };
-    }
-
-    // Tolerância em píxeis à volta do disco projetado de cada planeta.
-    const canvas = scene.canvas;
-    const halfH = canvas.clientHeight / 2;
-    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
-    const camPos = cam.getWorldPosition(this.tmp2);
-    let best = null;
-    let bestGap = H.hitRadiusPx;
-    for (const obj of targets) {
-      const el = obj.el;
-      const id = el?.dataset?.planetId;
-      if (!id) continue;
-      const center = obj.getWorldPosition(new THREE.Vector3());
-      const depth = center.distanceTo(camPos);
-      const radius = (el.getAttribute('geometry')?.radius ?? 0) * obj.getWorldScale(this.tmp).x;
-      const screen = center.clone().project(cam);
-      if (screen.z > 1) continue; // atrás da câmara
-      const dx = (screen.x - this.ndc.x) * canvas.clientWidth / 2;
-      const dy = (screen.y - this.ndc.y) * halfH;
-      const radiusPx = (radius / (depth * tanHalfFov)) * halfH;
-      const gap = Math.hypot(dx, dy) - radiusPx;
-      if (gap < bestGap) {
-        bestGap = gap;
-        best = { id, point: center };
-      }
-    }
-    return best;
+    const solar = document.getElementById('solar-system')?.components['solar-system'];
+    const box = scene.canvas?.getBoundingClientRect();
+    if (!solar || !box) return null;
+    const clientX = box.left + ((this.ndc.x + 1) / 2) * box.width;
+    const clientY = box.top + ((1 - this.ndc.y) / 2) * box.height;
+    const exclude = this.grab ? [this.grab.id] : [];
+    const id = solar.planetAt(clientX, clientY, { tolerancePx: H.hitRadiusPx, exclude });
+    if (!id) return null;
+    return { id, point: solar.getPlanetEl(id).object3D.getWorldPosition(new THREE.Vector3()) };
   },
 
   /**

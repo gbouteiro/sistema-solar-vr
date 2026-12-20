@@ -884,33 +884,14 @@ AFRAME.registerComponent('quiz', {
   },
 
   /**
-   * Planeta sob o ponteiro, com folga de `clickTolerancePx` à volta do disco. O Sol fica de fora:
-   * não é resposta e tapava Mercúrio quando este passa à frente.
+   * Planeta sob o ponteiro (nome ou disco), com a folga do rato ou, com o dedo, a do toque, que tapa
+   * muito mais. O Sol fica de fora: não é resposta e tapava Mercúrio quando este passa à frente.
    * @param {PointerEvent} e
    * @returns {string|null}
    */
   planetAtPointer(e) {
-    const { camera, canvas } = this.el.sceneEl;
-    const box = canvas.getBoundingClientRect();
-    const camPos = camera.getWorldPosition(new THREE.Vector3());
-    const pxPerUnit = box.height / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-    let best = null;
-    let bestGap = Q.clickTolerancePx;
-    for (const { id, tipo } of PLANETS) {
-      if (tipo === 'estrela') continue;
-      const radius = this.measurePlanet(id, this.tmp);
-      const radiusPx = (radius / this.tmp.distanceTo(camPos)) * pxPerUnit;
-      this.tmp.project(camera);
-      if (this.tmp.z > 1) continue; // atrás da câmara
-      const px = box.left + (this.tmp.x + 1) / 2 * box.width;
-      const py = box.top + (1 - this.tmp.y) / 2 * box.height;
-      const gap = Math.hypot(px - e.clientX, py - e.clientY) - radiusPx;
-      if (gap < bestGap) {
-        bestGap = gap;
-        best = id;
-      }
-    }
-    return best;
+    const tolerancePx = e.pointerType === 'touch' ? CONFIG.mobile.tapTolerancePx : CONFIG.scene.mouseTolerancePx;
+    return this.solar()?.planetAt(e.clientX, e.clientY, { tolerancePx, exclude: ['sun'] }) ?? null;
   },
 
   // --- Botões com a mão -----------------------------------------------------------------------

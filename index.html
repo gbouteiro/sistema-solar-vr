@@ -21,9 +21,12 @@
 <body>
 
   <!-- ===================== Cena 3D ===================== -->
-  <!-- vr-mode-ui desligado: a experiência é no ecrã (webcam), não num headset. -->
+  <!-- vr-mode-ui desligado: a experiência é no ecrã (webcam), não num headset.
+       device-orientation-permission-ui desligado: a janela do A-Frame é em inglês e aparecia em qualquer
+       modo; a autorização do giroscópio (iOS) é pedida pelo mobile-fallback.js no "Começar". -->
   <a-scene id="scene" renderer="antialias: true; colorManagement: true"
-           vr-mode-ui="enabled: false" loading-screen="enabled: false">
+           vr-mode-ui="enabled: false" loading-screen="enabled: false"
+           device-orientation-permission-ui="enabled: false">
 
     <!-- Rig da câmara: o zoom (F2) e o foco em planetas (F1) movem o rig, não a câmara,
          para não lutar com os controlos de olhar (look-controls / giroscópio da F5). -->
@@ -92,7 +95,15 @@
     <header id="hud" hidden>
       <span id="hud-mode" class="hud-item" title="Modo atual">Explorar</span>
       <span id="hud-hand" class="hud-item" title="Estado da mão" data-state="none">Sem mão</span>
+      <!-- Indicador de pausa (só a explorar; o quiz para as órbitas de propósito). Carregar retoma. -->
+      <button id="hud-paused" class="hud-btn" type="button" title="Órbitas em pausa: carrega para retomar" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg><span>Em pausa</span>
+      </button>
       <span class="hud-space"></span>
+      <!-- Narrador à parte do som: dá para calar a voz e manter os sons, ou o contrário. -->
+      <button id="hud-voice" class="hud-btn hud-icon" type="button" aria-pressed="false" aria-label="Silenciar narrador" title="Desligar narrador">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v8A1.500 1.500 0 0 1 19 16h-8l-4.500 3.500V16H5a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 5 5z"/><path class="wave" d="M8 9.500h8M8 12.500h5"/><path class="mute" d="M4 3.500 20 19.500"/></svg>
+      </button>
       <button id="hud-sound" class="hud-btn hud-icon" type="button" aria-pressed="false" aria-label="Silenciar som" title="Desligar som">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wave" d="M15.500 9a4.200 4.200 0 0 1 0 6"/><path class="wave" d="M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="mute" d="m16 9.500 5 5M21 9.500l-5 5"/></svg>
       </button>
@@ -107,6 +118,8 @@
 
     <!-- F3: aviso quando o browser não tem voz pt-PT (narrator.js) -->
     <p id="narrator-notice" class="notice" role="status" aria-live="polite" hidden></p>
+    <!-- F3: aviso quando o som não arranca (audio.js) -->
+    <p id="audio-notice" class="notice" role="alert" hidden></p>
     <!-- /F3 -->
 
     <!-- F4: quiz — a UI 2D (pergunta, pontuação, botões) é criada por src/quiz.js neste #ui -->
@@ -144,9 +157,9 @@
   <!-- /F4 -->
 
   <!-- F5: mobile/voz/onboarding -->
-  <!-- <script type="module" src="src/mobile-fallback.js"></script> -->
-  <!-- <script type="module" src="src/voice-commands.js"></script> -->
-  <!-- <script type="module" src="src/onboarding.js"></script> -->
+  <script type="module" src="src/mobile-fallback.js"></script>
+  <script type="module" src="src/voice-commands.js"></script>
+  <script type="module" src="src/onboarding.js"></script>
   <!-- /F5 -->
 
 </body>

@@ -409,6 +409,30 @@ export function makeGlowTexture(size = 256) {
 }
 
 /**
+ * Disco branco com um ligeiro sombreado, para o tamanho mínimo dos planetas (solar-system.js): a cor
+ * vem do material, e o sombreado evita que pareça uma bolinha chapada ao lado das esferas.
+ * @param {number} [size]
+ * @returns {HTMLCanvasElement}
+ */
+export function makeDiscTexture(size = 64) {
+  const key = `disc@${size}`;
+  if (cache.has(key)) return cache.get(key);
+  const canvas = createCanvas(size, size);
+  const ctx = canvas.getContext('2d');
+  const c = size / 2;
+  // Luz de cima à esquerda, como se viesse do lado do Sol na maior parte da vista geral.
+  const g = ctx.createRadialGradient(c * 0.7, c * 0.7, 0, c, c, c);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(1, '#8a8a8a');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(c, c, c - 1, 0, Math.PI * 2);
+  ctx.fill();
+  remember(key, canvas);
+  return canvas;
+}
+
+/**
  * Rótulo de texto (nome do planeta) para um sprite, na fonte e na cor da interface, com um halo escuro
  * suave: lê-se sobre o céu e por cima do Sol sem o contorno grosso de legenda. Desenhado em canvas para
  * não depender de fontes descarregadas (o componente `text` do A-Frame vai buscar a fonte a um CDN).

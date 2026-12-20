@@ -18,6 +18,10 @@ export const CONFIG = {
     radiusScale: 0.25,         // raio = radiusScale * (raioKm / raio da Terra)^radiusPower
     radiusPower: 0.55,
     minPlanetRadius: 0.2,      // nenhum planeta abaixo disto: tem de ser fácil de "agarrar" com a mão
+    minDiscPx: 5,              // raio mínimo de um planeta no ecrã (px): na vista geral Mercúrio tinha 2
+    mouseTolerancePx: 24,      // folga à volta dos planetas ao clicar com o rato (planetAt)
+    wheelZoomPerPx: 0.001,     // zoom com a roda do rato: delta do camera-zoom por píxel de deltaY…
+    wheelZoomMax: 0.15,        // …limitado a isto por evento (um touchpad manda deltas enormes)
     orbitSpeed: 20,            // dias terrestres por segundo real (Terra: 1 volta em ~18 s)
     spinSpeed: 0.5,            // fator sobre a rotação própria real (só visual)
     textureSize: 384,          // largura das texturas dos planetas (altura = metade); 512 passava os 500 ms no arranque
@@ -94,6 +98,7 @@ export const CONFIG = {
     planetVolume: -4,          // som característico de cada planeta (planet-selected)
     planetReverbS: 3,          // reverberação dos planetas: mais curta do que a do ambiente, soa "mais perto"
     holdVolume: -20,           // som contínuo enquanto um planeta está agarrado: discreto
+    noticeMs: 9000,            // aviso de que o som não arrancou: tempo para ler e perceber o que fazer
     sfxVolume: -10,            // efeitos de feedback (hover, grab, correct, …)
     sfxMinGapMs: { hover: 150, zoom: 300, default: 60 }, // intervalo mínimo entre repetições do mesmo efeito
     duckVolume: -36,           // ambiente enquanto o narrador fala: baixa para a voz se perceber
@@ -162,7 +167,6 @@ export const CONFIG = {
     perfectBursts: 4,          // 5 em 5: lançamentos de estrelas extra…
     perfectBurstGapMs: 420,
     perfectBurstSpeed: 95,     // …mais longe, para saírem de trás do cartão
-    clickTolerancePx: 24,      // folga à volta dos planetas ao clicar: Mercúrio tem 2–3 píxeis
     clickMaxMovePx: 8,         // mexer mais do que isto é arrastar a vista, não clicar
     pinchClickGapMs: 500,      // intervalo mínimo entre cliques por pinça: uma falha de deteção repete a pinça
     endPinchGuardMs: 700,      // o ecrã final ignora pinças até se ver (o visitante podia ir a um planeta)
@@ -206,6 +210,23 @@ export const CONFIG = {
   },
 
   // === F5 (Pessoa A) — telemóvel / voz ===
-  // (por preencher na Fase 5: gazeMs, …)
-  mobile: {},
+  mobile: {
+    longPressMs: 500,          // dedo parado este tempo sobre um planeta → agarrá-lo
+    tapMaxMovePx: 10,          // mexer mais do que isto é arrastar a vista, não tocar
+    tapTolerancePx: 40,        // folga à volta dos planetas: a ponta do dedo é bem maior do que Mercúrio
+    pinchMinDelta: 0.01,       // variações relativas da distância entre dedos menores do que isto são ignoradas
+    vibrateMs: 30,             // vibração curta a confirmar que o planeta foi agarrado (se o aparelho vibrar)
+    noticeMs: 7000,            // tempo do aviso quando o giroscópio não fica disponível
+    recenterDelayMs: 400,      // depois de rodar o ecrã, recentra-se outra vez passado este tempo
+  },
+  onboarding: {
+    stepPauseMs: 900,          // passo feito: fica verde este tempo antes do seguinte
+    doneMs: 4000,              // a mensagem final fica visível este tempo
+    lookAngle: 0.35,           // rodar a vista este ângulo (rad, ≈ 20°) conclui o passo "olhar à volta"
+    zoomToComplete: 0.25,      // zoom acumulado (soma dos deltas) que conclui o passo do zoom
+  },
+  voice: {
+    heardMs: 3500,             // tempo que a frase ouvida fica por baixo do HUD
+    problemMs: 8000,           // erros do microfone ficam mais tempo: há uma coisa a fazer
+  },
 };

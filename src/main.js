@@ -2,15 +2,21 @@
  * main.js — Fase 1 (Pessoa A)
  * Arranque da aplicação e máquina de modos `menu → explore ⇄ quiz`.
  * É o único módulo que muda de modo: os outros pedem com `mode-request` e todos ouvem `mode-change`.
- * Inclui o fallback de debug com rato (clicar num planeta → planet-selected).
- * Também liga o HUD: indicador da mão e botão de som.
- * Emite: app-start, mode-change, planet-selected (source 'mouse'), audio-toggle
- * Consome: mode-request, voice-command (quiz/explore), camera-error, hand-status
+ * Inclui o modo rato (clicar num planeta → planet-selected).
+ * Também liga o HUD: indicador da mão, botão do narrador e botão de som.
+ * Emite: app-start, mode-change, planet-selected (source 'mouse'), planet-deselected, camera-zoom (roda do rato),
+ *        audio-toggle, narrator-toggle
+ * Consome: mode-request, voice-command (quiz/explore), camera-error, hand-status, orbits-state
+ * Teclado: Escape sai do modo atual (quiz → explorar → menu).
  */
 import { EV, emit, on } from './events.js';
+import { CONFIG } from './config.js';
 
 /** Modos válidos e o texto que o HUD mostra para cada um. */
 const MODE_LABELS = { menu: 'Menu', explore: 'Explorar', quiz: 'Quiz' };
+
+/** Mexer o rato mais do que isto entre carregar e largar é arrastar a vista, não clicar (px). */
+const CLICK_MAX_MOVE_PX = 8;
 
 /** Quanto tempo a mensagem de erro fica visível (ms). Longa: o visitante pode estar longe do ecrã. */
 const TOAST_MS = 8000;
@@ -24,11 +30,16 @@ const CAMERA_ERROR_MESSAGES = {
 };
 const FALLBACK_HINT = ' Entretanto, podes continuar com o rato ou o toque.';
 
+/** Sem https (ex.: telemóvel a abrir o portátil pela rede local) o browser nem chega a pedir a câmara. */
+const INSECURE_MESSAGE = 'A câmara e o movimento do telemóvel só funcionam com a página aberta em https://.';
+
 const state = {
   mode: 'menu',
   /** @type {'hands'|'mobile'|'mouse'|null} input em uso; muda para 'mouse' se a câmara falhar */
   input: null,
   muted: false,
+  narratorMuted: false,
+  paused: false,
 };
 
 const ui = {
@@ -39,6 +50,8 @@ const ui = {
   hudMenu: document.getElementById('hud-menu'),
   hudHand: document.getElementById('hud-hand'),
   hudSound: document.getElementById('hud-sound'),
+  hudVoice: document.getElementById('hud-voice'),
+  hudPaused: document.getElementById('hud-paused'),
   toast: document.getElementById('toast'),
 };
 
@@ -58,6 +71,8 @@ function setMode(mode) {
   ui.startScreen.hidden = mode !== 'menu';
   ui.hud.hidden = mode === 'menu';
   ui.hudMode.textContent = MODE_LABELS[mode];
+  document.body.dataset.mode = mode; // para o CSS adaptar a disposição ao modo
+  updatePausedBadge();
 
   emit(EV.MODE_CHANGE, { mode, previous });
 }
@@ -83,43 +98,67 @@ function pointerInput() {
 /** "Começar": regista o input, anuncia `app-start` e entra no modo explorar. */
 function start() {
   state.input = readInputChoice();
-  setMouseFallback(state.input === 'mouse');
   // O indicador da mão só faz sentido com a webcam; sem ela seria um "sem mão" permanente e confuso.
   ui.hudHand.hidden = state.input !== 'hands';
   emit(EV.APP_START, { input: state.input });
   setMode('explore');
 }
 
-// --- Fallback de debug com rato -------------------------------------------------------------
-// Permite testar a app sem webcam: clicar num planeta emite `planet-selected {source:'mouse'}`,
-// o mesmo evento que a mão (F2) e o toque (F5) emitem. Só fica ativo com input 'mouse' para não
-// duplicar seleções com o cursor da mão ou com o toque do telemóvel.
+// --- Rato ----------------------------------------------------------------------------------
+// Sem webcam num computador: clicar num planeta emite `planet-selected {source:'mouse'}`, o mesmo
+// evento que a mão (F2) e o toque (F5) emitem. Só com input 'mouse', para não duplicar seleções com
+// o cursor da mão ou com o toque do telemóvel. O planeta é escolhido por `planetAt` (solar-system),
+// como nas outras formas de input: nome ou disco com folga, porque Mercúrio tem poucos píxeis.
 
 const scene = document.querySelector('a-scene');
 
 /**
- * Liga/desliga o cursor de rato do A-Frame (raycast a partir do ponteiro, só contra `.interactable`).
- * @param {boolean} enabled
+ * @param {PointerEvent} event
+ * @returns {string|null} planeta debaixo do rato
  */
-function setMouseFallback(enabled) {
-  if (enabled) {
-    scene.setAttribute('raycaster', 'objects: .interactable');
-    scene.setAttribute('cursor', 'rayOrigin: mouse');
-  } else {
-    scene.removeAttribute('cursor');
-    scene.removeAttribute('raycaster');
-  }
+function planetUnderMouse(event) {
+  const solar = document.getElementById('solar-system')?.components['solar-system'];
+  return solar?.planetAt(event.clientX, event.clientY, { tolerancePx: CONFIG.scene.mouseTolerancePx }) ?? null;
 }
 
 /**
- * O componente `cursor` emite `click` na entidade atingida e o evento sobe até à cena, por isso
- * basta um listener aqui (os planetas podem ser criados depois, pela F1.4).
- * @param {Event} event
+ * Clique sem arrastar a vista: num planeta escolhe-o, no vazio fecha a informação
+ * (`planet-deselected`). Mede-se no próprio canvas para distinguir clicar de arrastar.
  */
-function handleSceneClick(event) {
-  const planetId = event.target?.dataset?.planetId;
-  if (state.input !== 'mouse' || state.mode === 'menu' || !planetId) return;
-  emit(EV.PLANET_SELECTED, { id: planetId, source: 'mouse' });
+let mouseDown = null;
+function handleCanvasDown(event) {
+  mouseDown = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null;
+}
+function handleCanvasUp(event) {
+  const down = mouseDown;
+  mouseDown = null;
+  if (!down || state.input !== 'mouse' || state.mode === 'menu') return;
+  if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > CLICK_MAX_MOVE_PX) return;
+  const id = planetUnderMouse(event);
+  if (id) emit(EV.PLANET_SELECTED, { id, source: 'mouse' });
+  else emit(EV.PLANET_DESELECTED, { source: 'mouse' });
+}
+
+/** Limita `v` a ±`max`. */
+const clampAbs = (v, max) => Math.max(-max, Math.min(max, v));
+
+/**
+ * Roda do rato → `camera-zoom`, o mesmo pedido da pinça do telemóvel e das duas mãos: rodar para
+ * cima aproxima. Sem isto, no modo rato não havia forma de aproximar a cena.
+ * @param {WheelEvent} event
+ */
+function handleWheel(event) {
+  if (state.input !== 'mouse' || state.mode === 'menu') return;
+  event.preventDefault(); // senão a página tentava fazer scroll
+  const delta = clampAbs(-event.deltaY * CONFIG.scene.wheelZoomPerPx, CONFIG.scene.wheelZoomMax);
+  if (delta) emit(EV.CAMERA_ZOOM, { delta });
+}
+
+/** Mão de "clicar" sobre um planeta: mostra que ali há alguma coisa para escolher. */
+function handleCanvasMove(event) {
+  if (event.pointerType !== 'mouse' || mouseDown) return;
+  const over = state.input === 'mouse' && state.mode !== 'menu' && planetUnderMouse(event);
+  scene.canvas.style.cursor = over ? 'pointer' : '';
 }
 
 /**
@@ -135,17 +174,15 @@ function showToast(text) {
 }
 
 /**
- * Câmara/modelo falhou: avisa o visitante e passa a toque (ecrã tátil) ou a rato. Num telemóvel o
- * cursor de rato do A-Frame também responde a toques e duplicaria as seleções do toque da F5, por
- * isso só se liga no computador. A F5 (mobile-fallback) também ouve `camera-error` e liga-se
+ * Câmara/modelo falhou: avisa o visitante e passa a toque (ecrã tátil) ou a rato. A F5 (mobile-fallback) também ouve `camera-error` e liga-se
  * sozinha, por isso aqui não reemitimos `app-start`.
  * @param {{reason?: string, message?: string}} detail
  */
 function handleCameraError({ reason } = {}) {
   state.input = pointerInput();
-  setMouseFallback(state.input === 'mouse');
   ui.hudHand.hidden = true;
-  showToast((CAMERA_ERROR_MESSAGES[reason] ?? CAMERA_ERROR_MESSAGES.other) + FALLBACK_HINT);
+  const message = window.isSecureContext ? CAMERA_ERROR_MESSAGES[reason] ?? CAMERA_ERROR_MESSAGES.other : INSECURE_MESSAGE;
+  showToast(message + FALLBACK_HINT);
 }
 
 // --- HUD -----------------------------------------------------------------------------------
@@ -182,11 +219,46 @@ function toggleSound() {
   emit(EV.AUDIO_TOGGLE, { muted: state.muted });
 }
 
+/** Botão do narrador: cala só a voz; os sons continuam (o botão de som cala tudo, voz incluída). */
+function toggleNarrator() {
+  state.narratorMuted = !state.narratorMuted;
+  ui.hudVoice.setAttribute('aria-pressed', String(state.narratorMuted));
+  ui.hudVoice.title = state.narratorMuted ? 'Ligar narrador' : 'Desligar narrador';
+  emit(EV.NARRATOR_TOGGLE, { muted: state.narratorMuted });
+}
+
+/** O indicador de pausa só aparece a explorar: no quiz as órbitas param sempre, não é novidade. */
+function updatePausedBadge() {
+  ui.hudPaused.hidden = !state.paused || state.mode !== 'explore';
+}
+
+/**
+ * Escape sai do modo atual ("controlo e liberdade"). O tutorial e a ajuda tratam primeiro da tecla
+ * (onboarding.js marca-a com preventDefault quando a usa para se fecharem).
+ * @param {KeyboardEvent} event
+ */
+function handleKey(event) {
+  if (event.key !== 'Escape' || event.defaultPrevented) return;
+  if (state.mode === 'quiz') setMode('explore');
+  else if (state.mode === 'explore') setMode('menu');
+}
+
 // --- Ligações ---
 ui.startButton.addEventListener('click', start);
 ui.hudMenu.addEventListener('click', () => setMode('menu'));
 ui.hudSound.addEventListener('click', toggleSound);
-scene.addEventListener('click', handleSceneClick);
+ui.hudVoice.addEventListener('click', toggleNarrator);
+ui.hudPaused.addEventListener('click', () => emit(EV.ORBITS_TOGGLE, { paused: false }));
+document.addEventListener('keydown', handleKey);
+// O canvas só existe depois de a cena carregar.
+const bindCanvas = () => {
+  scene.canvas.addEventListener('pointerdown', handleCanvasDown);
+  scene.canvas.addEventListener('pointerup', handleCanvasUp);
+  scene.canvas.addEventListener('pointermove', handleCanvasMove);
+  scene.canvas.addEventListener('wheel', handleWheel, { passive: false });
+};
+if (scene.hasLoaded) bindCanvas();
+else scene.addEventListener('loaded', bindCanvas, { once: true });
 
 on(EV.MODE_REQUEST, ({ mode }) => setMode(mode));
 on(EV.VOICE_COMMAND, ({ command }) => {
@@ -194,3 +266,7 @@ on(EV.VOICE_COMMAND, ({ command }) => {
 });
 on(EV.CAMERA_ERROR, handleCameraError);
 on(EV.HAND_STATUS, handleHandStatus);
+on(EV.ORBITS_STATE, ({ paused } = {}) => {
+  state.paused = Boolean(paused);
+  updatePausedBadge();
+});

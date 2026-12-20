@@ -263,7 +263,8 @@ AFRAME.registerSystem('stage', {
     if (look?.yawObject) look.yawObject.rotation.y = 0;
     // No telemóvel o giroscópio soma a sua rotação horizontal à parte (magicWindowDeltaEuler.y); sem
     // a anular, a vista geral chegava virada para onde o telemóvel apontava e o portal do quiz ficava
-    // fora do ecrã. A inclinação (x, z) vem do sensor em absoluto e segue o telemóvel, como deve.
+    // fora do ecrã. A inclinação (x, z) segue o telemóvel, medida a partir da posição em que é seguro
+    // (o mobile-fallback.js recentra-a em cada mudança de modo e quando o ecrã roda).
     if (look?.magicWindowDeltaEuler) look.magicWindowDeltaEuler.y = 0;
     cam.el.object3D.quaternion.identity();
 
@@ -532,6 +533,28 @@ AFRAME.registerSystem('stage', {
   hideLabels() {
     this.labelsOn = false;
     for (const l of this.labels) l.showAt = Infinity;
+  },
+
+  /**
+   * Planeta cujo nome está visível neste ponto do ecrã. No telemóvel os planetas de fora têm poucos
+   * píxeis, mas o nome tem sempre tamanho de letra legível: tocar no nome é tocar no planeta.
+   * Usado pelo toque (mobile-fallback.js, F5) e pelo clique do quiz.
+   * @param {number} clientX
+   * @param {number} clientY
+   * @returns {string|null} id do planeta
+   */
+  planetAtLabel(clientX, clientY) {
+    const box = this.el.canvas?.getBoundingClientRect();
+    if (!box || !this.labelsOn) return null;
+    // Os nomes estão em píxeis relativos ao centro do ecrã, com y para cima.
+    const x = clientX - box.left - box.width / 2;
+    const y = box.height / 2 - (clientY - box.top);
+    const slack = 4; // um dedo um pouco ao lado da letra ainda conta
+    for (const l of this.labels) {
+      if (!l.seen || l.muted || l.alpha < 0.5) continue;
+      if (Math.abs(x - l.x) <= l.w / 2 + slack && Math.abs(y - l.y) <= l.h / 2 + slack) return l.body.data.id;
+    }
+    return null;
   },
 
   /**

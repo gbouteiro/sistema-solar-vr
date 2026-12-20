@@ -40,6 +40,8 @@ let video = null;
 let previewCtx = null;
 let running = false;
 let lastDetect = 0;
+/** Média do tempo que cada deteção leva (ms): num telemóvel pode ser várias vezes a de um portátil. */
+let detectCost = 0;
 /** Último estado anunciado em `hand-status`, para só emitir quando muda. */
 let lastStatus = { detected: false, count: 0, cameraReady: false };
 /** Distância entre os indicadores na última deteção com as duas mãos em pinça (zoom). */
@@ -124,8 +126,15 @@ async function startTracking() {
   updateStatus({ detected: false, count: 0, cameraReady: false });
 
   try {
+    // No telemóvel pede-se menos: o modelo trabalha com imagens pequenas e o resto só custa tempo.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
     video.srcObject = await navigator.mediaDevices.getUserMedia({
-      video: { width: H.videoWidth, height: H.videoHeight, facingMode: 'user' }, audio: false,
+      video: {
+        width: touch ? H.touchVideoWidth : H.videoWidth,
+        height: touch ? H.touchVideoHeight : H.videoHeight,
+        facingMode: 'user',
+      },
+      audio: false,
     });
     await video.play();
   } catch (err) {
@@ -156,10 +165,16 @@ function scheduleNext() {
   else requestAnimationFrame(detectFrame);
 }
 
-/** Um passo do ciclo: limita a `detectionFps`, deteta e processa as mãos. */
+/**
+ * Um passo do ciclo: deteta e processa as mãos, no máximo `detectionFps` vezes por segundo. A deteção
+ * corre no mesmo fio que desenha a cena; num telemóvel cada uma pode levar dezenas de ms e, ao ritmo
+ * de um portátil, a app inteira ficava lenta. Por isso o intervalo cresce com o custo medido, para a
+ * deteção nunca ocupar mais do que `detectionShare` do tempo.
+ */
 function detectFrame() {
   const now = performance.now();
-  if (now - lastDetect >= 1000 / H.detectionFps && video.readyState >= 2) {
+  const interval = Math.max(1000 / H.detectionFps, detectCost / H.detectionShare);
+  if (now - lastDetect >= interval && video.readyState >= 2) {
     lastDetect = now;
     let result = null;
     try {
@@ -167,6 +182,8 @@ function detectFrame() {
     } catch {
       result = null; // um frame falhado não deve parar o ciclo
     }
+    const cost = performance.now() - now;
+    detectCost = detectCost ? detectCost * 0.9 + cost * 0.1 : cost;
     if (result) processResult(result, now);
   }
   scheduleNext();

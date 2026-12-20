@@ -59,6 +59,11 @@ export const CONFIG = {
     videoWidth: 640,
     videoHeight: 480,
     detectionFps: 30,          // limite de deteções/s: mais do que isto só gasta CPU sem ganho visível
+    touchVideoWidth: 320,      // câmara pedida em ecrãs táteis (telemóvel): o modelo reduz a imagem de
+    touchVideoHeight: 240,     // qualquer forma, e cada fotograma maior só custa tempo a copiar
+    detectionShare: 0.35,      // fração máxima do tempo gasta a detetar: num telemóvel lento espaça as
+                               // deteções em vez de atrasar o desenho da cena
+    cursorFollowMs: 60,        // o cursor desliza para a última posição detetada (constante de tempo)
     pinchOn: 0.35,             // razão polegar–indicador abaixo da qual começa a pinça (dedos juntos ≈ 0,15–0,3)
     pinchOff: 0.5,             // e acima da qual acaba; o intervalo entre os dois é a histerese anti-tremor
     palmOpenRatio: 1.15,       // dedo esticado: ponta a mais disto × a distância pulso–articulação (esticado ≈ 1,3; dobrado < 1)

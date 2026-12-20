@@ -108,7 +108,10 @@ AFRAME.registerComponent('hand-cursor', {
   onMove({ hand, x, y, pinching }) {
     if (!this.active || this.mode === 'menu') return;
     const now = performance.now();
-    this.hands[hand] = { x, y, pinching, seen: now };
+    // tx/ty: última posição detetada; x/y: a que se mostra, que desliza até lá no tick. Quando a
+    // deteção é espaçada (telemóvel) o cursor deslizava aos saltos.
+    const prev = this.hands[hand];
+    this.hands[hand] = { x: prev?.x ?? x, y: prev?.y ?? y, tx: x, ty: y, pinching, seen: now };
     // Enquanto agarra, o cursor fica preso à mão que agarrou; senão, a principal só muda se sumir.
     const current = this.hands[this.primary];
     if (!this.grab && (!current || now - current.seen > PRIMARY_SWITCH_MS)) this.primary = hand;
@@ -241,6 +244,9 @@ AFRAME.registerComponent('hand-cursor', {
       return;
     }
 
+    const follow = 1 - Math.exp(-dt / H.cursorFollowMs);
+    h.x += (h.tx - h.x) * follow;
+    h.y += (h.ty - h.y) * follow;
     const cam = this.el.sceneEl.camera;
     this.ndc.set(h.x * 2 - 1, -(h.y * 2 - 1));
 

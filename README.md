@@ -141,6 +141,9 @@ dev/                     páginas de teste isoladas (mãos, áudio, quiz, textur
 docs/
   CONTRATOS.md           eventos e APIs entre módulos
   fases/                 descrição de cada fase do desenvolvimento
+  testes-utilizador.md   guião dos testes com utilizadores (tarefas, grelha, SUS)
+  resultados/            resultados das sessões, análise das heurísticas e folha SUS
+  registo-ia.md          o que foi feito com ajuda de IA
 PLANO.md                 conceito, casos de uso, tecnologias e calendário
 ```
 

@@ -126,6 +126,7 @@ src/
   ui-shell.js            ecrã inteiro
   hand-tracking.js       webcam + MediaPipe → gestos (apontar, pinça, zoom, mãos abertas)
   hand-gestures.js       reconhecimento do gesto "duas mãos abertas"
+  hand-worker.js         MediaPipe num Web Worker, para a deteção não atrasar a cena
   hand-cursor.js         cursor 3D, agarrar, largar e zoom com as mãos
   audio.js               som com tone.js (ambiente, planetas, efeitos)
   narrator.js            narração com speechSynthesis (pt-PT)

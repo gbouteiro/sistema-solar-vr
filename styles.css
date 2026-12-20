@@ -338,6 +338,15 @@ button, input { font: inherit; }
     grid-template: "count count" auto "icon text" auto "icon hint" auto "skip skip" auto / auto 1fr;
   }
   .guide-card:not(.help-card) .guide-skip { margin-top: 0.35rem; }
+  /* A câmara das mãos ficava no canto inferior direito, por cima da informação (que abre à direita).
+     A explorar passa para a coluna da esquerda, ao lado do "Jogar quiz"; no quiz não há informação e
+     o "Sair do quiz" ocupa a coluna toda, por isso fica onde estava. */
+  body[data-mode="explore"] #hand-preview { grid-area: bl; place-self: end end; width: 6.5rem; }
+}
+/* Ao alto, a informação é uma folha que acaba 96 px acima do fundo (config.infoPanel.sheetBottomPx):
+   a câmara das mãos tem de caber por baixo dela, ao lado do botão do quiz. */
+@media (max-aspect-ratio: 4/5) {
+  #hand-preview { width: 6.5rem; }
 }
 /* /F5 */
 

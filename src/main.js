@@ -71,6 +71,7 @@ function setMode(mode) {
   ui.startScreen.hidden = mode !== 'menu';
   ui.hud.hidden = mode === 'menu';
   ui.hudMode.textContent = MODE_LABELS[mode];
+  document.body.dataset.mode = mode; // para o CSS adaptar a disposição ao modo
   updatePausedBadge();
 
   emit(EV.MODE_CHANGE, { mode, previous });

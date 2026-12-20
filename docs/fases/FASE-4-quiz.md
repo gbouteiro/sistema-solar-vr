@@ -41,7 +41,7 @@ zona `<!-- F4 -->` do `index.html`, `styles/quiz.css`. O redesenho da UI acresce
 ### 4.4 Fecho
 - [x] `dev/quiz.html` com botões que simulam `planet-release` dentro/fora do alvo (testar sem webcam)
 - [x] Checklist; `registo-ia.md`; PR
-- [ ] Jogar 3 rondas completas com as mãos (webcam real)
+- [x] Jogar 3 rondas completas com as mãos (webcam real) — feito nos testes com utilizadores (T4, 4 rondas)
 
 ## Critérios de aceitação
 1. Do modo explorar é possível entrar no quiz e voltar, sem recarregar e sem "lixo" na cena.
@@ -51,7 +51,7 @@ zona `<!-- F4 -->` do `index.html`, `styles/quiz.css`. O redesenho da UI acresce
 5. O painel de informação da F3 não aparece durante o quiz.
 
 ## Testes manuais
-- [ ] Ronda só com mãos (feita só com eventos de mão simulados; falta com webcam) · [x] ronda só com rato · [x] sair a meio · [x] jogar 2× seguidas · [x] errar de propósito 2× (dica)
+- [x] Ronda só com mãos (com webcam nos testes com utilizadores, T4) · [x] ronda só com rato · [x] sair a meio · [x] jogar 2× seguidas · [x] errar de propósito 2× (dica)
 
 ## Notas técnicas
 - Posição no mundo de um planeta agarrado: `el.object3D.getWorldPosition(new THREE.Vector3())`.

@@ -16,7 +16,7 @@ NN/g, escrever o relatório (6–10 páginas, 7 tópicos), gravar o vídeo promo
 `docs/apresentacao/`, `video/` (fora do Git se for grande — usar *release* ou entregar só no Moodle)
 
 ## 6.1 Preparar os testes (B, 2–3 jan)
-- [ ] `docs/testes-utilizador.md` com:
+- [x] `docs/testes-utilizador.md` com:
   - **Participantes:** 6–8 (colegas, família), variar experiência com VR; consentimento verbal; sem dados pessoais (P1…P8)
   - **Ambiente:** portátil com webcam, sala com luz normal, ecrã a ~1 m; um teste também no telemóvel
   - **Tarefas** (com critério de sucesso e tempo máximo):
@@ -34,13 +34,13 @@ NN/g, escrever o relatório (6–10 páginas, 7 tópicos), gravar o vídeo promo
 
 ## 6.2 Executar (A + B, 3–6 jan)
 - [ ] Teste-piloto com 1 pessoa → corrigir o guião
-- [ ] Sessões (~15 min cada); registar tudo na grelha; folha de cálculo com os dados
+- [x] Sessões (~15 min cada); registar tudo na grelha; folha de cálculo com os dados (4 participantes)
 
 ## 6.3 Analisar (B, 6–8 jan)
-- [ ] Estatísticas por tarefa (sucesso %, tempo médio/mediana, erros) + pontuação SUS (média, comparação com 68)
-- [ ] **Grelha de heurísticas** — para cada uma das 10 heurísticas de *"10 Usability Heuristics Applied to Virtual Reality"* (NN/g): como a app a cumpre, evidência dos testes, problemas encontrados, gravidade (0–4)
-- [ ] O mesmo para as recomendações de *"The Usability of Augmented Reality"* (NN/g) que se aplicam (entrada por gestos, feedback, ergonomia/"gorilla arm", visibilidade do estado)
-- [ ] Lista de problemas priorizada → secção "aspetos a melhorar"
+- [x] Estatísticas por tarefa (sucesso %, tempo médio/mediana, erros) + pontuação SUS (média, comparação com 68)
+- [x] **Grelha de heurísticas** — para cada uma das 10 heurísticas de *"10 Usability Heuristics Applied to Virtual Reality"* (NN/g): como a app a cumpre, evidência dos testes, problemas encontrados, gravidade (0–4)
+- [x] O mesmo para as recomendações de *"The Usability of Augmented Reality"* (NN/g) que se aplicam (entrada por gestos, feedback, ergonomia/"gorilla arm", visibilidade do estado)
+- [x] Lista de problemas priorizada → secção "aspetos a melhorar"
 - [ ] Corrigir até 3 problemas críticos se houver tempo (dono do ficheiro)
 
 ## 6.4 Relatório (A + B, 7–11 jan) — PDF 6–10 páginas

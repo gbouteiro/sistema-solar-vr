@@ -47,7 +47,7 @@ informação do planeta selecionado. Cumpre o requisito de **multimédia/áudio*
 
 ### 3.6 Fecho
 - [x] `dev/audio.html` com botões para testar cada som e o narrador
-- [ ] Verificar que nada toca antes do "Começar"; checklist; `registo-ia.md`; PR
+- [ ] Verificar que nada toca antes do "Começar" · [x] checklist · [ ] `registo-ia.md` · [x] PR
 
 ## Critérios de aceitação
 1. Após "Começar" ouve-se o ambiente; o botão de som funciona; nada toca antes.

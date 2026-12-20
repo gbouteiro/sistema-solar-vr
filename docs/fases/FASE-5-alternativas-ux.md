@@ -59,7 +59,7 @@ experiência com base nas heurísticas de VR/AR que serão avaliadas na Fase 6.
 
 ## Testes manuais
 - [x] Android Chrome · [ ] iOS Safari (giroscópio com permissão) · [x] desktop sem webcam · [ ] Firefox (sem voz)
-- [ ] Tutorial do início ao fim com uma pessoa que nunca viu a app
+- [x] Tutorial do início ao fim com uma pessoa que nunca viu a app (T1 nos testes com utilizadores, 4 pessoas)
 
 ## Prompt sugerido para o agente
 > Lê AGENTS.md, PLANO.md, docs/CONTRATOS.md e docs/fases/FASE-5-alternativas-ux.md. Vamos fazer a

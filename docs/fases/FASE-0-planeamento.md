@@ -21,8 +21,8 @@ geral, divisão de tarefas, contratos entre módulos, regras de colaboração e 
 - [x] `README.md`, `.gitignore`
 
 ## Tarefas administrativas (humanos) — até 19 dez
-- [ ] Gonçalo: push deste commit para `github.com/gbouteiro/sistema-solar-vr`
-- [ ] Gonçalo: adicionar o Simão como *collaborator* no GitHub (Settings → Collaborators)
+- [x] Gonçalo: push deste commit para `github.com/gbouteiro/sistema-solar-vr`
+- [x] Gonçalo: adicionar o Simão como *collaborator* no GitHub (Settings → Collaborators)
 - [ ] Gonçalo: proteger `main` (Settings → Branches → exigir PR antes do merge) — opcional mas recomendado
-- [ ] Ambos: ler `PLANO.md`, `AGENTS.md` e `CONTRATOS.md`; combinar alterações antes de começar a F1/F2
+- [x] Ambos: ler `PLANO.md`, `AGENTS.md` e `CONTRATOS.md`; combinar alterações antes de começar a F1/F2
 - [ ] Submeter no Moodle: grupo + tema ("Sistema Solar na Palma da Mão — museu de ciência") + URL do repositório

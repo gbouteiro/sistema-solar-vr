@@ -28,7 +28,9 @@ async function init(wasmUrl, modelUrl) {
   const vision = await FilesetResolver.forVisionTasks(wasmUrl);
   const loader = await fetch(vision.wasmLoaderPath);
   if (!loader.ok) throw new Error(`Não foi possível descarregar ${vision.wasmLoaderPath}`);
-  (0, eval)(await loader.text()); // eval indireto: as declarações ficam globais no worker
+  const code = await loader.text();
+  const loadFactory = () => (0, eval)(code); // eval indireto: as declarações ficam globais no worker
+  loadFactory();
   const options = (delegate) => ({
     baseOptions: { modelAssetPath: modelUrl, delegate },
     runningMode: 'VIDEO',
@@ -38,6 +40,7 @@ async function init(wasmUrl, modelUrl) {
     landmarker = await HandLandmarker.createFromOptions(vision, options('GPU'));
     return 'GPU';
   } catch {
+    loadFactory(); // o MediaPipe apaga a `ModuleFactory` ao usá-la; sem ela a segunda tentativa falhava sempre
     landmarker = await HandLandmarker.createFromOptions(vision, options('CPU'));
     return 'CPU';
   }

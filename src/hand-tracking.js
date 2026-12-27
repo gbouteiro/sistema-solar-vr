@@ -7,6 +7,7 @@
  * Emite: hand-status, hand-move, hand-pinch-start, hand-pinch-end, hand-zoom,
  *        hand-palms, camera-error
  * Consome: app-start, mode-change
+ * A câmara só está ligada enquanto se usa: apaga-se ao voltar ao menu e ao começar com outro input.
  *
  * Decisão sobre `handedness`: o MediaPipe classifica a mão assumindo uma imagem já espelhada
  * (selfie). Como lhe passamos o vídeo cru da webcam, o rótulo vem trocado: "Left" é a mão direita
@@ -36,14 +37,18 @@ const hands = new Map();
 
 /** Worker com o MediaPipe (hand-worker.js): a deteção corre fora do fio que desenha a cena. */
 let worker = null;
+/** Arranque do worker, em curso ou feito: o modelo demora a carregar e reaproveita-se entre visitas. */
+let workerStart = null;
 /** Há uma imagem no worker à espera de resultado: não se envia outra (o worker nunca acumula fila). */
 let busy = false;
 let video = null;
 let previewCtx = null;
 let running = false;
+/** Muda a cada arranque e paragem: um arranque que acabe tarde (permissão dada já no menu) desiste. */
+let session = 0;
 let lastDetect = 0;
-/** Último estado anunciado em `hand-status`, para só emitir quando muda. */
-let lastStatus = { detected: false, count: 0, cameraReady: false };
+/** Último estado anunciado em `hand-status`, para só emitir quando muda (null = ainda nenhum). */
+let lastStatus = null;
 /** Distância entre os indicadores na última deteção com as duas mãos em pinça (zoom). */
 let zoomBase = 0;
 /** Cronómetro do gesto "duas mãos abertas paradas". */
@@ -54,7 +59,7 @@ const palmsHold = createPalmsHold(H);
  * @param {{detected:boolean, count:number, cameraReady:boolean}} status
  */
 function updateStatus(status) {
-  if (status.detected === lastStatus.detected && status.count === lastStatus.count
+  if (status.detected === lastStatus?.detected && status.count === lastStatus.count
       && status.cameraReady === lastStatus.cameraReady) return;
   lastStatus = status;
   emit(EV.HAND_STATUS, status);
@@ -91,6 +96,8 @@ function createWorker() {
     w.onmessage = ({ data }) => {
       if (data.type === 'ready') {
         w.onmessage = onWorkerMessage;
+        // Depois de pronto já não há promessa para rejeitar: sem isto as mãos paravam sem explicação.
+        w.onerror = (event) => fail('model-failed', event.message);
         resolve(w);
       } else if (data.type === 'error') {
         w.terminate();
@@ -126,14 +133,35 @@ function cameraReason(err) {
   return 'other';
 }
 
-/** Para a câmara e esconde o preview (após erro). */
+/** Para a câmara, esconde o preview e esquece as mãos. O worker fica pronto para a próxima vez. */
 function stopCamera() {
+  if (!running) return;
   running = false;
-  worker?.terminate();
-  worker = null;
-  busy = false;
+  session++;
   video?.srcObject?.getTracks().forEach((t) => t.stop());
   document.getElementById('hand-preview')?.remove();
+  hands.clear();
+  zoomBase = 0;
+  updateStatus({ detected: false, count: 0, cameraReady: false });
+}
+
+/** Desliga o worker e liberta o modelo. */
+function stopWorker() {
+  worker?.terminate();
+  worker = null;
+  workerStart = null;
+  busy = false;
+}
+
+/**
+ * A câmara ou o modelo falharam: para tudo e anuncia-o; o main.js (F1) passa ao toque ou ao rato.
+ * @param {'denied'|'not-found'|'lost'|'model-failed'|'other'} reason
+ * @param {string} [message]
+ */
+function fail(reason, message = '') {
+  stopCamera();
+  stopWorker();
+  emit(EV.CAMERA_ERROR, { reason, message });
 }
 
 /**
@@ -143,25 +171,37 @@ function stopCamera() {
 async function startTracking() {
   if (running) return;
   running = true;
+  const current = ++session;
   createPreview();
+  lastStatus = null; // cada arranque anuncia-se, para o HUD mostrar que a câmara está a ligar
   updateStatus({ detected: false, count: 0, cameraReady: false });
 
   try {
-    video.srcObject = await navigator.mediaDevices.getUserMedia({
+    const stream = await navigator.mediaDevices.getUserMedia({
       video: { width: H.videoWidth, height: H.videoHeight, facingMode: 'user' }, audio: false,
     });
+    if (current !== session) {
+      stream.getTracks().forEach((t) => t.stop()); // entretanto saiu do modo das mãos
+      return;
+    }
+    // Webcam desligada ou permissão retirada a meio (o nosso próprio `stop()` não dispara `ended`).
+    stream.getVideoTracks()[0]?.addEventListener('ended', () => { if (current === session) fail('lost'); });
+    video.srcObject = stream;
     await video.play();
   } catch (err) {
-    stopCamera();
-    emit(EV.CAMERA_ERROR, { reason: cameraReason(err), message: err?.message ?? String(err) });
+    if (current === session) fail(cameraReason(err), err?.message ?? String(err));
     return;
   }
 
+  const start = workerStart ??= createWorker();
   try {
-    worker = await createWorker();
+    const ready = await start;
+    if (start !== workerStart) ready.terminate(); // desligado enquanto carregava: já ninguém o usa
+    if (current !== session) return;
+    worker = ready;
   } catch (err) {
-    stopCamera();
-    emit(EV.CAMERA_ERROR, { reason: 'model-failed', message: err?.message ?? String(err) });
+    if (start === workerStart) workerStart = null;
+    if (current === session) fail('model-failed', err?.message ?? String(err));
     return;
   }
 
@@ -192,7 +232,7 @@ function detectFrame() {
 /** Copia o frame atual do vídeo para o worker, se ele estiver livre e já tiver passado o intervalo. */
 function sendFrame() {
   const now = performance.now();
-  if (busy || !worker || now - lastDetect < 1000 / H.detectionFps || video.readyState < 2) return;
+  if (!running || busy || !worker || now - lastDetect < 1000 / H.detectionFps || video.readyState < 2) return;
   lastDetect = now;
   busy = true;
   createImageBitmap(video)
@@ -214,15 +254,17 @@ function processResult(result, now) {
     // Ver nota no cabeçalho: o rótulo do MediaPipe vem trocado com o vídeo cru.
     const label = result.handedness[i]?.[0]?.categoryName;
     let hand = label === 'Left' ? 'right' : 'left';
+    if (result.landmarks.length === 1) hand = sameHand(hand, lm);
     // Raramente o modelo dá o mesmo rótulo às duas mãos; a segunda fica com o outro.
     if (present.has(hand)) hand = hand === 'right' ? 'left' : 'right';
     present.add(hand);
     processHand(hand, lm, now);
   });
 
-  // Mãos que deixaram de ser vistas: fechar a pinça em curso para não ficar "agarrado".
+  // Mãos que deixaram de ser vistas: fechar a pinça em curso para não ficar "agarrado". Uma falha de
+  // um ou dois frames não conta, senão o planeta caía da mão (e no quiz isso podia ser uma resposta).
   for (const [hand, s] of hands) {
-    if (present.has(hand)) continue;
+    if (present.has(hand) || (s.pinching && now - s.seen < H.pinchGraceMs)) continue;
     if (s.pinching) emit(EV.HAND_PINCH_END, { hand, x: s.x, y: s.y });
     hands.delete(hand);
   }
@@ -231,6 +273,20 @@ function processResult(result, now) {
   processPalms(now);
   drawPreview(result.landmarks);
   updateStatus({ detected: present.size > 0, count: present.size, cameraReady: true });
+}
+
+/**
+ * O modelo às vezes troca o rótulo esquerda/direita da mesma mão de um frame para o outro. Com uma só
+ * mão à vista, se a outra estava mesmo ali, é ela: mantém-se o rótulo para a pinça não se perder.
+ * @param {'left'|'right'} hand rótulo deste frame
+ * @param {Array<{x:number,y:number}>} lm
+ * @returns {'left'|'right'}
+ */
+function sameHand(hand, lm) {
+  const other = hand === 'right' ? 'left' : 'right';
+  const s = hands.get(other);
+  if (hands.has(hand) || !s) return hand;
+  return Math.hypot(1 - lm[LM.INDEX_TIP].x - s.x, lm[LM.INDEX_TIP].y - s.y) < H.sameHandDistance ? other : hand;
 }
 
 /**
@@ -332,9 +388,17 @@ function drawPreview(all) {
 }
 
 // O tempo acumulado num modo não conta para o seguinte: senão o quiz podia abrir e fechar logo.
-on(EV.MODE_CHANGE, () => palmsHold(null, performance.now(), true));
+on(EV.MODE_CHANGE, ({ mode } = {}) => {
+  palmsHold(null, performance.now(), true);
+  if (mode === 'menu') stopCamera(); // no menu não se usam as mãos: a luz da webcam apaga-se
+});
 
 // Só arranca com a escolha "Com as mãos": o clique em "Começar" é o gesto que o browser exige.
 on(EV.APP_START, ({ input } = {}) => {
-  if (input === 'hands') startTracking();
+  if (input === 'hands') {
+    startTracking();
+  } else {
+    stopCamera();
+    stopWorker();
+  }
 });

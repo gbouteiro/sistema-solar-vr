@@ -8,8 +8,8 @@
  *  - NASA Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet), métrica — raio médio,
  *    distância média (convertida de 10⁶ km para UA, 1 UA = 149,6 × 10⁶ km), período orbital,
  *    período de rotação, inclinação do eixo (obliquidade) e temperatura média. Sol: NASA Sun Fact Sheet (temperatura da fotosfera).
- *  - Número de luas: NASA Science (science.nasa.gov/solar-system/moons), valores confirmados em 2025
- *    (Saturno 274 após o anúncio de mar. 2025; Úrano 29 após a descoberta pelo JWST em ago. 2025).
+ *  - Número de luas: NASA Science (science.nasa.gov/solar-system/moons), valores de 2026
+ *    (Júpiter 115 e Saturno 293; Úrano 29 após a descoberta pelo JWST em ago. 2025).
  * Consultado em: dezembro de 2026.
  */
 
@@ -146,13 +146,13 @@ export const PLANETS = [
     diaHoras: 9.9,
     inclinacaoEixo: 3.1,
     temperaturaC: -110,
-    luas: 95,
+    luas: 115,
     tipo: 'gasoso',
     factos: [
       'Júpiter é o maior planeta do sistema solar: cabiam lá dentro mais de mil Terras.',
       'A Grande Mancha Vermelha é uma tempestade maior do que a Terra, que dura há séculos.',
       'É o planeta que roda mais depressa: um dia dura menos de dez horas.',
-      'Tem 95 luas conhecidas; Ganimedes é a maior lua do sistema solar.',
+      'Tem 115 luas conhecidas; Ganimedes é a maior lua do sistema solar.',
     ],
     cores: { base: '#d8b48a', detalhe: '#a0603a' },
     som: { nota: 'E2', timbre: 'sawtooth' },
@@ -166,12 +166,12 @@ export const PLANETS = [
     diaHoras: 10.7,
     inclinacaoEixo: 26.7,
     temperaturaC: -140,
-    luas: 274,
+    luas: 293,
     tipo: 'gasoso',
     factos: [
       'Saturno é famoso pelos seus anéis, feitos de pedaços de gelo e rocha.',
       'É tão pouco denso que, numa banheira gigante, flutuaria na água.',
-      'É o planeta com mais luas conhecidas: 274.',
+      'É o planeta com mais luas conhecidas: 293.',
       'A sua lua Titã tem lagos de metano líquido.',
     ],
     cores: { base: '#e3cf9a', detalhe: '#b39a64' },

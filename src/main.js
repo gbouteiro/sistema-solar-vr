@@ -25,6 +25,7 @@ const TOAST_MS = 8000;
 const CAMERA_ERROR_MESSAGES = {
   'denied': 'Não foi possível aceder à câmara porque a permissão foi recusada. Autoriza a câmara nas definições do browser e recarrega a página.',
   'not-found': 'Não foi encontrada nenhuma câmara. Liga uma webcam e recarrega a página.',
+  'lost': 'A câmara desligou-se. Liga-a outra vez, volta ao menu e escolhe «Com as mãos».',
   'model-failed': 'Não foi possível carregar o reconhecimento de mãos. Verifica a ligação à internet e recarrega a página.',
   'other': 'Ocorreu um erro ao iniciar a câmara. Recarrega a página para tentar de novo.',
 };
@@ -106,11 +107,14 @@ function start() {
 
 // --- Rato ----------------------------------------------------------------------------------
 // Sem webcam num computador: clicar num planeta emite `planet-selected {source:'mouse'}`, o mesmo
-// evento que a mão (F2) e o toque (F5) emitem. Só com input 'mouse', para não duplicar seleções com
-// o cursor da mão ou com o toque do telemóvel. O planeta é escolhido por `planetAt` (solar-system),
+// evento que a mão (F2) e o toque (F5) emitem. Com as mãos está desligado, para não duplicar seleções
+// com o cursor; os dedos são do mobile-fallback.js, por isso um rato ligado a um tablet também funciona. O planeta é escolhido por `planetAt` (solar-system),
 // como nas outras formas de input: nome ou disco com folga, porque Mercúrio tem poucos píxeis.
 
 const scene = document.querySelector('a-scene');
+
+/** @returns {boolean} o rato escolhe planetas e faz zoom (fora do menu e sem ser com as mãos) */
+const mouseActive = () => state.input !== 'hands' && state.mode !== 'menu';
 
 /**
  * @param {PointerEvent} event
@@ -132,7 +136,7 @@ function handleCanvasDown(event) {
 function handleCanvasUp(event) {
   const down = mouseDown;
   mouseDown = null;
-  if (!down || state.input !== 'mouse' || state.mode === 'menu') return;
+  if (!down || !mouseActive()) return;
   if (Math.hypot(event.clientX - down.x, event.clientY - down.y) > CLICK_MAX_MOVE_PX) return;
   const id = planetUnderMouse(event);
   if (id) emit(EV.PLANET_SELECTED, { id, source: 'mouse' });
@@ -148,7 +152,7 @@ const clampAbs = (v, max) => Math.max(-max, Math.min(max, v));
  * @param {WheelEvent} event
  */
 function handleWheel(event) {
-  if (state.input !== 'mouse' || state.mode === 'menu') return;
+  if (!mouseActive()) return;
   event.preventDefault(); // senão a página tentava fazer scroll
   const delta = clampAbs(-event.deltaY * CONFIG.scene.wheelZoomPerPx, CONFIG.scene.wheelZoomMax);
   if (delta) emit(EV.CAMERA_ZOOM, { delta });
@@ -157,7 +161,7 @@ function handleWheel(event) {
 /** Mão de "clicar" sobre um planeta: mostra que ali há alguma coisa para escolher. */
 function handleCanvasMove(event) {
   if (event.pointerType !== 'mouse' || mouseDown) return;
-  const over = state.input === 'mouse' && state.mode !== 'menu' && planetUnderMouse(event);
+  const over = mouseActive() && planetUnderMouse(event);
   scene.canvas.style.cursor = over ? 'pointer' : '';
 }
 

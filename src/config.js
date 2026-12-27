@@ -69,6 +69,9 @@ export const CONFIG = {
     palmsGraceMs: 200,         // falhas de deteção mais curtas do que isto não interrompem o gesto
     smoothing: 0.45,           // peso da nova amostra na média exponencial do cursor (1 = sem suavização)
     zoomMinDelta: 0.015,       // variações relativas da distância entre mãos menores do que isto são ignoradas (tremor)
+    pinchGraceMs: 250,         // mão em pinça que falha menos do que isto continua em pinça (não larga o planeta)
+    sameHandDistance: 0.15,    // mão a menos disto da posição anterior é a mesma, mesmo com o rótulo trocado
+    zoomCancelGrabMs: 500,     // segunda pinça até este tempo depois de agarrar: era zoom, o planeta volta
     lostMs: 2000,              // sem mãos durante isto → esconder cursor e largar o planeta
     // Cursor e manipulação (hand-cursor.js)
     cursorDistance: 6,         // distância do cursor à câmara quando não aponta para nada (m)
@@ -144,6 +147,7 @@ export const CONFIG = {
     targetRadius: 6,           // raio do anel-alvo à volta do Sol (m); cabe dentro da órbita de Mercúrio (~7,7 m)
     errorsForHint: 2,          // erros na mesma pergunta até mostrar a dica e realçar a resposta
     feedbackMs: 2000,          // tempo mínimo entre acertar e a pergunta seguinte…
+    feedbackCharMs: 60,        // …ou este por letra da explicação, para se conseguir ler sem narrador…
     feedbackMaxMs: 9000,       // …que espera pelo fim da narração, mas nunca mais do que isto
     flashMs: 900,              // portal na cor do resultado depois de responder
     flyMs: 350,                // voo do planeta largado até ao centro do alvo
@@ -227,6 +231,7 @@ export const CONFIG = {
   },
   voice: {
     heardMs: 3500,             // tempo que a frase ouvida fica por baixo do HUD
+    echoMs: 1500,              // o que se reconhece até este tempo depois de o narrador se calar ainda pode ser ele
     problemMs: 8000,           // erros do microfone ficam mais tempo: há uma coisa a fazer
   },
 };

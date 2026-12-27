@@ -118,6 +118,7 @@ const VOICE_HELP = [
 const state = {
   input: null,       // 'hands' | 'mobile' | 'mouse'
   mode: 'menu',
+  due: false,        // falta mostrar o tutorial desde o último "Começar"
   steps: null,       // passos em curso (null = sem tutorial)
   index: 0,
   zoomSum: 0,        // zoom acumulado no passo do zoom
@@ -145,7 +146,7 @@ card.innerHTML = `
   <button class="btn-secondary guide-skip" type="button">Saltar tutorial</button>`;
 ui.append(card);
 const $card = (sel) => card.querySelector(sel);
-$card('.guide-skip').addEventListener('click', () => finish(false));
+$card('.guide-skip').addEventListener('click', skip);
 
 const help = document.createElement('section');
 help.id = 'help';
@@ -241,6 +242,12 @@ function finish(completed) {
   state.nextTimer = setTimeout(() => { card.hidden = true; }, T.doneMs);
 }
 
+/** O utilizador saltou o tutorial: fecha-o e cala a instrução que estivesse a ser lida. */
+function skip() {
+  finish(false);
+  emit(EV.NARRATE, { text: '', priority: 'high' });
+}
+
 /**
  * Evento que pode concluir o passo atual.
  * @param {string} event
@@ -268,12 +275,14 @@ function openHelp() {
     ? `<h3>Comandos de voz</h3><p>Liga o microfone (🎤 em cima) e diz:</p>
        <dl class="help-voice">${VOICE_HELP.map(([say, does]) => `<dt>${say}</dt><dd>${does}</dd>`).join('')}</dl>`
     : '';
-  const replay = '<button class="btn-secondary help-replay" type="button">Rever o tutorial</button>';
+  // No quiz não: o tutorial é do modo explorar e obrigava a perder a ronda.
+  const replay = state.mode === 'explore'
+    ? '<button class="btn-secondary help-replay" type="button">Rever o tutorial</button>' : '';
   help.innerHTML = `<h2 id="help-title">Como explorar</h2><ul class="help-list">${rows}</ul>${voice}
     <div class="help-actions">${replay}<button class="btn-primary help-close" type="button">Fechar</button></div>`;
   help.querySelector('.help-close').addEventListener('click', closeHelp);
   help.querySelector('.help-replay')?.addEventListener('click', () => start(true));
-  if (state.steps) finish(false);
+  finish(false); // também tira o "Pronto!" que ainda esteja à vista
   help.hidden = false;
   helpButton.setAttribute('aria-expanded', 'true');
   // Foco no "Fechar" (teclado e leitores de ecrã), mas sem o browser descer até ele: a ajuda lê-se de cima.
@@ -288,12 +297,18 @@ function closeHelp() {
 
 // --- Ligações -----------------------------------------------------------------------------------
 
-on(EV.APP_START, ({ input } = {}) => { state.input = input; });
-on(EV.MODE_CHANGE, ({ mode, previous } = {}) => {
+on(EV.APP_START, ({ input } = {}) => { state.input = input; state.due = true; });
+on(EV.MODE_CHANGE, ({ mode } = {}) => {
   state.mode = mode;
-  if (mode === 'explore' && previous === 'menu') start();
-  else if (mode !== 'explore' && state.steps) finish(false); // o tutorial é do modo explorar
-  if (mode === 'menu') closeHelp();
+  if (mode !== 'explore') finish(false); // o tutorial é do modo explorar
+  closeHelp(); // o conteúdo da ajuda depende do modo
+  // "Começar pelo quiz" passa por explorar só por um instante: espera-se pelo fim do clique, senão o
+  // tutorial ficava marcado como visto sem ninguém o ver. Assim aparece ao sair do quiz.
+  queueMicrotask(() => {
+    if (state.mode !== 'explore' || !state.due) return;
+    state.due = false;
+    start();
+  });
 });
 // Câmara falhou: o main.js passa a toque (ecrã tátil) ou rato. O tutorial das mãos deixa de servir.
 on(EV.CAMERA_ERROR, () => {
@@ -305,7 +320,7 @@ on(EV.CAMERA_ERROR, () => {
   finish(false);
   start(); // o do novo input, se ainda não tiver sido visto
 });
-on(EV.HAND_PALMS, ({ done } = {}) => { if (done && state.steps && state.mode === 'explore') finish(false); });
+on(EV.HAND_PALMS, ({ done } = {}) => { if (done && state.steps && state.mode === 'explore') skip(); });
 on(EV.VOICE_COMMAND, ({ command } = {}) => { if (command === 'help' && state.mode !== 'menu') openHelp(); });
 for (const event of [EV.HAND_STATUS, EV.PLANET_HOVER, EV.PLANET_SELECTED, EV.PLANET_GRAB, EV.PLANET_RELEASE, EV.HAND_ZOOM, EV.CAMERA_ZOOM]) {
   on(event, (detail) => onEvent(event, detail));
@@ -315,7 +330,7 @@ for (const event of [EV.HAND_STATUS, EV.PLANET_HOVER, EV.PLANET_SELECTED, EV.PLA
 window.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (!help.hidden) closeHelp();
-  else if (state.steps) finish(false);
+  else if (state.steps) skip();
   else return;
   e.preventDefault();
 }, { capture: true });

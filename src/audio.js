@@ -275,7 +275,18 @@ let starting = null;
 function init() {
   // Voltar ao menu e carregar outra vez em "Começar" emite um novo app-start: montar só uma vez.
   starting ??= start();
+  wake();
   return starting;
+}
+
+/**
+ * Volta a ligar o som depois de uma interrupção: uma chamada ou o bloqueio do ecrã deixam o contexto
+ * parado e ele não recomeça sozinho. No iOS só resulta dentro de um toque, por isso tenta-se ao voltar
+ * à página e em cada toque; com o som a funcionar não faz nada.
+ */
+function wake() {
+  if (!state.ready || Tone.getContext().rawContext.state === 'running') return;
+  Tone.start().catch(() => {}); // recusado fora de um gesto: fica para o próximo toque
 }
 
 const NO_TONE = 'Não foi possível carregar o som. Verifica a ligação à internet e recarrega a página. '
@@ -333,6 +344,8 @@ function handleAudioToggle({ muted } = {}) {
 }
 
 on(EV.APP_START, init);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+document.addEventListener('pointerup', wake, { capture: true });
 on(EV.AUDIO_TOGGLE, handleAudioToggle);
 on(EV.NARRATION_STATE, handleNarrationState);
 on(EV.SFX, playSfx);

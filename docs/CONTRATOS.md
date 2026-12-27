@@ -45,7 +45,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 | `hand-pinch-end` | `{ hand, x, y }` | distância volta a subir acima do limiar de saída |
 | `hand-zoom` | `{ delta: number }` | duas mãos em pinça; `delta` = variação relativa da distância entre mãos (+ afastar, − aproximar) |
 | `hand-palms` | `{ progress: 0..1, done: boolean }` | duas mãos abertas e paradas: emitido a cada deteção enquanto dura; `done: true` uma vez, ao fim de `CONFIG.hands.palmsHoldMs` (1500 ms); `progress: 0` se for interrompido |
-| `camera-error` | `{ reason: 'denied'\|'not-found'\|'model-failed'\|'other', message }` | falha ao iniciar a câmara ou o modelo |
+| `camera-error` | `{ reason: 'denied'\|'not-found'\|'lost'\|'model-failed'\|'other', message }` | falha ao iniciar a câmara ou o modelo, ou durante o uso (`lost` = câmara desligada a meio) |
 
 ### 2.2 Seleção e manipulação de planetas (emitidos por `hand-cursor.js` (F2) **e** `mobile-fallback.js` (F5))
 
@@ -54,7 +54,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 | `planet-hover` | `{ id }` / `{ id: null }` | o cursor passa a estar / deixa de estar sobre um planeta |
 | `planet-grab` | `{ id }` | pinça (ou toque longo) sobre um planeta |
 | `planet-release` | `{ id, x, y }` | largou o planeta (x,y normalizados do ponto onde largou) |
-| `planet-selected` | `{ id, source: 'hand'\|'touch'\|'gaze'\|'voice'\|'mouse' }` | o utilizador "escolheu" um planeta para ver informação. Na mão: emitido no `planet-grab` num computador; num ecrã tátil, só ao largar o planeta no modo explorar (no telemóvel o painel tapava o planeta agarrado); no toque, só no toque curto (o toque longo agarra sem abrir a informação). `'mouse'` = fallback de debug de `main.js` (F1), ativo só com `input: 'mouse'`. |
+| `planet-selected` | `{ id, source: 'hand'\|'touch'\|'gaze'\|'voice'\|'mouse' }` | o utilizador "escolheu" um planeta para ver informação. Na mão: emitido no `planet-grab` num computador; num ecrã tátil, só ao largar o planeta no modo explorar (no telemóvel o painel tapava o planeta agarrado); no toque, só no toque curto (o toque longo agarra sem abrir a informação). `'mouse'` = fallback de debug de `main.js` (F1), desligado com `input: 'hands'`. |
 | `planet-deselected` | `{ source: 'touch'\|'mouse'\|'hand' }` | toque/clique/pinça no vazio (sem planeta e sem arrastar a vista), ou planeta agarrado com toque longo ou com a pinça num ecrã tátil: fecha a informação do planeta |
 | `camera-zoom` | `{ delta }` | pedido de zoom genérico (mãos ou pinch do telemóvel) — consumido pela câmara/rig (F2) |
 
@@ -81,7 +81,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 
 | Evento | Emissor | Payload |
 |---|---|---|
-| `narrate` | qualquer módulo | `{ text, priority?: 'high'\|'normal' }` — `narrator.js` fala o texto (high interrompe) |
+| `narrate` | qualquer módulo | `{ text, priority?: 'high'\|'normal' }` — `narrator.js` fala o texto (high interrompe; high com texto vazio só cala) |
 | `narration-state` | `narrator.js` | `{ speaking: boolean }` |
 | `sfx` | qualquer módulo | `{ name: 'grab'\|'release'\|'hover'\|'correct'\|'wrong'\|'click'\|'zoom'\|'quiz-end' }` — `audio.js` toca |
 | `audio-toggle` | UI | `{ muted?: boolean }` — cala tudo, narrador incluído |
@@ -147,6 +147,7 @@ Componente A-Frame `solar-system` no `#solar-system`. Acessível via
 | `reattachPlanet(id, { animate = true })` | devolve o planeta à órbita (animação curta de regresso) |
 | `setPaused(bool)` / `isPaused()` | pausa das órbitas |
 | `highlight(id, on)` | realce visual (anel/emissivo) usado no hover |
+| `resetLook()` | anula o olhar à volta do utilizador (rato, dedo, giroscópio); usado antes de apontar a câmara |
 | `resetView()` | repõe a vista geral da câmara (usado pelo quiz ao entrar); com `stage.js` carregado é um voo animado que começa no frame seguinte, sem ele é instantâneo |
 
 System `stage` (`src/stage.js`), via `document.querySelector('a-scene').systems.stage`:

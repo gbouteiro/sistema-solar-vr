@@ -104,6 +104,9 @@ AFRAME.registerSystem('stage', {
     this.flight = null;
     this.landed = null;        // pose final do último voo, para saber se o utilizador lhe mexeu
     this.viewKey = '';
+    this.portrait = false;     // ecrã ao alto no último frame
+    this.focused = false;      // a câmara foi levada para o pé de um planeta
+    this.baseDistance = 0;     // distância ao Sol da última vista geral, para saber quanto zoom há por cima
     this.labels = [];
     this.labelsOn = false;
     this.labelTop = C.labelTopPx;
@@ -132,6 +135,7 @@ AFRAME.registerSystem('stage', {
       this.pending = false;
       this.flight = null;
       this.landed = null;
+      this.focused = true;
       this.showLabels(0);
     });
     const onZoom = () => {
@@ -230,16 +234,34 @@ AFRAME.registerSystem('stage', {
   /**
    * O ecrã mudou de tamanho: refaz o enquadramento, mas só se o utilizador ainda estiver nele
    * (depois de um zoom ou de um foco, saltar para a vista geral seria desconcertante).
+   * Rodar o telemóvel é diferente: ao alto as órbitas estão inclinadas e a lente é mais aberta, por
+   * isso a vista antiga não serve. Refaz-se mantendo o zoom; ao pé de um planeta muda só a lente.
    * @param {boolean} first primeiro frame da aplicação
    */
   onResize(first) {
+    const portrait = this.w < this.h;
+    const turned = portrait !== this.portrait;
+    this.portrait = portrait;
     if (first || this.mode === 'menu') return; // a pose do menu é recalculada em todos os frames
     if (this.flight) {
       this.overviewPose(this.to);
+      this.baseDistance = this.to.pos.length();
     } else if (this.landed && !this.solar.focusAnim && this.rig.position.distanceTo(this.landed) < 0.01) {
       this.overviewPose(this.to);
       this.applyPose(this.to, 1);
       this.landed.copy(this.to.pos);
+      this.baseDistance = this.to.pos.length();
+    } else if (turned) {
+      const { minDistance, maxDistance } = CONFIG.camera;
+      const zoom = this.rig.position.length() / (this.baseDistance || this.rig.position.length());
+      this.overviewPose(this.to);
+      if (this.focused) {
+        this.setLens(this.to.tan);
+        return;
+      }
+      this.baseDistance = this.to.pos.length();
+      this.to.pos.setLength(THREE.MathUtils.clamp(this.baseDistance * zoom, minDistance, maxDistance));
+      this.applyPose(this.to, 0);
     }
   },
 
@@ -258,19 +280,17 @@ AFRAME.registerSystem('stage', {
     this.from.tan = Math.tan(cam.fov * RAD / 2);
 
     // O arrastar do utilizador fica absorvido no voo; senão a vista geral chegava torta.
-    const look = cam.el.components['look-controls'];
-    if (look?.pitchObject) look.pitchObject.rotation.x = 0;
-    if (look?.yawObject) look.yawObject.rotation.y = 0;
     // No telemóvel o giroscópio soma a sua rotação horizontal à parte (magicWindowDeltaEuler.y); sem
     // a anular, a vista geral chegava virada para onde o telemóvel apontava e o portal do quiz ficava
     // fora do ecrã. A inclinação (x, z) segue o telemóvel, medida a partir da posição em que é seguro
     // (o mobile-fallback.js recentra-a em cada mudança de modo e quando o ecrã roda).
-    if (look?.magicWindowDeltaEuler) look.magicWindowDeltaEuler.y = 0;
-    cam.el.object3D.quaternion.identity();
+    this.solar.resetLook();
 
     const toMenu = this.mode === 'menu';
     if (toMenu) this.menuPose(time, this.to);
     else this.overviewPose(this.to);
+    this.baseDistance = this.to.pos.length();
+    this.focused = false;
     this.landed = null;
 
     const far = toMenu || this.labelsOn === false;

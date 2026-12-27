@@ -470,6 +470,19 @@ AFRAME.registerComponent('solar-system', {
   },
 
   /**
+   * Anula o olhar à volta do utilizador (rato, dedo e rotação horizontal do giroscópio), que o
+   * `look-controls` soma à orientação do rig. Quem vai apontar a câmara chama isto antes.
+   */
+  resetLook() {
+    const camera = this.el.sceneEl.camera?.el;
+    const look = camera?.components['look-controls'];
+    if (look?.pitchObject) look.pitchObject.rotation.x = 0;
+    if (look?.yawObject) look.yawObject.rotation.y = 0;
+    if (look?.magicWindowDeltaEuler) look.magicWindowDeltaEuler.y = 0;
+    camera?.object3D.quaternion.identity();
+  },
+
+  /**
    * Leva a câmara (rig) para perto de um planeta. As órbitas são pausadas: senão os planetas
    * interiores fugiam do enquadramento em poucos segundos (a Terra dá a volta em ~18 s).
    * @param {string} id
@@ -495,10 +508,18 @@ AFRAME.registerComponent('solar-system', {
     }
     const eye = target.clone().addScaledVector(dir, body.radius * CONFIG.camera.focusDistance);
 
+    // Parte do que se está a ver: o olhar do utilizador passa para o rig e é absorvido no movimento.
+    // Se ficasse por cima, a câmara chegava ao pé do planeta virada para outro lado.
+    const fromQuat = this.rig.object3D.quaternion.clone();
+    const camera = this.el.sceneEl.camera?.el;
+    if (camera) fromQuat.multiply(camera.object3D.quaternion);
+    this.resetLook();
+    this.rig.object3D.quaternion.copy(fromQuat);
+
     this.focusAnim = {
       start: null,
       fromPos: this.rig.object3D.position.clone(),
-      fromQuat: this.rig.object3D.quaternion.clone(),
+      fromQuat,
       toPos: eye,
       toQuat: this.lookQuat(eye, target),
     };

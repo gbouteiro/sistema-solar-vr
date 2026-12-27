@@ -54,7 +54,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 | `planet-hover` | `{ id }` / `{ id: null }` | o cursor passa a estar / deixa de estar sobre um planeta |
 | `planet-grab` | `{ id }` | pinça (ou toque longo) sobre um planeta |
 | `planet-release` | `{ id, x, y }` | largou o planeta (x,y normalizados do ponto onde largou) |
-| `planet-selected` | `{ id, source: 'hand'\|'touch'\|'gaze'\|'voice'\|'mouse' }` | o utilizador "escolheu" um planeta para ver informação. Na mão: emitido no `planet-grab` num computador; num ecrã tátil, só ao largar o planeta no modo explorar (no telemóvel o painel tapava o planeta agarrado); no toque, só no toque curto (o toque longo agarra sem abrir a informação). `'mouse'` = fallback de debug de `main.js` (F1), ativo só com `input: 'mouse'`. |
+| `planet-selected` | `{ id, source: 'hand'\|'touch'\|'gaze'\|'voice'\|'mouse' }` | o utilizador "escolheu" um planeta para ver informação. Na mão: emitido no `planet-grab` num computador; num ecrã tátil, só ao largar o planeta no modo explorar (no telemóvel o painel tapava o planeta agarrado); no toque, só no toque curto (o toque longo agarra sem abrir a informação). `'mouse'` = fallback de debug de `main.js` (F1), desligado com `input: 'hands'`. |
 | `planet-deselected` | `{ source: 'touch'\|'mouse'\|'hand' }` | toque/clique/pinça no vazio (sem planeta e sem arrastar a vista), ou planeta agarrado com toque longo ou com a pinça num ecrã tátil: fecha a informação do planeta |
 | `camera-zoom` | `{ delta }` | pedido de zoom genérico (mãos ou pinch do telemóvel) — consumido pela câmara/rig (F2) |
 
@@ -147,6 +147,7 @@ Componente A-Frame `solar-system` no `#solar-system`. Acessível via
 | `reattachPlanet(id, { animate = true })` | devolve o planeta à órbita (animação curta de regresso) |
 | `setPaused(bool)` / `isPaused()` | pausa das órbitas |
 | `highlight(id, on)` | realce visual (anel/emissivo) usado no hover |
+| `resetLook()` | anula o olhar à volta do utilizador (rato, dedo, giroscópio); usado antes de apontar a câmara |
 | `resetView()` | repõe a vista geral da câmara (usado pelo quiz ao entrar); com `stage.js` carregado é um voo animado que começa no frame seguinte, sem ele é instantâneo |
 
 System `stage` (`src/stage.js`), via `document.querySelector('a-scene').systems.stage`:

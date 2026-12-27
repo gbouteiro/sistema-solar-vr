@@ -147,6 +147,7 @@ export const CONFIG = {
     targetRadius: 6,           // raio do anel-alvo à volta do Sol (m); cabe dentro da órbita de Mercúrio (~7,7 m)
     errorsForHint: 2,          // erros na mesma pergunta até mostrar a dica e realçar a resposta
     feedbackMs: 2000,          // tempo mínimo entre acertar e a pergunta seguinte…
+    feedbackCharMs: 60,        // …ou este por letra da explicação, para se conseguir ler sem narrador…
     feedbackMaxMs: 9000,       // …que espera pelo fim da narração, mas nunca mais do que isto
     flashMs: 900,              // portal na cor do resultado depois de responder
     flyMs: 350,                // voo do planeta largado até ao centro do alvo
@@ -230,6 +231,7 @@ export const CONFIG = {
   },
   voice: {
     heardMs: 3500,             // tempo que a frase ouvida fica por baixo do HUD
+    echoMs: 1500,              // o que se reconhece até este tempo depois de o narrador se calar ainda pode ser ele
     problemMs: 8000,           // erros do microfone ficam mais tempo: há uma coisa a fazer
   },
 };

@@ -463,7 +463,8 @@ AFRAME.registerComponent('quiz', {
     const attach = () => {
       const { canvas } = this.el.sceneEl;
       canvas.addEventListener('pointerdown', (e) => {
-        this.press = { x: e.clientX, y: e.clientY, grabbed: false };
+        // Um segundo dedo é a pinça de zoom, não uma resposta: esquece-se também o toque do primeiro.
+        this.press = e.isPrimary ? { pointerId: e.pointerId, x: e.clientX, y: e.clientY, grabbed: false } : null;
       }, { signal });
       canvas.addEventListener('pointermove', (e) => {
         if (e.pointerType === 'mouse') {
@@ -473,9 +474,10 @@ AFRAME.registerComponent('quiz', {
       canvas.addEventListener('pointerleave', () => { this.hoverId = null; }, { signal });
       canvas.addEventListener('pointerup', (e) => {
         const press = this.press;
+        if (press?.pointerId !== e.pointerId) return;
         this.press = null;
         // `grabbed`: um toque longo que agarrou o planeta (F5) responde pelo `planet-release`.
-        if (!press || press.grabbed || this.held || this.phase !== 'question') return;
+        if (press.grabbed || this.held || this.phase !== 'question') return;
         if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > Q.clickMaxMovePx) return;
         const id = this.planetAtPointer(e);
         if (id) this.answer(id);
@@ -1080,7 +1082,9 @@ AFRAME.registerComponent('quiz', {
     if (this.phase === 'feedback') {
       const elapsed = now - this.feedbackStart;
       // Não cortar a explicação a meio, mas também não ficar preso se a voz do browser falhar.
-      if (elapsed >= Q.feedbackMaxMs || (elapsed >= Q.feedbackMs && !this.speaking)) this.next();
+      // Com a voz desligada é preciso dar tempo para ler.
+      const reading = Math.max(Q.feedbackMs, this.message.textContent.length * Q.feedbackCharMs);
+      if (elapsed >= Q.feedbackMaxMs || (elapsed >= reading && !this.speaking)) this.next();
     }
   },
 

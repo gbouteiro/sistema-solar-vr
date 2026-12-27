@@ -81,7 +81,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 
 | Evento | Emissor | Payload |
 |---|---|---|
-| `narrate` | qualquer módulo | `{ text, priority?: 'high'\|'normal' }` — `narrator.js` fala o texto (high interrompe) |
+| `narrate` | qualquer módulo | `{ text, priority?: 'high'\|'normal' }` — `narrator.js` fala o texto (high interrompe; high com texto vazio só cala) |
 | `narration-state` | `narrator.js` | `{ speaking: boolean }` |
 | `sfx` | qualquer módulo | `{ name: 'grab'\|'release'\|'hover'\|'correct'\|'wrong'\|'click'\|'zoom'\|'quiz-end' }` — `audio.js` toca |
 | `audio-toggle` | UI | `{ muted?: boolean }` — cala tudo, narrador incluído |

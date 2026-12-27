@@ -103,11 +103,12 @@ function track(utterance, active) {
 
 /**
  * Diz um texto. Prioridade `high` interrompe o que estiver a ser dito (e a fila); `normal` entra
- * na fila do browser e espera pela vez.
+ * na fila do browser e espera pela vez. `high` sem texto só cala o que estiver a ser dito.
  * @param {string} text
  * @param {'high'|'normal'} [priority='normal']
  */
 function speak(text, priority = 'normal') {
+  if (!text && priority === 'high') stop();
   if (!synth || !state.started || state.muted || state.voiceMuted || !text) return;
   if (priority === 'high') synth.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
@@ -167,9 +168,10 @@ on(EV.APP_START, () => {
   state.started = true;
   updateVoice();
 });
-on(EV.MODE_CHANGE, ({ mode } = {}) => {
+on(EV.MODE_CHANGE, ({ mode, previous } = {}) => {
   state.mode = mode;
-  if (mode === 'menu') stop();
+  // Ao sair do quiz, a pergunta ou a explicação a meio já não interessa.
+  if (mode === 'menu' || previous === 'quiz') stop();
 });
 on(EV.AUDIO_TOGGLE, ({ muted } = {}) => {
   state.muted = typeof muted === 'boolean' ? muted : !state.muted;

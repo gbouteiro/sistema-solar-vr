@@ -56,6 +56,7 @@ const state = {
   mode: 'menu',
   listening: false,     // o utilizador ligou o microfone
   speaking: false,      // o narrador está a falar: o microfone também o ouve a ele
+  spokeAt: -Infinity,   // quando o narrador se calou pela última vez
   /** @type {SpeechRecognition|null} */
   recognition: null,
 };
@@ -95,10 +96,9 @@ function run(cmd) {
     if (state.mode !== 'explore') return;
     emit(EV.PLANET_FOCUS, { id: cmd.planetId });
     emit(EV.PLANET_SELECTED, { id: cmd.planetId, source: 'voice' });
-  } else if (cmd.command === 'pause') {
-    emit(EV.ORBITS_TOGGLE, { paused: true });
-  } else if (cmd.command === 'resume') {
-    emit(EV.ORBITS_TOGGLE, { paused: false });
+  } else if (cmd.command === 'pause' || cmd.command === 'resume') {
+    if (state.mode !== 'explore') return; // no quiz as órbitas estão paradas de propósito
+    emit(EV.ORBITS_TOGGLE, { paused: cmd.command === 'pause' });
   }
   emit(EV.VOICE_COMMAND, cmd);
 }
@@ -112,7 +112,9 @@ function handleResult(event) {
   const cmd = parseCommand(phrase);
   // Com o narrador a falar, o microfone apanha-o: ele diz nomes de planetas a toda a hora, por isso
   // nessa altura só valem os outros comandos (pausa, quiz, ajuda…), e frases soltas não dão aviso.
-  if (state.speaking && (!cmd || cmd.command === 'show')) return;
+  // O resultado chega depois da frase, muitas vezes já com ele calado: daí a folga de `echoMs`.
+  const echo = state.speaking || performance.now() - state.spokeAt < V.echoMs;
+  if (echo && (!cmd || cmd.command === 'show')) return;
   if (cmd) {
     showHeard(`🎤 «${phrase}»`);
     run(cmd);
@@ -125,6 +127,7 @@ function handleResult(event) {
 const ERRORS = {
   'not-allowed': 'Sem acesso ao microfone. Autoriza o microfone nas definições do browser (a página tem de estar em https://).',
   'service-not-allowed': 'Este browser não deixa usar o reconhecimento de voz. Experimenta o Chrome.',
+  'language-not-supported': 'Este browser não reconhece português de Portugal. Experimenta o Chrome.',
   'audio-capture': 'Não foi encontrado nenhum microfone. Liga um e tenta outra vez.',
   'network': 'O reconhecimento de voz precisa de internet. Verifica a ligação e tenta outra vez.',
 };
@@ -205,5 +208,8 @@ if (Recognition) {
       heard.hidden = true;
     }
   });
-  on(EV.NARRATION_STATE, ({ speaking } = {}) => { state.speaking = Boolean(speaking); });
+  on(EV.NARRATION_STATE, ({ speaking } = {}) => {
+    state.speaking = Boolean(speaking);
+    if (!speaking) state.spokeAt = performance.now();
+  });
 }

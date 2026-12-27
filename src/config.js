@@ -69,6 +69,9 @@ export const CONFIG = {
     palmsGraceMs: 200,         // falhas de deteção mais curtas do que isto não interrompem o gesto
     smoothing: 0.45,           // peso da nova amostra na média exponencial do cursor (1 = sem suavização)
     zoomMinDelta: 0.015,       // variações relativas da distância entre mãos menores do que isto são ignoradas (tremor)
+    pinchGraceMs: 250,         // mão em pinça que falha menos do que isto continua em pinça (não larga o planeta)
+    sameHandDistance: 0.15,    // mão a menos disto da posição anterior é a mesma, mesmo com o rótulo trocado
+    zoomCancelGrabMs: 500,     // segunda pinça até este tempo depois de agarrar: era zoom, o planeta volta
     lostMs: 2000,              // sem mãos durante isto → esconder cursor e largar o planeta
     // Cursor e manipulação (hand-cursor.js)
     cursorDistance: 6,         // distância do cursor à câmara quando não aponta para nada (m)

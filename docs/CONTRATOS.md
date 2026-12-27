@@ -45,7 +45,7 @@ export function on(name, handler) { /* addEventListener + return () => removeEve
 | `hand-pinch-end` | `{ hand, x, y }` | distância volta a subir acima do limiar de saída |
 | `hand-zoom` | `{ delta: number }` | duas mãos em pinça; `delta` = variação relativa da distância entre mãos (+ afastar, − aproximar) |
 | `hand-palms` | `{ progress: 0..1, done: boolean }` | duas mãos abertas e paradas: emitido a cada deteção enquanto dura; `done: true` uma vez, ao fim de `CONFIG.hands.palmsHoldMs` (1500 ms); `progress: 0` se for interrompido |
-| `camera-error` | `{ reason: 'denied'\|'not-found'\|'model-failed'\|'other', message }` | falha ao iniciar a câmara ou o modelo |
+| `camera-error` | `{ reason: 'denied'\|'not-found'\|'lost'\|'model-failed'\|'other', message }` | falha ao iniciar a câmara ou o modelo, ou durante o uso (`lost` = câmara desligada a meio) |
 
 ### 2.2 Seleção e manipulação de planetas (emitidos por `hand-cursor.js` (F2) **e** `mobile-fallback.js` (F5))
 

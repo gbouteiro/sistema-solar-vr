@@ -58,7 +58,12 @@ AFRAME.registerComponent('hand-cursor', {
     this.unsubscribe = [
       on(EV.APP_START, ({ input } = {}) => { this.active = input === 'hands'; }),
       on(EV.MODE_CHANGE, ({ mode } = {}) => this.onModeChange(mode)),
-      on(EV.CAMERA_ERROR, () => { this.active = false; this.hide(); }),
+      on(EV.CAMERA_ERROR, () => {
+        // A câmara pode falhar com um planeta na mão: volta à órbita, sem contar como resposta no quiz.
+        if (this.grab) this.cancelGrab();
+        this.active = false;
+        this.hide();
+      }),
       on(EV.HAND_MOVE, (d) => this.onMove(d)),
       on(EV.HAND_PINCH_START, (d) => this.onPinchStart(d)),
       on(EV.HAND_PINCH_END, (d) => this.onPinchEnd(d)),
@@ -119,8 +124,17 @@ AFRAME.registerComponent('hand-cursor', {
    * @param {{hand:string}} d
    */
   onPinchStart({ hand }) {
-    if (!this.active || this.mode === 'menu' || this.grab) return;
+    if (!this.active || this.mode === 'menu') return;
+    const now = performance.now();
+    // Duas pinças são o gesto de zoom: as mãos nunca fecham ao mesmo tempo, e a primeira agarrava o
+    // planeta que tivesse por baixo.
+    if (this.grab) {
+      if (hand !== this.grab.hand && now - this.grab.start < H.zoomCancelGrabMs) this.cancelGrab();
+      return;
+    }
     if (hand !== this.primary) return;
+    const other = this.hands[hand === 'right' ? 'left' : 'right'];
+    if (other?.pinching && now - other.seen < PRIMARY_SWITCH_MS) return;
     // Pinça no vazio fecha a informação do planeta, como tocar ou clicar no vazio.
     if (!this.hoverId) emit(EV.PLANET_DESELECTED, { source: 'hand' });
     else this.grabPlanet(this.hoverId, hand);
@@ -183,6 +197,18 @@ AFRAME.registerComponent('hand-cursor', {
     // No telemóvel, a explorar, a informação abre agora, enquanto o planeta volta à órbita (no quiz,
     // largar é responder).
     if (this.mode === 'explore' && this.infoOnRelease()) emit(EV.PLANET_SELECTED, { id, source: 'hand' });
+  },
+
+  /**
+   * Desfaz um agarrar que não era para ser: o planeta volta à órbita e a informação fecha-se. O ponto
+   * de largada é o canto do ecrã, que nunca está dentro do portal do quiz.
+   */
+  cancelGrab() {
+    const { id } = this.grab;
+    this.grab = null;
+    if (this.mode !== 'quiz') this.solar()?.reattachPlanet(id, { animate: true });
+    emit(EV.PLANET_RELEASE, { id, x: 0, y: 0 });
+    emit(EV.PLANET_DESELECTED, { source: 'hand' });
   },
 
   /**

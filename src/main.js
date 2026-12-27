@@ -25,6 +25,7 @@ const TOAST_MS = 8000;
 const CAMERA_ERROR_MESSAGES = {
   'denied': 'Não foi possível aceder à câmara porque a permissão foi recusada. Autoriza a câmara nas definições do browser e recarrega a página.',
   'not-found': 'Não foi encontrada nenhuma câmara. Liga uma webcam e recarrega a página.',
+  'lost': 'A câmara desligou-se. Liga-a outra vez, volta ao menu e escolhe «Com as mãos».',
   'model-failed': 'Não foi possível carregar o reconhecimento de mãos. Verifica a ligação à internet e recarrega a página.',
   'other': 'Ocorreu um erro ao iniciar a câmara. Recarrega a página para tentar de novo.',
 };

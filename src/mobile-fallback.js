@@ -5,7 +5,7 @@
  * dois dedos para zoom.
  * Emite os mesmos eventos que as mãos (CONTRATOS.md §2.2), por isso o resto da app não distingue.
  * Emite: planet-selected (source 'touch'), planet-deselected, planet-grab, planet-release, camera-zoom
- * Consome: app-start, camera-error, mode-change
+ * Consome: app-start, camera-error, mode-change, planet-focus
  * Usa a API de `solar-system.js` (CONTRATOS.md §5): getPlanetEl, detachPlanet, reattachPlanet.
  *
  * O giroscópio é o `look-controls` do A-Frame (magic window), que já o lê nos telemóveis. Aqui só se
@@ -69,7 +69,7 @@ document.getElementById('start-button')?.addEventListener('click', () => {
 AFRAME.registerSystem('mobile-fallback', {
   /** Estado, âncora do planeta agarrado e ligações aos eventos. */
   init() {
-    this.active = false;       // só no modo telemóvel
+    this.active = false;       // sem as mãos: num portátil com ecrã tátil o dedo também conta
     this.mode = 'menu';
     this.pointers = new Map(); // dedos no ecrã: pointerId → { x, y } (píxeis)
     this.press = null;         // { pointerId, x, y, id, moved, timer } — toque de um dedo em curso
@@ -79,12 +79,12 @@ AFRAME.registerSystem('mobile-fallback', {
     this.tmp = new THREE.Vector3();
 
     this.unsubscribe = [
-      on(EV.APP_START, ({ input } = {}) => { this.active = input === 'mobile'; }),
-      // Escolheu as mãos mas a câmara falhou: num ecrã tátil o main.js passa a toque e este modo
-      // liga-se sozinho. O pedido do iOS fica para o próximo toque, que é um gesto do utilizador.
+      on(EV.APP_START, ({ input } = {}) => { this.active = input !== 'hands'; }),
+      // Escolheu as mãos mas a câmara falhou: o main.js passa a toque ou rato e este modo liga-se
+      // sozinho. O pedido do iOS fica para o próximo toque, que é um gesto do utilizador.
       on(EV.CAMERA_ERROR, () => {
-        if (!isTouchScreen()) return;
         this.active = true;
+        if (!isTouchScreen()) return;
         // Sem https o aviso do main.js já explica que nem a câmara nem o movimento funcionam.
         if (window.isSecureContext) window.addEventListener('touchend', requestOrientation, { once: true });
       }),
@@ -123,7 +123,7 @@ AFRAME.registerSystem('mobile-fallback', {
    * vertical. Segurado inclinado para trás, como é normal, a câmara olhava para baixo da vista e os
    * planetas nem apareciam; ao rodar o ecrã a rotação horizontal dava um salto. Aqui a inclinação
    * guardada na última recentragem passa a ser o "a direito". Recentra-se em cada mudança de modo
-   * (quando o stage.js voa para a nova vista) e quando o ecrã roda.
+   * (quando o stage.js voa para a nova vista), ao ir para um planeta e quando o ecrã roda.
    */
   relativeGyro() {
     const look = this.look;
@@ -152,6 +152,7 @@ AFRAME.registerSystem('mobile-fallback', {
     const turned = () => { ask(); setTimeout(ask, M.recenterDelayMs); };
     ask();
     on(EV.MODE_CHANGE, ask);
+    on(EV.PLANET_FOCUS, ask);
     if (screen.orientation) screen.orientation.addEventListener('change', turned);
     else window.addEventListener('orientationchange', turned);
   },
@@ -172,7 +173,7 @@ AFRAME.registerSystem('mobile-fallback', {
 
   /** @param {PointerEvent} e */
   accepts(e) {
-    return this.active && this.mode !== 'menu' && e.pointerType === 'touch';
+    return this.active && this.mode !== 'menu' && e.pointerType !== 'mouse'; // dedo ou caneta
   },
 
   /**

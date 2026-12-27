@@ -199,7 +199,7 @@ const SPECS = {
  * Posições verticais de cada bloco, de cima para baixo.
  * @param {Object} s medidas (SPECS)
  * @param {number} statCount quantos números há (o Sol não tem ano)
- * @param {number} factLines linhas do facto
+ * @param {number} factLines linhas do facto (0 = sem facto: o painel acaba nos números)
  */
 function measure(s, statCount, factLines) {
   const sizeY = s.figureY + s.figure + s.caption + 2;
@@ -209,7 +209,7 @@ function measure(s, statCount, factLines) {
   const rows = Math.ceil(statCount / 2);
   const factRule = statsY + (rows - 1) * s.statStep + s.caption + 14;
   const factY = factRule + s.fact + 7;
-  return { sizeY, axisTextY, axisY, statsY, factRule, factY, height: factY + (factLines - 1) * s.factStep + s.pad - 2 };
+  return { sizeY, axisTextY, axisY, statsY, factRule, factY, height: factLines ? factY + (factLines - 1) * s.factStep + s.pad - 2 : factRule };
 }
 
 /**
@@ -546,7 +546,7 @@ function drawPanel(ctx, view, state) {
   const factIn = previous ? segment(t, 0.15, 0.55) : segment(t, 0.45, 0.95);
   ctx.globalAlpha = 1;
   ctx.fillStyle = LINE;
-  ctx.fillRect(x0, m.factRule, (x1 - x0) * (previous ? 1 : factIn), 1);
+  if (texts.fact.length) ctx.fillRect(x0, m.factRule, (x1 - x0) * (previous ? 1 : factIn), 1);
   ctx.globalAlpha = factIn;
   ctx.fillStyle = INK;
   ctx.font = `400 ${s.fact}px ${FONT}`;
@@ -646,8 +646,9 @@ AFRAME.registerComponent('info-panel', {
    * @param {'tall'|'sheet'|'narrow'} name
    * @param {number} scale píxeis CSS por unidade de desenho
    * @param {number} pixelWidth largura no ecrã
+   * @param {boolean} [withFact] com o facto por baixo dos números
    */
-  buildView(name, scale, pixelWidth) {
+  buildView(name, scale, pixelWidth, withFact = true) {
     const spec = SPECS[name];
     const { ctx } = this;
     const width = pixelWidth / scale;
@@ -656,7 +657,7 @@ AFRAME.registerComponent('info-panel', {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (const p of PLANETS) {
       ctx.font = `400 ${spec.fact}px ${FONT}`;
-      const fact = wrapBalanced(ctx, p.factos[0], width - 2 * spec.pad);
+      const fact = withFact ? wrapBalanced(ctx, p.factos[0], width - 2 * spec.pad) : [];
       ctx.font = `600 ${spec.name}px ${FONT}`;
       const nameWidth = ctx.measureText(p.nome).width;
       ctx.font = `400 ${spec.type}px ${FONT}`;
@@ -694,6 +695,12 @@ AFRAME.registerComponent('info-panel', {
         // ponto de o texto deixar de se ler. A proporção é fixa, por isso basta mudar a escala.
         view = this.buildView('narrow', 1, P.narrowWidth);
         view.scale = Math.max(P.minScale, Math.min(room / view.height, (W * P.narrowMaxFraction) / P.narrowWidth));
+        // Telemóvel deitado com a barra do browser: nem assim cabe e o fim ficava fora do ecrã. Sai o
+        // facto, que o narrador diz de qualquer maneira, e os números voltam a caber.
+        if (view.height * view.scale > room) {
+          view = this.buildView('narrow', 1, P.narrowWidth, false);
+          view.scale = Math.min(room / view.height, Math.max(P.minScale, (W * P.narrowMaxFraction) / P.narrowWidth));
+        }
       }
     }
 

@@ -235,6 +235,11 @@
 }
 /* Telemóvel deitado: a pergunta vive na coluna da esquerda e o ecrã final passa a duas colunas. */
 @media (max-height: 480px) and (min-aspect-ratio: 4/5) {
+  /* O painel vai até ao fundo da coluna e o "Sair do quiz" passa para a direita: por baixo da pergunta
+     tapava o fim das dicas. Com a câmara das mãos, que ocupa esse canto, fica ao lado do painel. */
+  body[data-mode="quiz"] #quiz-panel { grid-row: 2 / -1; }
+  body[data-mode="quiz"] #quiz-toggle { grid-area: br; place-self: end; }
+  body[data-mode="quiz"] #ui:has(#hand-preview) #quiz-toggle { grid-area: bm; place-self: end start; }
   #quiz-panel { --rim: 1.6rem; --globe: 1.1rem; width: 100%; margin-top: 0.6rem; padding: 1.2rem 0.8rem 0.7rem; }
   .quiz-marker span { width: 2rem; height: 2rem; margin: -1rem 0 0 -1rem; }
   .quiz-progress { justify-content: space-between; font-size: 1rem; }
